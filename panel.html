@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Panel</title>
+<style>
+:root{--bg:#050b17;--k:#0a1325;--k2:#231c0a;--t:#fff;--m:#8ea4c4;--g:#4ddc8c;--r:#ff5a78;--b:#d6163f;--y:#e3b23c;--l:#1a2740;--f:Roboto,system-ui,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#0a2347 0,#050b17 62%) fixed,var(--bg);color:var(--t);font:14px/1.4 var(--f)}
+header{padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--l)}
+header h1{font-size:18px;margin:0;flex:1}
+button{font:500 13px var(--f);cursor:pointer;border:1px solid var(--l);background:#0f1b32;color:var(--t);border-radius:999px;padding:7px 14px}
+button:hover{border-color:var(--b)}button:disabled{opacity:.5;cursor:wait}
+button.glowny{background:var(--b);border-color:var(--b);font-weight:600}
+button.mniej{background:transparent;color:var(--m)}
+input,select,textarea{font:13px var(--f);background:#040912;color:var(--t);border:1px solid var(--l);border-radius:4px;padding:6px 8px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #e3b23c55;border-color:var(--y)}
+textarea{width:100%;height:84px;font:12px/1.4 ui-monospace,Consolas,monospace;display:block}
+#status{padding:8px 16px;font-weight:500;display:none}
+#status.ok{display:block;background:#0f3320;color:var(--g)}
+#status.err{display:block;background:#3a1220;color:var(--r)}
+#status.info{display:block;background:#10243f;color:#9cc2ff}
+details{border-bottom:1px solid var(--l);padding:8px 16px;background:var(--k)}
+summary{cursor:pointer;font-weight:600;color:var(--m)}
+.ustaw{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 12px;margin-top:10px}
+.ustaw label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--m)}
+.ustaw label.cala{grid-column:1/-1}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:14px 16px;max-width:1500px;margin:0 auto}
+@media(min-width:1100px){.app{grid-template-columns:minmax(0,560px) minmax(0,1fr)}}
+.karta{background:var(--k);border:1px solid var(--l);border-radius:4px;padding:14px}
+.karta h2{margin:0 0 10px;font:600 12px/1 var(--f);text-transform:uppercase;letter-spacing:.06em;color:var(--y);padding:8px 10px;background:var(--k2);border:1px solid #3a2f12;border-left:3px solid var(--y);margin:-14px -14px 12px}
+.dwa{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:700px){.dwa{grid-template-columns:1fr}}
+.dwa b{font-weight:600;display:block;margin-bottom:2px}
+.dwa label{display:block;margin-top:6px}
+.mm{color:var(--m);font-size:12px}
+.rz{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.opis{font-size:12px;color:var(--m);margin:6px 0 0}
+.info{margin-top:10px;padding:8px 10px;border-radius:4px;background:#070e1c;border:1px solid var(--l);font-size:13px}
+iframe{width:100%;border:0;display:block;background:#050b17;border-radius:4px;height:700px}
+code,.kod{font-family:ui-monospace,Consolas,monospace;background:#040912;border-radius:3px;padding:1px 5px}
+#brama{position:fixed;inset:0;z-index:99;background:#fff;display:flex;align-items:center;justify-content:center}
+#brama input{width:140px;border:0;border-bottom:1px solid #e3e3e3;border-radius:0;background:transparent;text-align:center;outline:none;padding:4px;color:#1c2434}
+#brama input:focus{outline:none;border-bottom-color:#cfcfcf}
+body.zablokowany>*:not(#brama):not(script){display:none}
+</style>
+</head>
+<body class="zablokowany">
+<div id="brama"><form id="brama-f" autocomplete="off"><input id="brama-h" type="password" aria-label=" " autofocus></form></div>
+<header>
+  <h1>Panel Q-School</h1>
+  <button id="b-publikuj" class="glowny" title="Zapisuje ustawienia w pliku na GitHubie – widżet na stronie przełączy się na nie">Aktualizuj stronę</button>
+  <button id="b-wyczysc" class="mniej" title="Usuwa wszystkie linki ze strony (puste tabele)">Wyczyść linki na stronie</button>
+</header>
+<div id="status"></div>
+
+<details id="ustawienia">
+  <summary>Ustawienia publikacji</summary>
+  <div class="ustaw">
+    <label>Repozytorium (konto/nazwa)<input id="u-repo" placeholder="dnl32ddll/nazwa-repozytorium"></label>
+    <label>Gałąź<input id="u-galaz" placeholder="main"></label>
+    <label>Ścieżka pliku z ustawieniami<input id="u-sciezka" placeholder="qschool.json"></label>
+    <label>Plik widżetu (do podglądu)<input id="u-widzet" placeholder="index.html"></label>
+    <label class="cala">Token GitHub (tylko do zapisu; zostaje w tej przeglądarce)
+      <input id="u-token" type="password" placeholder="github_pat_…" autocomplete="off"></label>
+    <label class="cala" style="flex-direction:row;align-items:center;gap:6px"><input id="u-zapam" type="checkbox"> Zapamiętaj token w tej przeglądarce</label>
+  </div>
+  <div style="padding:10px 0 2px"><button id="b-z-github">Wczytaj aktualne ustawienia</button></div>
+</details>
+
+<div class="app">
+  <div>
+    <div class="karta">
+      <h2>Konfiguracja widżetu</h2>
+      <label class="mm">Tytuł nad widżetem (puste = bez tytułu)</label>
+      <input id="tytul" style="width:100%" maxlength="120" placeholder="PDC Q-School – Polacy" autocomplete="off">
+      <p class="opis" style="margin:10px 0 6px">Linki do turniejów z DartConnecta (albo same kody), po jednym w linii.</p>
+      <div class="dwa">
+        <div><b>Strefa europejska (EU)</b>
+          <label class="mm">Pierwszy etap</label><textarea id="l-EU1" placeholder="https://tv.dartconnect.com/event/pdceuqs27s1e1/matches&#10;..."></textarea>
+          <label class="mm">Etap finałowy</label><textarea id="l-EUF" placeholder="https://tv.dartconnect.com/event/pdceuqs27fse1/matches&#10;..."></textarea></div>
+        <div><b>Strefa brytyjska (UK)</b>
+          <label class="mm">Pierwszy etap</label><textarea id="l-UK1" placeholder="https://tv.dartconnect.com/event/pdcukqs27s1e1/matches&#10;..."></textarea>
+          <label class="mm">Etap finałowy</label><textarea id="l-UKF" placeholder="https://tv.dartconnect.com/event/pdcukqs27fse1/matches&#10;..."></textarea></div>
+      </div>
+      <div class="rz"><span class="mm">Punkty w etapie finałowym od:</span>
+        <select id="od"><option value="128">Last 128</option><option value="64">Last 64</option></select></div>
+      <div class="rz" id="r-EU"><span class="mm">Pierwsza runda liczona do punktów, pierwszy etap, EU:</span></div>
+      <div class="rz" id="r-UK"><span class="mm">Pierwsza runda liczona do punktów, pierwszy etap, UK:</span></div>
+      <div class="rz"><span class="mm">Karty PDC z rankingu etapu finałowego:</span>
+        <label class="mm">EU <input type="number" id="k-EU" min="0" max="64" value="0" style="width:60px"></label>
+        <label class="mm">UK <input type="number" id="k-UK" min="0" max="64" value="0" style="width:60px"></label></div>
+      <label class="rz mm" style="cursor:pointer"><input type="checkbox" id="odsw"> Automatyczne odświeżanie wyników co 60 s u odwiedzających</label>
+      <p class="opis">Bez ptaszka odwiedzający odświeżają ręcznie przyciskiem „Odśwież” (blokada 60 s). Zmiany trafiają na stronę po „Aktualizuj stronę”.</p>
+      <div class="info" id="i-opub">Na stronie: <b>–</b> (kliknij „Wczytaj aktualne ustawienia”).</div>
+    </div>
+    <div class="karta" style="margin-top:14px">
+      <h2>Kod do wstawienia na stronę</h2>
+      <p class="opis" style="margin-top:0">Wstawiasz go raz (blok „Własny HTML”). Skrypt pod ramką dopasowuje wysokość ramki do wyników. Zmiany w panelu nie wymagają zmiany tego kodu.</p>
+      <textarea id="iframe-kod" readonly style="height:190px;margin-top:6px"></textarea>
+    </div>
+  </div>
+  <div class="karta">
+    <h2>Podgląd widżetu</h2>
+    <iframe id="pod" title="Podgląd widżetu"></iframe>
+    <p class="opis" id="pod-info"></p>
+  </div>
+</div>
+
+<script>
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function status(txt,kl){var s=$("#status");s.className=kl;s.textContent=txt;if(kl==="ok")setTimeout(function(){if(s.textContent===txt)s.className=""},7000)}
+
+/* ---------- pola rund ---------- */
+var OPC='<option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option>';
+["EU","UK"].forEach(function(z){[1,2,3].forEach(function(d){
+  var l=document.createElement("label");l.className="mm";l.innerHTML="dzień "+d+' <select id="r-'+z+d+'">'+OPC+'</select>';$("#r-"+z).appendChild(l)})});
+
+/* ---------- ustawienia publikacji ---------- */
+var LSU="lnd-qschool-panel-v1";
+var U={repo:"",galaz:"main",sciezka:"qschool.json",widzet:"index.html",token:"",zapam:false};
+function wczytajU(){try{Object.assign(U,JSON.parse(localStorage.getItem(LSU)||"{}"))}catch(e){}
+  $("#u-repo").value=U.repo;$("#u-galaz").value=U.galaz;$("#u-sciezka").value=U.sciezka;$("#u-widzet").value=U.widzet;$("#u-token").value=U.token;$("#u-zapam").checked=U.zapam}
+function czytajU(){
+  U.repo=$("#u-repo").value.trim();U.galaz=$("#u-galaz").value.trim()||"main";U.sciezka=$("#u-sciezka").value.trim()||"qschool.json";
+  U.widzet=$("#u-widzet").value.trim()||"index.html";U.token=$("#u-token").value.trim();U.zapam=$("#u-zapam").checked;
+  var kop=Object.assign({},U); if(!U.zapam) kop.token="";
+  try{localStorage.setItem(LSU,JSON.stringify(kop))}catch(e){}
+}
+document.querySelectorAll(".ustaw input").forEach(function(i){i.addEventListener("change",function(){czytajU();ustawPodglad();ustawKodIframe()})});
+function repoOk(){return /^[^/\s]+\/[^/\s]+$/.test(U.repo)}
+
+/* ---------- konfiguracja z formularza ---------- */
+function kodZ(t){t=String(t||"").trim();if(!t)return "";var m=/\/event\/([^\/?#\s]+)/i.exec(t);if(m)t=m[1];return /^[A-Za-z0-9_\-]{3,64}$/.test(t)?t.toLowerCase():""}
+function kody(txt){var o=[],s={};String(txt||"").split(/[\s,;]+/).forEach(function(x){var k=kodZ(x);if(k&&!s[k]){s[k]=1;o.push(k)}});return o}
+var POLA=["EU1","EUF","UK1","UKF"];
+function czytajCfg(){
+  var c={linki:{},rundy:{EU:[],UK:[]},karty:{},odFinal:+$("#od").value||128,odswiez:$("#odsw").checked,tytul:$("#tytul").value.trim()};
+  POLA.forEach(function(k){c.linki[k]=kody($("#l-"+k).value)});
+  ["EU","UK"].forEach(function(z){[1,2,3].forEach(function(d){c.rundy[z].push($("#r-"+z+d).value)});c.karty[z]=Math.max(0,Math.min(64,+$("#k-"+z).value||0))});
+  return c;
+}
+function wypelnij(c){
+  c=c||{};var L=c.linki||{};
+  POLA.forEach(function(k){$("#l-"+k).value=(L[k]||[]).join("\n")});
+  ["EU","UK"].forEach(function(z){[0,1,2].forEach(function(i){var v=String(((c.rundy||{})[z]||[])[i]||"auto");var el=$("#r-"+z+(i+1));el.value=el.querySelector('option[value="'+v+'"]')?v:"auto"});
+    $("#k-"+z).value=+((c.karty||{})[z])||0});
+  $("#od").value=(+c.odFinal===64)?"64":"128";$("#odsw").checked=c.odswiez===true;
+  $("#tytul").value=(c.tytul==null)?"PDC Q-School – Polacy":String(c.tytul);
+}
+var tm=null;
+function zmiana(){clearTimeout(tm);tm=setTimeout(wyslijPodglad,600)}
+document.querySelectorAll(".app textarea:not(#iframe-kod), .app select, .app input").forEach(function(e){e.addEventListener("input",zmiana);e.addEventListener("change",zmiana)});
+
+/* ---------- podgląd i kod iframe ---------- */
+function ustawPodglad(){
+  var f=$("#pod"),u=U.widzet+"?podglad=1";
+  if(f.getAttribute("src")!==u) f.setAttribute("src",u);
+  $("#pod-info").textContent="Podgląd pokazuje bieżące ustawienia z formularza (plik „"+U.widzet+"” z tego samego folderu co panel). Na stronie zmienią się dopiero po „Aktualizuj stronę”.";
+}
+function wyslijPodglad(){var f=$("#pod");try{f.contentWindow.postMessage({lnd:"cfg",cfg:czytajCfg()},location.origin)}catch(e){}}
+window.addEventListener("message",function(e){
+  var f=$("#pod");if(e.origin!==location.origin||e.source!==f.contentWindow||!e.data)return;
+  if(e.data.lnd==="gotowy") wyslijPodglad();
+  if(e.data.lnd==="wys"&&e.data.h) f.style.height=Math.max(300,e.data.h+4)+"px";
+});
+function ustawKodIframe(){
+  var p=U.repo.split("/"),url="";
+  if(p.length===2&&p[0]&&p[1]){
+    var host=p[0].toLowerCase()+".github.io",rep=p[1];
+    url="https://"+host+"/"+(rep.toLowerCase()===host?"":rep+"/")+(U.widzet==="index.html"?"":U.widzet);
+  }
+  var host2=url?url.replace(/^(https:\/\/[^\/]+).*$/,"$1"):"";
+  $("#iframe-kod").value=url?'<iframe id="lnd-wyniki" src="'+url+'" style="width:100%;height:900px;border:0" title="Q-School – Polacy"></iframe>\n<script>(function(){var o="'+host2+'",f=document.getElementById("lnd-wyniki");if(!f)return;function p(){try{f.contentWindow.postMessage({lnd:"pytaj"},o)}catch(e){}}window.addEventListener("message",function(e){var d=e.data;if(e.origin!==o||!d||d.lnd!=="wys"||e.source!==f.contentWindow)return;if(d.h)f.style.height=d.h+"px"});f.addEventListener("load",p);p()})();<\/script>':"Uzupełnij repozytorium w ustawieniach.";
+}
+
+/* ---------- GitHub ---------- */
+function b64dec(t){return decodeURIComponent(escape(atob(t.replace(/\n/g,""))))}
+function b64enc(t){return btoa(unescape(encodeURIComponent(t)))}
+function naglGH(){var h={"Accept":"application/vnd.github+json"};if(U.token)h["Authorization"]="Bearer "+U.token;return h}
+function urlGH(){return "https://api.github.com/repos/"+U.repo+"/contents/"+U.sciezka.split("/").map(encodeURIComponent).join("/")}
+function bladGH(r){
+  if(r.status===401||r.status===403) return "GitHub odrzucił dostęp (kod "+r.status+"). Sprawdź token i jego uprawnienia (Contents: Read and write) oraz to, czy token dotyczy tego repozytorium.";
+  if(r.status===404) return "Nie znaleziono repozytorium lub pliku (404). Sprawdź nazwę repozytorium, gałąź i ścieżkę.";
+  if(r.status===409||r.status===422) return "GitHub odrzucił zapis ("+r.status+"). Wczytaj aktualne ustawienia i spróbuj ponownie.";
+  return "Błąd GitHuba: "+r.status;
+}
+function pokazOpublikowany(c){
+  if(!c){$("#i-opub").innerHTML='Na stronie: <b>brak pliku ustawień</b> (powstanie przy pierwszym „Aktualizuj stronę”).';return}
+  var n=0;POLA.forEach(function(k){n+=((c.linki||{})[k]||[]).length});
+  $("#i-opub").innerHTML='Na stronie: <b>'+n+'</b> linków'+(c.odswiez?' · odświeżanie automatyczne':' · odświeżanie ręczne')+(c.zmieniono?' <span class="mm">(ustawiono '+esc(new Date(c.zmieniono).toLocaleString("pl-PL"))+')</span>':"");
+}
+$("#b-z-github").onclick=function(){
+  czytajU();if(!repoOk()) return status("Wpisz repozytorium w ustawieniach, np. konto/nazwa.","err");
+  status("Wczytuję z GitHuba…","info");
+  fetch(urlGH()+"?ref="+encodeURIComponent(U.galaz),{headers:naglGH(),cache:"no-store"})
+   .then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error(bladGH(r));return r.json()})
+   .then(function(o){
+     if(!o){pokazOpublikowany(null);return status("Na GitHubie nie ma jeszcze pliku „"+U.sciezka+"” – powstanie przy pierwszym „Aktualizuj stronę”.","info")}
+     var c={};try{c=JSON.parse(b64dec(o.content))}catch(e){}
+     wypelnij(c);pokazOpublikowany(c);wyslijPodglad();status("Wczytano aktualne ustawienia ze strony.","ok");
+   })
+   .catch(function(e){status(e.message||"Nie udało się wczytać.","err")});
+};
+function zapisz(cfg,komunikat){
+  czytajU();
+  if(!repoOk()) return status("Wpisz repozytorium w ustawieniach, np. konto/nazwa.","err");
+  if(!U.token) return status("Wklej token GitHub w ustawieniach.","err");
+  cfg.zmieniono=new Date().toISOString();
+  var tresc=JSON.stringify(cfg,null,2)+"\n";
+  status("Publikuję…","info");$("#b-publikuj").disabled=true;$("#b-wyczysc").disabled=true;
+  fetch(urlGH()+"?ref="+encodeURIComponent(U.galaz),{headers:naglGH(),cache:"no-store"})
+   .then(function(r){if(r.status===404)return {};if(!r.ok)throw new Error(bladGH(r));return r.json()})
+   .then(function(o){
+     var body={message:"Ustawienia Q-School (panel)",content:b64enc(tresc),branch:U.galaz};if(o.sha)body.sha=o.sha;
+     return fetch(urlGH(),{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},naglGH()),body:JSON.stringify(body)});
+   })
+   .then(function(r){if(!r.ok)throw new Error(bladGH(r));return r.json()})
+   .then(function(){pokazOpublikowany(cfg);status(komunikat+" Widżet na stronie zmieni się w ciągu około 1–4 minut (GitHub Pages + odświeżanie widżetu).","ok")})
+   .catch(function(e){status(e.message||"Nie udało się opublikować.","err")})
+   .then(function(){$("#b-publikuj").disabled=false;$("#b-wyczysc").disabled=false});
+}
+$("#b-publikuj").onclick=function(){zapisz(czytajCfg(),"Opublikowano ustawienia.")};
+$("#b-wyczysc").onclick=function(){
+  if(!confirm("Usunąć wszystkie linki ze strony? Widżet pokaże puste tabele. Pozostałe ustawienia zostaną.")) return;
+  var c=czytajCfg();POLA.forEach(function(k){c.linki[k]=[]});wypelnij(c);wyslijPodglad();
+  zapisz(c,"Wyczyszczono linki na stronie.");
+};
+
+/* ---------- start ---------- */
+function init(){wczytajU();wypelnij({});ustawPodglad();ustawKodIframe();if(repoOk())$("#b-z-github").click()}
+
+/* ---------- hasło wejściowe ----------
+   Uwaga: to tylko zasłona. Strona jest publiczna, więc ktoś bardzo zdeterminowany może
+   ją obejść. Prawdziwą ochroną zapisu jest token GitHub (bez niego nic nie opublikuje).
+   Hasło nie jest zapisane jawnie – tylko jego skrót SHA-256. */
+var HASH_HASLA="e912e7dea864231d234d8be663a0a4f5ffa396c2c607615aeb8f0c3b6a487db0",SOL="lnd-panel:",LSH="lnd-panel-dostep-v1";
+function sha256(a){
+  function rr(x,n){return (x>>>n)|(x<<(32-n))}
+  var mp=Math.pow,mw=mp(2,32),i,j,r="",w=[],al=a.length*8,hs=[],k=[],pc=0,ic={};
+  for(var c=2;pc<64;c++) if(!ic[c]){for(i=0;i<313;i+=c)ic[i]=c; hs[pc]=(mp(c,.5)*mw)|0; k[pc++]=(mp(c,1/3)*mw)|0}
+  a+="\x80"; while(a.length%64-56)a+="\x00";
+  for(i=0;i<a.length;i++){j=a.charCodeAt(i); w[i>>2]|=j<<((3-i)%4)*8}
+  w[w.length]=((al/mw)|0); w[w.length]=al;
+  for(j=0;j<w.length;){
+    var x=w.slice(j,j+=16), old=hs; hs=hs.slice(0,8);
+    for(i=0;i<64;i++){
+      var w15=x[i-15],w2=x[i-2],A=hs[0],E=hs[4];
+      var t1=hs[7]+(rr(E,6)^rr(E,11)^rr(E,25))+((E&hs[5])^(~E&hs[6]))+k[i]
+        +(x[i]=(i<16)?x[i]:(x[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+x[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10))|0));
+      var t2=(rr(A,2)^rr(A,13)^rr(A,22))+((A&hs[1])^(A&hs[2])^(hs[1]&hs[2]));
+      hs=[(t1+t2)|0].concat(hs); hs[4]=(hs[4]+t1)|0;
+    }
+    for(i=0;i<8;i++) hs[i]=(hs[i]+old[i])|0;
+  }
+  for(i=0;i<8;i++) for(j=3;j+1;j--){var b=(hs[i]>>(j*8))&255; r+=((b<16)?"0":"")+b.toString(16)}
+  return r;
+}
+
+function skrot(h){return sha256(unescape(encodeURIComponent(SOL+h)))}
+function odblokuj(){document.title="Panel";document.body.classList.remove("zablokowany");$("#brama").style.display="none";init()}
+(function(){
+  var ok=false;try{ok=localStorage.getItem(LSH)===HASH_HASLA}catch(e){}
+  if(ok) return odblokuj();
+  $("#brama-f").addEventListener("submit",function(e){
+    e.preventDefault();
+    if(skrot($("#brama-h").value)===HASH_HASLA){try{localStorage.setItem(LSH,HASH_HASLA)}catch(x){}odblokuj()}
+    else{$("#brama-h").value="";$("#brama-h").focus()}
+  });
+})();
+</script>
+</body>
+</html>
