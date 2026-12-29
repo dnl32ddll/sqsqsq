@@ -40,7 +40,7 @@ td.c,th.c{text-align:center}
 <details class="pan" id="pan" open>
 <summary>Linki do turniejów (wklej 7 linków lub kodów, po jednym w linii)</summary>
 <textarea id="lnk" placeholder="https://tv.dartconnect.com/event/pdceuqs27s1e1/matches&#10;https://tv.dartconnect.com/event/pdceuqs27fse1/matches&#10;..."></textarea>
-<div class="rz"><button id="zast">Wczytaj wyniki</button><label class="mm"><input type="checkbox" id="auto"> auto-odświeżanie co 60 s</label><span class="mm" id="inf"></span></div>
+<div class="rz"><button id="zast">Wczytaj wyniki</button><label class="mm"><input type="checkbox" id="auto"> auto-odświeżanie co 60 s</label><label class="mm">punkty w etapie finałowym od: <select id="od"><option value="128">Last 128</option><option value="64">Last 64</option></select></label><span class="mm" id="inf"></span></div>
 <div class="err" id="err"></div>
 </details>
 <div class="tabs" id="tabs"></div>
@@ -88,12 +88,21 @@ function miejsce(kod){return /uk/i.test(kod.replace(/^pdc/,"").slice(0,2))?"UK":
 function zwyc(m){
   var ms=String(m.ms||"").split("-");
   if(ms.length===2 && (/[A-Za-z]/.test(ms[0])||/[A-Za-z]/.test(ms[1]))){
-    if(/[A-Za-z]/.test(ms[0]) && !/[A-Za-z]/.test(ms[1])) return "a";
-    if(/[A-Za-z]/.test(ms[1]) && !/[A-Za-z]/.test(ms[0])) return "h";
+    var lf=function(x){return /^\s*[FD]\s*$/i.test(x)},lw=function(x){return /^\s*W\s*$/i.test(x)};
+    if(lf(ms[0])&&!lf(ms[1])) return "a";
+    if(lf(ms[1])&&!lf(ms[0])) return "h";
+    if(lw(ms[0])) return "h"; if(lw(ms[1])) return "a";
     return null;
   }
   var h=+m.hs,a=+m.as; if(isNaN(h)||isNaN(a)||h===a) return null;
   return h>a?"h":"a";
+}
+function nogi(m,cel){
+  var ms=String(m.ms||"").split("-");
+  if(ms.length===2&&(/[A-Za-z]/.test(ms[0])||/[A-Za-z]/.test(ms[1]))){
+    var w=zwyc(m); if(w==="h")return [cel,0]; if(w==="a")return [0,cel]; return [0,0];
+  }
+  return [+m.hs||0,+m.as||0];
 }
 function etykieta(T){return T===2?"Finał":T===4?"Półfinał":T===8?"Ćwierćfinał":"Last "+T}
 // wynik zawodnika w jednym turnieju
@@ -120,12 +129,18 @@ function przelicz(){
       [["hc","hic","h"],["ac","aic","a"]].forEach(function(p){
         if(m[p[1]]!=="PL"||!m[p[0]]) return;
         var key=m[p[0]];
-        (per[key]=per[key]||[]).push({r:m.r,ro:m.ro,live:!!m._live,wygral:m._live?null:(w===null?null:w===p[2])});
+        var lg=nogi(m,f==="fs"?6:5),ja=p[2]==="h"?0:1;
+        (per[key]=per[key]||[]).push({r:m.r,ro:m.ro,live:!!m._live,wygral:m._live?null:(w===null?null:w===p[2]),lf:lg[ja],la:lg[1-ja]});
       });
     });
+    var prog=0;
+    if(f==="fs") prog=+$("od").value||128;
+    else{var cn={};all.forEach(function(m){var t=tNum(m.r);if(t)cn[t]=(cn[t]||0)+1});
+      Object.keys(cn).map(Number).sort(function(a,b){return b-a}).some(function(t){if(cn[t]>=t/2){prog=t;return true}});}
     Object.keys(per).forEach(function(n){
-      var g=F[f].gr[n]=F[f].gr[n]||{imie:nazw(n),w:{}};
-      g.w[e.kod]=wynikGracza(per[n],f,e.live.length>0);
+      var g=F[f].gr[n]=F[f].gr[n]||{imie:nazw(n),w:{},pkt:0,lw:0,ll:0};
+      per[n].forEach(function(x){ if(x.live||!prog||tNum(x.r)>prog) return; g.lw+=x.lf;g.ll+=x.la; if(x.wygral)g.pkt++; });
+      g.w[e.kod]=wynikGracza(per[n].slice(),f,e.live.length>0);
     });
   });
   ["s1","fs"].forEach(function(f){
@@ -133,7 +148,7 @@ function przelicz(){
     F[f].lista=Object.keys(F[f].gr).map(function(n){return F[f].gr[n]}).map(function(g){
       var best=1e9,adv=0,n=0; Object.keys(g.w).forEach(function(k){var x=g.w[k]; n++; if(x.k==="w"||x.k==="z")adv++; if(x.r<best)best=x.r;});
       g.adv=adv;g.best=best;g.n=n;return g;
-    }).sort(function(a,b){return b.adv-a.adv||a.best-b.best||a.imie.localeCompare(b.imie,"pl")});
+    }).sort(function(a,b){return b.pkt-a.pkt||(b.lw-b.ll)-(a.lw-a.ll)||b.lw-a.lw||b.adv-a.adv||a.best-b.best||a.imie.localeCompare(b.imie,"pl")});
   });
   return F;
 }
@@ -151,11 +166,11 @@ function rysuj(){
   else if(!X.lista.length) h='<div class="p">Brak Polaków w danych tego etapu (jeszcze).</div>';
   else{
     var mi={};X.kol.forEach(function(k){mi[k.m]=1});var wiele=Object.keys(mi).length>1;
-    h='<table><thead><tr><th>Zawodnik</th>'+X.kol.map(function(k){return '<th class="c">Dzień '+(k.dzien||"?")+(wiele&&k.m?" ("+k.m+")":"")+'</th>'}).join("")+'</tr></thead><tbody>';
+    h='<table><thead><tr><th>Zawodnik</th>'+X.kol.map(function(k){return '<th class="c">Dzień '+(k.dzien||"?")+(wiele&&k.m?" ("+k.m+")":"")+'</th>'}).join("")+'<th class="c">Legi</th><th class="c">Pkt</th></tr></thead><tbody>';
     X.lista.forEach(function(g){
       h+='<tr><td class="n">'+esc(g.imie)+'</td>'+X.kol.map(function(k){
         var x=g.w[k.kod]; return '<td class="c">'+(x?'<span class="b '+x.k+'">'+esc(x.t)+'</span>':'<span class="b x">–</span>')+'</td>';
-      }).join("")+'</tr>';
+      }).join("")+'<td class="c">'+g.lw+'–'+g.ll+' <span class="mm">('+(g.lw-g.ll>0?"+":"")+(g.lw-g.ll)+')</span></td><td class="c"><b>'+g.pkt+'</b></td></tr>';
     });
     h+='</tbody></table>';
   }
@@ -188,6 +203,7 @@ function auto(){
   clearInterval(tim);
   if($("auto").checked) tim=setInterval(function(){if(!document.hidden)wczytaj()},60000);
 }
+$("od").onchange=function(){rysuj()};var od=new URLSearchParams(location.search).get("od");if(od==="64")$("od").value="64";
 $("zast").onclick=wczytaj; $("auto").onchange=auto;
 // start: ?t=kod1,kod2 (ukrywa panel) albo zapamiętane linki
 var q=new URLSearchParams(location.search), t=q.get("t");
