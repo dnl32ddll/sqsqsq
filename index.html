@@ -185,7 +185,7 @@ function tabela(X,z){
   if(!X.lista.length) return '<div class="p">Brak Polaków w danych tej strefy (jeszcze).</div>';
   var h='<table><thead><tr><th>Zawodnik</th>'+X.kol.map(function(k){return '<th class="c">Dzień '+(k.dzien||"?")+'</th>'}).join("")+'<th class="c">Legi</th><th class="c">Pkt</th><th class="c" title="Miejsce w rankingu etapu w tej strefie (bez zawodników, którzy już awansowali)">Poz.</th></tr></thead><tbody>';
   X.lista.forEach(function(g){
-    h+='<tr><td class="n">'+esc(g.imie)+'<span class="zt">'+z+'</span></td>'+X.kol.map(function(k){
+    h+='<tr><td class="n">'+esc(g.imie)+'</td>'+X.kol.map(function(k){
       var x=g.w[k.kod]; return '<td class="c">'+(x?'<span class="b '+x.k+'">'+esc(x.t)+'</span>':'<span class="b x">–</span>')+'</td>';
     }).join("")+'<td class="c">'+g.lw+'–'+g.ll+' <span class="mm">('+(g.lw-g.ll>0?"+":"")+(g.lw-g.ll)+')</span></td><td class="c"><b>'+g.pkt+'</b></td><td class="c">'+(g.q?'<span class="b w">awans</span>':'<b>'+g.poz+(g.rem?'=':'')+'</b> <span class="mm">/'+g.tot+'</span>')+'</td></tr>';
   });
@@ -199,8 +199,9 @@ function rysuj(){
     return '<button data-f="'+f+'" class="'+(stan.faza===f?"on":"")+'">'+nazwy[f]+'<small>'+nt+' turn. · '+lp+' Polaków</small></button>';
   }).join("");
   Array.prototype.forEach.call(tabs.querySelectorAll("button"),function(b){b.onclick=function(){stan.faza=b.getAttribute("data-f");rysuj()}});
-  var zs=["EU","UK"].filter(function(z){return F[stan.faza][z]&&F[stan.faza][z].kol.length}), h="";
-  if(!zs.length) h='<div class="p">Brak turniejów tego etapu wśród wklejonych linków.</div>';
+  var zs=["EU","UK"].filter(function(z){return F[stan.faza][z]&&F[stan.faza][z].lista.length}), h="";
+  if(!zs.length){var jest=["EU","UK"].some(function(z){return F[stan.faza][z]&&F[stan.faza][z].kol.length});
+    h='<div class="p">'+(jest?'Brak Polaków w danych tego etapu (jeszcze).':'Brak turniejów tego etapu wśród wklejonych linków.')+'</div>';}
   zs.forEach(function(z){ h+='<h2>'+ZN[z]+'</h2>'+tabela(F[stan.faza][z],z); });
   $("wyn").innerHTML=h;
   postWys();
