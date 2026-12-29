@@ -69,7 +69,6 @@ td.lg{white-space:nowrap;font-size:12px;color:#c3d0e6}.bl{color:var(--m);font-si
 </head>
 <body>
 <h1 id="tyt">PDC Q-School – Polacy</h1>
-<div class="bar" id="bar" style="display:none"><span class="mm" id="inf"></span><button id="zast" title="Odśwież dane">Odśwież</button></div>
 <div class="err" id="err"></div>
 <div class="tabs" id="tabs"></div>
 <div id="wyn"><div class="p">Ładowanie…</div></div>
@@ -311,7 +310,7 @@ function rysuj(){
   $("wyn").innerHTML=h;
   postWys();
 }
-function postWys(){try{parent.postMessage({lnd:"wys",h:document.documentElement.scrollHeight},"*")}catch(e){}}
+function postWys(){try{var b=document.body,cs=getComputedStyle(b),h=Math.ceil(b.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0));parent.postMessage({lnd:"wys",h:h},"*")}catch(e){}}
 function pobierz(kod){
   return fetch(PROXY+encodeURIComponent(kod),{cache:"no-store"}).then(function(r){
     if(!r.ok) throw new Error("HTTP "+r.status);return r.json();
@@ -334,30 +333,21 @@ function normCfg(c){
 cfg=normCfg({});
 var ZAD=[["EU1","EU","s1"],["EUF","EU","fs"],["UK1","UK","s1"],["UKF","UK","fs"]];
 function zadania(){var zad=[],widz={};ZAD.forEach(function(P){(cfg.linki[P[0]]||[]).forEach(function(c){if(!widz[c]){widz[c]=1;zad.push({kod:c,strefa:P[1],etap:P[2]})}})});return zad}
-function przyciskStan(){
-  var b=$("zast"),s=Math.ceil((ost+60000-Date.now())/1000);
-  b.disabled=pob||s>0;b.textContent=(!pob&&s>0)?"Odśwież ("+s+" s)":"Odśwież";
-}
-setInterval(przyciskStan,1000);
 function wczytaj(){
   if(pob) return; var zad=zadania();
-  $("bar").style.display=zad.length?"flex":"none";
-  if(!zad.length){$("err").textContent="";stan.ev=[];$("inf").textContent="";rysuj();return}
-  pob=true;ost=Date.now();przyciskStan();$("err").textContent="";$("inf").textContent="Pobieram…";
+  if(!zad.length){$("err").textContent="";stan.ev=[];rysuj();return}
+  pob=true;ost=Date.now();$("err").textContent="";
   var bl=[];
   Promise.all(zad.map(function(x){return pobierz(x.kod).then(function(r){r.strefa=x.strefa;r.etap=x.etap;return r}).catch(function(e){bl.push(x.kod+": "+e.message);return null})})).then(function(r){
     stan.ev=r.filter(Boolean); stan.blad=bl;
     if(bl.length) $("err").textContent="Nie pobrano: "+bl.join("; ");
-    $("inf").textContent="Zaktualizowano "+new Date().toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
     rysuj();
-  }).then(function(){pob=false;przyciskStan()});
+  }).then(function(){pob=false});
 }
 function zastosujCfg(c){
   var n=normCfg(c),js=JSON.stringify(n),zm=js!==cfgJs;
   cfg=n;cfgJs=js;
   var t=$("tyt");t.textContent=cfg.tytul;t.style.display=cfg.tytul?"":"none";
-  clearInterval(tim);
-  if(cfg.odswiez) tim=setInterval(function(){if(!document.hidden&&Date.now()-ost>=59000)wczytaj()},60000);
   if(zm){ if(pob){setTimeout(function(){zastosujCfg(c)},500);cfgJs="";return} wczytaj() }
 }
 function pobierzCfg(){
@@ -365,7 +355,6 @@ function pobierzCfg(){
     .then(function(r){return r.ok?r.json():{}}).catch(function(){return null});
 }
 $("wyn").onclick=function(e){var bt=e.target.closest&&e.target.closest("[data-ad]");if(bt){stan.ad=+bt.getAttribute("data-ad");rysuj();return}var tr=e.target.closest&&e.target.closest("tr.pl");if(!tr)return;var k=decodeURIComponent(tr.getAttribute("data-k"));stan.open[k]=!stan.open[k];rysuj()};
-$("zast").onclick=function(){if(Date.now()-ost>=60000)wczytaj()};
 var PODGLAD=/[?&]podglad=1/.test(location.search);
 if(PODGLAD){
   window.addEventListener("message",function(e){if(e.origin===location.origin&&e.data&&e.data.lnd==="cfg")zastosujCfg(e.data.cfg)});
