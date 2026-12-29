@@ -139,7 +139,7 @@ function przelicz(){
       Object.keys(cn).map(Number).sort(function(a,b){return b-a}).some(function(t){if(cn[t]>=t/2){prog=t;return true}});}
     Object.keys(per).forEach(function(n){
       var g=F[f].gr[n]=F[f].gr[n]||{imie:nazw(n),w:{},pkt:0,lw:0,ll:0};
-      per[n].forEach(function(x){ if(x.live||!prog||tNum(x.r)>prog) return; g.lw+=x.lf;g.ll+=x.la; if(x.wygral)g.pkt++; });
+      per[n].forEach(function(x){ if(x.live) return; g.lw+=x.lf;g.ll+=x.la; if(x.wygral&&prog&&tNum(x.r)<=prog)g.pkt++; });
       g.w[e.kod]=wynikGracza(per[n].slice(),f,e.live.length>0);
     });
   });
