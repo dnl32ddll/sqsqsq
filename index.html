@@ -6,36 +6,38 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>Q-School – Polacy</title>
 <style>
-:root{--bg:#10141c;--k:#1a2030;--k2:#222a3d;--t:#e8ecf4;--m:#8f9bb3;--g:#4ddc8c;--r:#ff6b7d;--b:#5aa9ff;--y:#ffd166;--l:#2c3650}
+:root{--bg:#07142b;--k:#0d2144;--k2:#091a38;--t:#fff;--m:#8ea4c4;--g:#4ddc8c;--r:#ff5a78;--b:#e3173e;--y:#ffd166;--l:#1b3560;--cond:"Barlow Condensed","Oswald","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--t);font:15px/1.4 system-ui,Segoe UI,Roboto,sans-serif;padding:10px}
-h1{font-size:20px;margin:4px 0 10px}
-.pan{background:var(--k);border:1px solid var(--l);border-radius:10px;padding:10px;margin-bottom:12px}
+body{margin:0;background:transparent;color:var(--t);font:15px/1.4 Roboto,system-ui,Segoe UI,sans-serif;padding:10px}
+body.solo{background:radial-gradient(1200px 600px at 50% -10%,#0f3a78 0,#07142b 60%) fixed,var(--bg)}
+h1{font:800 26px/1.1 var(--cond);text-transform:uppercase;letter-spacing:.01em;margin:4px 0 12px}
+.pan{background:var(--k);border:1px solid var(--l);border-radius:4px;padding:10px;margin-bottom:12px}
 .pan summary{cursor:pointer;color:var(--m);font-size:13px}
 .dwa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.dwa b{font-size:13px}@media(max-width:600px){.dwa{grid-template-columns:1fr}}
-textarea{width:100%;min-height:110px;background:#0c1018;color:var(--t);border:1px solid var(--l);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,Consolas,monospace;margin-top:8px}
-button{background:var(--k2);color:var(--t);border:1px solid var(--l);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+textarea{width:100%;min-height:110px;background:#06112a;color:var(--t);border:1px solid var(--l);border-radius:4px;padding:8px;font:12px/1.4 ui-monospace,Consolas,monospace;margin-top:8px}
+button{background:#123061;color:var(--t);border:1px solid var(--l);border-radius:4px;padding:7px 14px;font:inherit;cursor:pointer}
+#zast{background:var(--b);border-color:var(--b);font:800 14px var(--cond);text-transform:uppercase;letter-spacing:.04em}
 button:hover{border-color:var(--b)}button:disabled{opacity:.5;cursor:default}
 .rz{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .mm{color:var(--m);font-size:12px}
 .tabs{display:flex;gap:6px;margin-bottom:10px}
-.tabs button{flex:1;padding:10px;font-weight:600}
-.tabs button.on{background:var(--b);color:#06101e;border-color:var(--b)}
-.tabs small{display:block;font-weight:400;opacity:.8}
-table{width:100%;border-collapse:collapse;background:var(--k);border-radius:10px;overflow:hidden}
+.tabs button{flex:1;padding:10px;font:800 17px/1.1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
+.tabs button.on{background:var(--b);color:#fff;border-color:var(--b)}
+.tabs small{display:block;font:500 12px Roboto,system-ui,sans-serif;text-transform:none;letter-spacing:0;opacity:.85;margin-top:2px}
+table{width:100%;border-collapse:collapse;background:var(--k);border-radius:4px;overflow:hidden}
 th,td{padding:5px 7px;text-align:left;border-bottom:1px solid var(--l)}
-th{color:var(--m);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;background:var(--k2)}
-td.n{font-weight:600}
+th{color:var(--m);font:700 13px var(--cond);text-transform:uppercase;letter-spacing:.06em;background:var(--k2)}
+td.n{font:700 16px var(--cond);letter-spacing:.01em}
 td.c,th.c{text-align:center}
-.b{display:inline-block;min-width:34px;padding:2px 6px;border-radius:6px;font-size:12px;font-weight:700;white-space:nowrap;text-align:center}
-.b.w{background:#1f8f58;color:#fff}.b.z{background:#d9a406;color:#1a1400}
-.b.o{background:none;color:#6f7a93}.b.l{background:#b3293f;color:#fff}.pt{color:var(--r);font-size:11px;margin-left:6px}.b.s{background:#b3293f;color:#fff}
+.b{display:inline-block;min-width:34px;padding:2px 6px;border-radius:3px;font:800 13px var(--cond);letter-spacing:.03em;white-space:nowrap;text-align:center}
+.b.w{background:#16a05a;color:#fff}.b.z{background:#d9a406;color:#1a1400}
+.b.o{background:none;color:#5d7396}.b.l{background:var(--b);color:#fff}.pt{color:var(--r);font-size:11px;margin-left:6px}.b.s{background:var(--b);color:#fff}
 .b.x{color:var(--m)}
 .b.full{display:block;width:80%;margin:0 auto;padding:3px 6px}
-h2{font-size:16px;margin:16px 0 8px;display:flex;align-items:center;gap:8px}.zt{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--l);color:var(--m);margin-left:6px;vertical-align:middle}
+h2{font:800 19px/1 var(--cond);text-transform:uppercase;letter-spacing:.02em;margin:18px 0 8px;padding-left:10px;border-left:4px solid var(--b)}.zt{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--l);color:var(--m);margin-left:6px;vertical-align:middle}
 .p{padding:20px;text-align:center;color:var(--m)}
 .err{color:var(--r);font-size:13px;margin-top:6px}
-@media(max-width:600px){th,td{padding:5px 4px;font-size:13px}.b{font-size:11px;min-width:28px;padding:2px 4px}body{padding:6px}}
+@media(max-width:600px){th,td{padding:5px 4px;font-size:13px}h1{font-size:22px}.b{font-size:11px;min-width:28px;padding:2px 4px}body{padding:6px}}
 </style>
 </head>
 <body>
@@ -57,6 +59,7 @@ h2{font-size:16px;margin:16px 0 8px;display:flex;align-items:center;gap:8px}.zt{
 var PROXY=window.LND_PROXY||"https://fragrant-bush-37b9.dnl32ddll.workers.dev/?event=";
 var KLUCZ="lnd_qschool_linki";
 var $=function(i){return document.getElementById(i)};
+try{if(window.top===window.self)document.body.classList.add("solo")}catch(e){}
 var stan={ev:[],faza:"s1",blad:[]},tim=null,pob=false;
 
 function kodZ(s){
