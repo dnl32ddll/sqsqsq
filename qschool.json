@@ -1,8 +1,45 @@
 {
-  "linki": {"EU1": [], "EUF": [], "UK1": [], "UKF": []},
-  "rundy": {"EU": ["auto","auto","auto"], "UK": ["auto","auto","auto"]},
-  "karty": {"EU": 8, "UK": 5},
+  "linki": {
+    "EU1": [
+      "pdceuqs26s1e1",
+      "pdceuqs26s1e2",
+      "pdceuqs26s1e3"
+    ],
+    "EUF": [
+      "pdceuqs26fse1",
+      "pdceuqs26fse2",
+      "pdceuqs26fse3",
+      "pdceuqs26fse4"
+    ],
+    "UK1": [
+      "pdcukqs26s1e1",
+      "pdcukqs26s1e2",
+      "pdcukqs26s1e3"
+    ],
+    "UKF": [
+      "pdcukqs26fse1",
+      "pdcukqs26fse2",
+      "pdcukqs26fse3",
+      "pdcukqs26fse4"
+    ]
+  },
+  "rundy": {
+    "EU": [
+      "auto",
+      "auto",
+      "auto"
+    ],
+    "UK": [
+      "auto",
+      "auto",
+      "auto"
+    ]
+  },
+  "karty": {
+    "EU": 8,
+    "UK": 5
+  },
   "odFinal": 128,
   "tytul": "PDC Q-School – Polacy",
-  "zmieniono": "2026-12-29T05:30:00.000Z"
+  "zmieniono": "2026-12-29T06:33:16.988Z"
 }
