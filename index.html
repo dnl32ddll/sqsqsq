@@ -18,6 +18,7 @@ textarea{width:100%;min-height:64px;display:block;background:#06112a;color:var(-
 button{background:#123061;color:var(--t);border:1px solid var(--l);border-radius:999px;padding:6px 14px;font:500 13px var(--f);cursor:pointer}
 button:hover{border-color:var(--b)}button:disabled{opacity:.5;cursor:default}
 #zast{background:var(--b);border-color:var(--b);font-weight:600}
+input[type=number]{background:#06112a;color:var(--t);border:1px solid var(--l);border-radius:4px;padding:3px 6px;font:13px var(--f)}
 .rz{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .mm{color:var(--m);font-size:12px}
 .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
@@ -52,6 +53,7 @@ tr.det td{background:#0a1d3d;padding:3px 10px 6px 22px;border-left:3px solid var
 .aw{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.aw{grid-template-columns:1fr}}
 .awk{background:var(--k);border:1px solid var(--l)}.awh{background:#0a1d3d;padding:5px 10px;font:600 11px var(--f);letter-spacing:.06em;color:var(--m);border-bottom:1px solid var(--l)}
 .awr{padding:3px 10px;font-size:13px;border-bottom:1px solid #15305c;border-left:3px solid var(--ac)}.awr:last-child{border-bottom:0}
+.rk{float:right;color:var(--m);font-size:11px;font-weight:400}
 .awr.pl2{font-weight:600;background:rgba(214,22,63,.14)}
 .p{padding:20px;text-align:center;color:var(--m)}
 .err{color:var(--r);font-size:13px;margin-top:6px}
@@ -74,6 +76,7 @@ tr.det td{background:#0a1d3d;padding:3px 10px 6px 22px;border-left:3px solid var
 <div class="rz"><span class="mm">Pierwsza runda liczona do punktów, pierwszy etap, EU:</span><label class="mm">dzień 1 <select id="rdEU1"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label><label class="mm">dzień 2 <select id="rdEU2"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label><label class="mm">dzień 3 <select id="rdEU3"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label></div>
 <div class="rz"><span class="mm">Pierwsza runda liczona do punktów, pierwszy etap, UK:</span><label class="mm">dzień 1 <select id="rdUK1"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label><label class="mm">dzień 2 <select id="rdUK2"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label><label class="mm">dzień 3 <select id="rdUK3"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label></div>
 <div class="rz"><span class="mm" id="inf"></span></div>
+<div class="rz"><span class="mm">Karty PDC z rankingu etapu finałowego:</span><label class="mm">EU <input type="number" id="kEU" min="0" max="64" value="0" style="width:56px"></label><label class="mm">UK <input type="number" id="kUK" min="0" max="64" value="0" style="width:56px"></label></div>
 <div class="err" id="err"></div>
 </details>
 <div class="tabs" id="tabs"></div>
@@ -182,9 +185,9 @@ function przelicz(){
     var cel=f==="fs"?6:5, rk=kol.m+"|"+f, RR=R[rk]=R[rk]||{};
     all.forEach(function(m){
       if(m._live) return; var w=zwyc(m), lg=nogi(m,cel), T=tNum(m.r);
-      [["hc","h",0,"hp5"],["ac","a",1,"ap5"]].forEach(function(p){
+      [["hc","h",0,"hp5","hic"],["ac","a",1,"ap5","aic"]].forEach(function(p){
         var nm=m[p[0]]; if(!nm) return;
-        var o=RR[nm]=RR[nm]||{lw:0,ll:0,pkt:0,q:0,sa:0,sw:0,avg:0};
+        var o=RR[nm]=RR[nm]||{lw:0,ll:0,pkt:0,q:0,sa:0,sw:0,avg:0,nm:nm,c:m[p[4]]};
         o.lw+=lg[p[2]];o.ll+=lg[1-p[2]];
         var av=+m[p[3]],wg=(+m.hs||0)+(+m.as||0); if(av>0&&wg>0){o.sa+=av*wg;o.sw+=wg;o.avg=o.sa/o.sw}
         if(w===p[1]){ if(prog&&T<=prog)o.pkt++; if(f==="s1"?T===32:T===4)o.q=1; }
@@ -197,10 +200,11 @@ function przelicz(){
       (g.mm=g.mm||{})[e.kod]=per[n].filter(function(x){return !x.live}).sort(function(a,b){return tNum(b.r)-tNum(a.r)||(+a.ro||0)-(+b.ro||0)});
     });
   });
+  var RANK={};
   Object.keys(R).forEach(function(k){
     var arr=Object.keys(R[k]).map(function(n){return R[k][n]}).filter(function(o){return !o.q});
     arr.sort(function(a,b){return b.pkt-a.pkt||(b.lw-b.ll)-(a.lw-a.ll)||b.lw-a.lw||b.avg-a.avg});
-    var tot=arr.length;
+    var tot=arr.length;RANK[k]=arr;
     arr.forEach(function(o,i){ if(i&&arr[i-1].pkt===o.pkt&&arr[i-1].lw-arr[i-1].ll===o.lw-o.ll&&arr[i-1].lw===o.lw&&Math.abs(arr[i-1].avg-o.avg)<1e-9){o.poz=arr[i-1].poz;o.rem=true;arr[i-1].rem=true}else o.poz=i+1; o.tot=tot;});
   });
   ["s1","fs"].forEach(function(f){ Object.keys(F[f]).forEach(function(z){ var X=F[f][z];
@@ -211,6 +215,7 @@ function przelicz(){
       g.adv=adv;g.best=best;g.n=n;return g;
     }).sort(function(a,b){return (b.q?1:0)-(a.q?1:0)||b.pkt-a.pkt||(b.lw-b.ll)-(a.lw-a.ll)||b.lw-a.lw||b.avg-a.avg||b.adv-a.adv||a.best-b.best||a.imie.localeCompare(b.imie,"pl")});
   });});
+  F.RANK=RANK;
   return F;
 }
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -241,8 +246,8 @@ function awansHTML(){
   });
   return h+'</div>';
 }
-function kartyHTML(){
-  var K={EU:[],UK:[]};
+function kartyHTML(F){
+  var K={EU:[],UK:[]},N={EU:+$("kEU").value||0,UK:+$("kUK").value||0};
   stan.ev.forEach(function(e){
     var f=e.etap||faza(e.el,e.kod); if(f!=="fs"||!K[e.strefa]) return; var d=dzien(e.el,e.kod);
     e.zak.forEach(function(m){ if(tNum(m.r)!==4) return; var w=zwyc(m); if(!w) return;
@@ -251,9 +256,11 @@ function kartyHTML(){
   var h='<h2>Zdobywcy kart PDC</h2><div class="aw" style="margin-top:8px">';
   ["EU","UK"].forEach(function(z){
     var L=K[z].sort(function(a,b){return a.d-b.d||a.o-b.o});
-    h+='<div class="awk"><div class="awh">'+z+' <span class="mm">'+L.length+'/8</span></div>';
+    var rk=((F&&F.RANK||{})[z+"|fs"]||[]).slice(0,N[z]).map(function(o){return {n:o.nm,c:o.c,r:1}});
+    L=L.concat(rk);
+    h+='<div class="awk"><div class="awh">'+z+' <span class="mm">'+L.length+'/'+(8+N[z])+'</span></div>';
     if(!L.length) h+='<div class="awr mm">–</div>';
-    L.forEach(function(x){h+='<div class="awr'+(x.c==="PL"?" pl2":"")+'">'+flaga(x.c)+esc(nazw(x.n))+'</div>'});
+    L.forEach(function(x){h+='<div class="awr'+(x.c==="PL"?" pl2":"")+'">'+flaga(x.c)+esc(nazw(x.n))+(x.r?'<span class="rk">ranking</span>':'')+'</div>'});
     h+='</div>';
   });
   return h+'</div>';
@@ -306,7 +313,7 @@ function rysuj(){
     else ["EU","UK"].forEach(function(z){h+='<h2>'+ZN[z]+'</h2>'+tabela({kol:[],lista:[]},z,stan.faza,true)});}
   zs.forEach(function(z){ h+='<h2>'+ZN[z]+'</h2>'+tabela(F[stan.faza][z],z,stan.faza); });
   if(stan.faza==="s1") h+=awansHTML();
-  if(stan.faza==="fs") h+=kartyHTML();
+  if(stan.faza==="fs") h+=kartyHTML(F);
   $("wyn").innerHTML=h;
   postWys();
 }
@@ -344,6 +351,11 @@ var KR="lnd_qschool_rundy2";
  ["EU","UK"].forEach(function(Z,zi){[1,2,3].forEach(function(i){var x=z[zi*3+i-1],el=$("rd"+Z+i); if(x&&el.querySelector('option[value="'+x+'"]'))el.value=x;});});})();
 ["EU","UK"].forEach(function(Z){[1,2,3].forEach(function(i){$("rd"+Z+i).onchange=function(){
   try{localStorage.setItem(KR,["EU","UK"].map(function(y){return [1,2,3].map(function(j){return $("rd"+y+j).value}).join(",")}).join(","))}catch(e){} rysuj()}})});
+var KK="lnd_qschool_karty";
+(function(){var P=new URLSearchParams(location.search),a=P.get("ke"),b=P.get("ku");
+ if(a!==null||b!==null){$("kEU").value=+a||0;$("kUK").value=+b||0}
+ else{try{var z=(localStorage.getItem(KK)||"").split(",");if(z[0])$("kEU").value=+z[0]||0;if(z[1])$("kUK").value=+z[1]||0}catch(e){}}})();
+["kEU","kUK"].forEach(function(id){$(id).onchange=$(id).oninput=function(){try{localStorage.setItem(KK,$("kEU").value+","+$("kUK").value)}catch(e){}rysuj()}});
 $("od").onchange=function(){rysuj()};var od=new URLSearchParams(location.search).get("od");if(od==="64")$("od").value="64";
 $("wyn").onclick=function(e){var bt=e.target.closest&&e.target.closest("[data-ad]");if(bt){stan.ad=+bt.getAttribute("data-ad");rysuj();return}var tr=e.target.closest&&e.target.closest("tr.pl");if(!tr)return;var k=decodeURIComponent(tr.getAttribute("data-k"));stan.open[k]=!stan.open[k];rysuj()};
 $("zast").onclick=wczytaj; $("auto").onchange=auto;
