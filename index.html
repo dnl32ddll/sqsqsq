@@ -62,6 +62,9 @@ tr.det td{background:#070e1c;padding:3px 10px 6px 22px;border-left:3px solid var
 .err{color:var(--r);font-size:13px;margin-top:6px}
 @media(max-width:600px){th,td{padding:5px 4px;font-size:13px}.b{font-size:11px;min-width:28px;padding:2px 4px}body{padding:10px}.tabs small{display:none}}
 @media(max-width:600px){.mc{grid-template-columns:30px 1fr 40px 1fr}}
+td.lg{white-space:nowrap;font-size:12px;color:#c3d0e6}.bl{color:var(--m);font-size:11px}
+.in,.a1{display:none}
+@media(max-width:600px){.bl,.tt{display:none}.fn,.a2{display:none}.in,.a1{display:inline}td.lg{font-size:11px}}
 </style>
 </head>
 <body>
@@ -258,6 +261,8 @@ var ZN={EU:"Strefa europejska (EU)",UK:"Strefa brytyjska (UK)"};
 var FLG={ZE:"gb-eng",ZS:"gb-sct",WL:"gb-wls",ZU:"gb-nir",GB:"gb"};
 function flaga(c){c=String(c||"").toUpperCase();var k=FLG[c]||(/^[A-Z]{2}$/.test(c)?c.toLowerCase():"");
   return k?'<img class="fl" src="https://flagcdn.com/w20/'+k+'.png" alt="" loading="lazy" onerror="this.style.display=\'none\'">':''}
+function av(v){var f=v.toFixed(2).replace(".",",");return '<span class="a2">'+f+'</span><span class="a1">'+v.toFixed(1).replace(".",",")+'</span>'}
+function nm(n){n=String(n||"");var i=n.indexOf(" ");if(i<1)return esc(n);return '<span class="fn">'+esc(n.slice(0,i))+'</span><span class="in">'+esc(n.charAt(0))+'.</span>'+esc(n.slice(i))}
 function szczegoly(g,dni,f){
   var h='<div class="mcw">',jest=false;
   dni.slice().reverse().forEach(function(dd){
@@ -266,9 +271,9 @@ function szczegoly(g,dni,f){
     L.slice().reverse().forEach(function(x){
       var w=x.wygral;
       h+='<div class="mc"><span class="rn">'+lab(tNum(x.r))+'</span>'
-       +'<span class="p1'+(w?" w":"")+'">'+flaga("PL")+esc(g.imie)+(x.ma?' <i>('+x.ma.toFixed(2).replace(".",",")+')</i>':' <i style="visibility:hidden">(00,00)</i>')+'</span>'
+       +'<span class="p1'+(w?" w":"")+'">'+flaga("PL")+nm(g.imie)+(x.ma?' <i>('+av(x.ma)+')</i>':' <i style="visibility:hidden">(00,00)</i>')+'</span>'
        +'<span class="sc '+(w?"g":w===false?"r":"")+'">'+(x.wo?"w/o":x.lf+" – "+x.la)+'</span>'
-       +'<span class="p2'+(w===false?" w":"")+'">'+flaga(x.oc)+esc(x.opp)+(x.oa?' <i>('+x.oa.toFixed(2).replace(".",",")+')</i>':'')+'</span></div>';
+       +'<span class="p2'+(w===false?" w":"")+'">'+flaga(x.oc)+nm(x.opp)+(x.oa?' <i>('+av(x.oa)+')</i>':'')+'</span></div>';
     });
   });
   if(!jest) h+='<div class="mm">Brak zakończonych meczów.</div>';
@@ -278,12 +283,12 @@ function tabela(X,z,f,pusta){
   if(!X.lista.length&&!pusta) return '<div class="p">Brak Polaków w danych tej strefy (jeszcze).</div>';
   var nd=(DATY[f]||[]).length,dni=[];X.kol.forEach(function(k){if(k.dzien>nd)nd=k.dzien});
   for(var di=1;di<=nd;di++){dni.push({d:di,k:X.kol.filter(function(k){return k.dzien===di})[0]})}
-  var h='<table><thead><tr><th>Zawodnik</th>'+dni.map(function(x){return '<th class="c dg">'+etDnia(f,x.d)+'</th>'}).join("")+'<th class="c">Legi</th><th class="c">Pkt</th><th class="c" title="Miejsce w rankingu etapu w tej strefie (bez zawodników, którzy już awansowali)">Poz.</th></tr></thead><tbody>';
+  var h='<table><thead><tr><th>Zawodnik</th>'+dni.map(function(x){return '<th class="c dg">'+etDnia(f,x.d)+'</th>'}).join("")+'<th class="c">Pkt</th><th class="c">Legi</th><th class="c" title="Miejsce w rankingu etapu w tej strefie (bez zawodników, którzy już awansowali)">Poz.</th></tr></thead><tbody>';
   X.lista.forEach(function(g){
     var kk=f+"|"+z+"|"+g.key, otw=!!stan.open[kk];
     h+='<tr class="pl" data-k="'+encodeURIComponent(kk)+'"><td class="n"><span class="car">'+(otw?"▾":"▸")+'</span>'+esc(g.imie)+(Object.keys(g.w).some(function(k){return g.w[k].k==="l"||g.w[k].k==="s"})?'<span class="pt" title="W grze">●</span>':'')+'</td>'+dni.map(function(dd){
       var k=dd.k; if(!k) return '<td class="c"></td>'; var x=g.w[k.kod]; return '<td class="c">'+(x?'<span class="b '+x.k+'" title="'+esc(x.d||"")+'">'+esc(x.t)+'</span>':'<span class="b x">–</span>')+'</td>';
-    }).join("")+(g.q?'<td class="c" colspan="3"><span class="b w full">'+(f==="fs"?"karta PDC":"awans")+'</span></td>':'<td class="c">'+g.lw+'–'+g.ll+' <span class="mm">('+(g.lw-g.ll>0?"+":"")+(g.lw-g.ll)+')</span></td><td class="c"><b>'+g.pkt+'</b></td><td class="c">'+(X.pokaz?'<b>'+g.poz+(g.rem?'=':'')+'</b> <span class="mm">/'+g.tot+'</span>':'<span class="mm">–</span>')+'</td>')+'</tr>';
+    }).join("")+(g.q?'<td class="c" colspan="3"><span class="b w full">'+(f==="fs"?"karta PDC":"awans")+'</span></td>':'<td class="c"><b>'+g.pkt+'</b></td><td class="c lg">'+g.lw+'–'+g.ll+' <span class="bl">('+(g.lw-g.ll>0?"+":"")+(g.lw-g.ll)+')</span></td>'+'<td class="c">'+(X.pokaz?'<b>'+g.poz+(g.rem?'=':'')+'</b> <span class="mm">/'+g.tot+'</span>':'<span class="mm">–</span>')+'</td>')+'</tr>';
     if(otw) h+='<tr class="det"><td colspan="'+(dni.length+4)+'">'+szczegoly(g,dni,f)+'</td></tr>';
   });
   return h+'</tbody></table>';
