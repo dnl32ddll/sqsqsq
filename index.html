@@ -48,6 +48,11 @@ tr.det td{background:#0a1d3d;padding:3px 10px 6px 22px;border-left:3px solid var
 .mc .rn{background:#0f2c58;color:#a9c4ee;border-radius:3px;font:600 10px/16px var(--f);text-align:center}.mc i{font-style:normal;color:var(--m);font-size:10px;font-weight:400}
 .fl{width:14px;height:10px;object-fit:cover;vertical-align:-1px;margin-right:5px;border-radius:1px}
 .mc .p1,.mc .p2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs.ad{margin:8px 0}.tabs.ad button{padding:4px 12px}
+.aw{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.aw{grid-template-columns:1fr}}
+.awk{background:var(--k);border:1px solid var(--l)}.awh{background:#0a1d3d;padding:5px 10px;font:600 11px var(--f);letter-spacing:.06em;color:var(--m);border-bottom:1px solid var(--l)}
+.awr{padding:3px 10px;font-size:13px;border-bottom:1px solid #15305c;border-left:3px solid var(--ac)}.awr:last-child{border-bottom:0}
+.awr.pl2{font-weight:600;background:rgba(214,22,63,.14)}
 .p{padding:20px;text-align:center;color:var(--m)}
 .err{color:var(--r);font-size:13px;margin-top:6px}
 @media(max-width:600px){th,td{padding:5px 4px;font-size:13px}.b{font-size:11px;min-width:28px;padding:2px 4px}body{padding:6px}.tabs small{display:none}}
@@ -214,6 +219,28 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp
 var POZ_OD=128;
 var DATY={s1:["04.01","05.01","06.01"],fs:["07.01","08.01","09.01","10.01"]};
 function etDnia(f,d){return (DATY[f]&&DATY[f][d-1])||("Dzień "+(d||"?"))}
+function awansHTML(){
+  var AW={};
+  stan.ev.forEach(function(e){
+    var f=e.etap||faza(e.el,e.kod); if(f!=="s1") return;
+    var d=dzien(e.el,e.kod),z=e.strefa,L=((AW[d]=AW[d]||{})[z]=AW[d][z]||[]);
+    e.zak.forEach(function(m){ if(tNum(m.r)!==32) return; var w=zwyc(m); if(!w) return;
+      var h=w==="h"; L.push({n:m[h?"hc":"ac"],c:m[h?"hic":"aic"]}); });
+  });
+  var nd=(DATY.s1||[]).length||3;
+  if(!stan.ad){stan.ad=1;for(var i=1;i<=nd;i++){if(AW[i]){stan.ad=i;break}}}
+  var h='<h2>Awans do etapu finałowego</h2><div class="tabs ad">';
+  for(var d=1;d<=nd;d++) h+='<button data-ad="'+d+'" class="'+(stan.ad===d?"on":"")+'">'+etDnia("s1",d)+'</button>';
+  h+='</div><div class="aw">';
+  ["EU","UK"].forEach(function(z){
+    var L=((AW[stan.ad]||{})[z]||[]).slice().sort(function(a,b){return String(a.n).localeCompare(String(b.n),"pl")});
+    h+='<div class="awk"><div class="awh">'+z+' <span class="mm">'+L.length+'/16</span></div>';
+    if(!L.length) h+='<div class="awr mm">–</div>';
+    L.forEach(function(x){h+='<div class="awr'+(x.c==="PL"?" pl2":"")+'">'+flaga(x.c)+esc(nazw(x.n))+'</div>'});
+    h+='</div>';
+  });
+  return h+'</div>';
+}
 var ZN={EU:"Strefa europejska (EU)",UK:"Strefa brytyjska (UK)"};
 var FLG={ZE:"gb-eng",ZS:"gb-sct",WL:"gb-wls",ZU:"gb-nir",GB:"gb"};
 function flaga(c){c=String(c||"").toUpperCase();var k=FLG[c]||(/^[A-Z]{2}$/.test(c)?c.toLowerCase():"");
@@ -261,6 +288,7 @@ function rysuj(){
     if(jest) h='<div class="p">Brak Polaków w danych tego etapu (jeszcze).</div>';
     else ["EU","UK"].forEach(function(z){h+='<h2>'+ZN[z]+'</h2>'+tabela({kol:[],lista:[]},z,stan.faza,true)});}
   zs.forEach(function(z){ h+='<h2>'+ZN[z]+'</h2>'+tabela(F[stan.faza][z],z,stan.faza); });
+  if(stan.faza==="s1") h+=awansHTML();
   $("wyn").innerHTML=h;
   postWys();
 }
@@ -299,7 +327,7 @@ var KR="lnd_qschool_rundy2";
 ["EU","UK"].forEach(function(Z){[1,2,3].forEach(function(i){$("rd"+Z+i).onchange=function(){
   try{localStorage.setItem(KR,["EU","UK"].map(function(y){return [1,2,3].map(function(j){return $("rd"+y+j).value}).join(",")}).join(","))}catch(e){} rysuj()}})});
 $("od").onchange=function(){rysuj()};var od=new URLSearchParams(location.search).get("od");if(od==="64")$("od").value="64";
-$("wyn").onclick=function(e){var tr=e.target.closest&&e.target.closest("tr.pl");if(!tr)return;var k=decodeURIComponent(tr.getAttribute("data-k"));stan.open[k]=!stan.open[k];rysuj()};
+$("wyn").onclick=function(e){var bt=e.target.closest&&e.target.closest("[data-ad]");if(bt){stan.ad=+bt.getAttribute("data-ad");rysuj();return}var tr=e.target.closest&&e.target.closest("tr.pl");if(!tr)return;var k=decodeURIComponent(tr.getAttribute("data-k"));stan.open[k]=!stan.open[k];rysuj()};
 $("zast").onclick=wczytaj; $("auto").onchange=auto;
 // start: ?eu1=kod,kod&euf=..&uk1=..&ukf=.. (ukrywa panel) albo zapamiętane linki
 var q=new URLSearchParams(location.search),PAR={eu1:"lnkEU1",euf:"lnkEUF",uk1:"lnkUK1",ukf:"lnkUKF"},jestPar=false;
