@@ -195,7 +195,7 @@ function rysuj(){
   var F=przelicz(), tabs=$("tabs");
   var nazwy={s1:"Pierwszy etap",fs:"Etap finałowy"};
   tabs.innerHTML=["s1","fs"].map(function(f){
-    var lp=0,nt=0; Object.keys(F[f]).forEach(function(z){lp+=F[f][z].lista.length;nt+=F[f][z].kol.length});
+    var lp={},nt={}; Object.keys(F[f]).forEach(function(z){F[f][z].lista.forEach(function(g){lp[g.imie]=1});F[f][z].kol.forEach(function(k){nt[k.dzien||k.kod]=1})}); lp=Object.keys(lp).length; nt=Object.keys(nt).length;
     return '<button data-f="'+f+'" class="'+(stan.faza===f?"on":"")+'">'+nazwy[f]+'<small>'+nt+' turn. · '+lp+' Polaków</small></button>';
   }).join("");
   Array.prototype.forEach.call(tabs.querySelectorAll("button"),function(b){b.onclick=function(){stan.faza=b.getAttribute("data-f");rysuj()}});
