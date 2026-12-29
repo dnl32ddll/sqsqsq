@@ -241,6 +241,23 @@ function awansHTML(){
   });
   return h+'</div>';
 }
+function kartyHTML(){
+  var K={EU:[],UK:[]};
+  stan.ev.forEach(function(e){
+    var f=e.etap||faza(e.el,e.kod); if(f!=="fs"||!K[e.strefa]) return; var d=dzien(e.el,e.kod);
+    e.zak.forEach(function(m){ if(tNum(m.r)!==4) return; var w=zwyc(m); if(!w) return;
+      var h=w==="h"; K[e.strefa].push({n:m[h?"hc":"ac"],c:m[h?"hic":"aic"],d:d,o:+m.ro||0}); });
+  });
+  var h='<h2>Zdobywcy kart PDC</h2><div class="aw" style="margin-top:8px">';
+  ["EU","UK"].forEach(function(z){
+    var L=K[z].sort(function(a,b){return a.d-b.d||a.o-b.o});
+    h+='<div class="awk"><div class="awh">'+z+' <span class="mm">'+L.length+'/8</span></div>';
+    if(!L.length) h+='<div class="awr mm">–</div>';
+    L.forEach(function(x){h+='<div class="awr'+(x.c==="PL"?" pl2":"")+'">'+flaga(x.c)+esc(nazw(x.n))+'</div>'});
+    h+='</div>';
+  });
+  return h+'</div>';
+}
 var ZN={EU:"Strefa europejska (EU)",UK:"Strefa brytyjska (UK)"};
 var FLG={ZE:"gb-eng",ZS:"gb-sct",WL:"gb-wls",ZU:"gb-nir",GB:"gb"};
 function flaga(c){c=String(c||"").toUpperCase();var k=FLG[c]||(/^[A-Z]{2}$/.test(c)?c.toLowerCase():"");
@@ -289,6 +306,7 @@ function rysuj(){
     else ["EU","UK"].forEach(function(z){h+='<h2>'+ZN[z]+'</h2>'+tabela({kol:[],lista:[]},z,stan.faza,true)});}
   zs.forEach(function(z){ h+='<h2>'+ZN[z]+'</h2>'+tabela(F[stan.faza][z],z,stan.faza); });
   if(stan.faza==="s1") h+=awansHTML();
+  h+=kartyHTML();
   $("wyn").innerHTML=h;
   postWys();
 }
