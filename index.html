@@ -19,6 +19,7 @@ button{background:#0f1b32;color:var(--t);border:1px solid var(--l);border-radius
 button:hover{border-color:var(--b)}button:disabled{opacity:.5;cursor:default}
 #zast{background:var(--b);border-color:var(--b);font-weight:600}
 input[type=number]{background:#040912;color:var(--t);border:1px solid var(--l);border-radius:4px;padding:3px 6px;font:13px var(--f)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .rz{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .mm{color:var(--m);font-size:12px}
 .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
@@ -64,24 +65,10 @@ tr.det td{background:#070e1c;padding:3px 10px 6px 22px;border-left:3px solid var
 </head>
 <body>
 <h1 id="tyt">PDC Q-School – Polacy</h1>
-<details class="pan" id="pan" open>
-<summary>Linki do turniejów – osobno dla każdej strefy i etapu (po jednym w linii)</summary>
-<div class="dwa">
-<div><b>Strefa europejska (EU)</b>
-<label class="mm">Pierwszy etap</label><textarea id="lnkEU1" placeholder="https://tv.dartconnect.com/event/pdceuqs27s1e1/matches&#10;..."></textarea>
-<label class="mm">Etap finałowy</label><textarea id="lnkEUF" placeholder="https://tv.dartconnect.com/event/pdceuqs27fse1/matches&#10;..."></textarea></div>
-<div><b>Strefa brytyjska (UK)</b>
-<label class="mm">Pierwszy etap</label><textarea id="lnkUK1" placeholder="https://tv.dartconnect.com/event/pdcukqs27s1e1/matches&#10;..."></textarea>
-<label class="mm">Etap finałowy</label><textarea id="lnkUKF" placeholder="https://tv.dartconnect.com/event/pdcukqs27fse1/matches&#10;..."></textarea></div></div>
-<div class="rz"><button id="zast">Wczytaj wyniki</button><label class="mm"><input type="checkbox" id="auto"> auto-odświeżanie co 60 s</label><label class="mm">punkty w etapie finałowym od: <select id="od"><option value="128">Last 128</option><option value="64">Last 64</option></select></label></div>
-<div class="rz"><span class="mm">Pierwsza runda liczona do punktów, pierwszy etap, EU:</span><label class="mm">dzień 1 <select id="rdEU1"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label><label class="mm">dzień 2 <select id="rdEU2"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label><label class="mm">dzień 3 <select id="rdEU3"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label></div>
-<div class="rz"><span class="mm">Pierwsza runda liczona do punktów, pierwszy etap, UK:</span><label class="mm">dzień 1 <select id="rdUK1"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label><label class="mm">dzień 2 <select id="rdUK2"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label><label class="mm">dzień 3 <select id="rdUK3"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label></div>
-<div class="rz"><span class="mm" id="inf"></span></div>
-<div class="rz"><span class="mm">Karty PDC z rankingu etapu finałowego:</span><label class="mm">EU <input type="number" id="kEU" min="0" max="64" value="0" style="width:56px"></label><label class="mm">UK <input type="number" id="kUK" min="0" max="64" value="0" style="width:56px"></label></div>
+<div class="bar" id="bar" style="display:none"><span class="mm" id="inf"></span><button id="zast" title="Odśwież dane">Odśwież</button></div>
 <div class="err" id="err"></div>
-</details>
 <div class="tabs" id="tabs"></div>
-<div id="wyn"><div class="p">Wklej linki powyżej i kliknij „Wczytaj wyniki”.</div></div>
+<div id="wyn"><div class="p">Ładowanie…</div></div>
 <script>
 (function(){
 var PROXY=window.LND_PROXY||"https://fragrant-bush-37b9.dnl32ddll.workers.dev/?event=";
@@ -143,7 +130,7 @@ function nogi(m,cel){
   }
   return [+m.hs||0,+m.as||0];
 }
-function rundaDnia(z,d){var el=$("rd"+z+d);return el?el.value:"auto"}
+function rundaDnia(z,d){return ((cfg.rundy[z]||[])[d-1])||"auto"}
 function lab(T){return T===2?"F":T===4?"SF":T===8?"QF":"L"+T}
 // wynik zawodnika w jednym turnieju
 function wynikGracza(ms,fz,maLive){
@@ -179,7 +166,7 @@ function przelicz(){
       });
     });
     var prog=0;
-    if(f==="fs") prog=+$("od").value||128;
+    if(f==="fs") prog=+cfg.odFinal||128;
     else if(/^\d+$/.test(rundaDnia(e.strefa,d))) prog=+rundaDnia(e.strefa,d);
     else{var cn={};all.forEach(function(m){var t=tNum(m.r);if(t)cn[t]=(cn[t]||0)+1});
       Object.keys(cn).map(Number).sort(function(a,b){return b-a}).some(function(t){if(cn[t]>=t/2){prog=t;return true}});}
@@ -248,7 +235,7 @@ function awansHTML(){
   return h+'</div>';
 }
 function kartyHTML(F){
-  var K={EU:[],UK:[]},N={EU:+$("kEU").value||0,UK:+$("kUK").value||0};
+  var K={EU:[],UK:[]},N={EU:cfg.karty.EU||0,UK:cfg.karty.UK||0};
   stan.ev.forEach(function(e){
     var f=e.etap||faza(e.el,e.kod); if(f!=="fs"||!K[e.strefa]) return; var d=dzien(e.el,e.kod);
     e.zak.forEach(function(m){ if(tNum(m.r)!==4) return; var w=zwyc(m); if(!w) return;
@@ -327,44 +314,60 @@ function pobierz(kod){
     return {kod:kod,zak:m.zak,live:m.live,el:(a[0]&&a[0].el)||""};
   });
 }
+var cfg=null,cfgJs="",ost=0;
+function normCfg(c){
+  c=c||{};var L=c.linki||{},o={linki:{},rundy:{},karty:{}};
+  ["EU1","EUF","UK1","UKF"].forEach(function(k){o.linki[k]=kody(Array.isArray(L[k])?L[k].join("\n"):String(L[k]||""))});
+  ["EU","UK"].forEach(function(z){var r=(c.rundy&&c.rundy[z])||[];
+    o.rundy[z]=[0,1,2].map(function(i){var x=String(r[i]||"auto");return /^(auto|512|256|128|64|32)$/.test(x)?x:"auto"});
+    o.karty[z]=Math.max(0,Math.min(64,+(c.karty&&c.karty[z])||0))});
+  o.odFinal=(+c.odFinal===64)?64:128;o.odswiez=c.odswiez===true;
+  o.tytul=(c.tytul==null)?"PDC Q-School – Polacy":String(c.tytul);
+  return o;
+}
+cfg=normCfg({});
+var ZAD=[["EU1","EU","s1"],["EUF","EU","fs"],["UK1","UK","s1"],["UKF","UK","fs"]];
+function zadania(){var zad=[],widz={};ZAD.forEach(function(P){(cfg.linki[P[0]]||[]).forEach(function(c){if(!widz[c]){widz[c]=1;zad.push({kod:c,strefa:P[1],etap:P[2]})}})});return zad}
+function przyciskStan(){
+  var b=$("zast"),s=Math.ceil((ost+60000-Date.now())/1000);
+  b.disabled=pob||s>0;b.textContent=(!pob&&s>0)?"Odśwież ("+s+" s)":"Odśwież";
+}
+setInterval(przyciskStan,1000);
 function wczytaj(){
-  if(pob) return; var zad=[],widz={};
-  POLA.forEach(function(P){kody($(P[0]).value).forEach(function(c){if(!widz[c]){widz[c]=1;zad.push({kod:c,strefa:P[1],etap:P[2]})}})});
-  if(!zad.length){$("err").textContent="";stan.ev=[];$("inf").textContent="";try{localStorage.removeItem(KLUCZ)}catch(e){}rysuj();return}
-  try{var sv={};POLA.forEach(function(P){sv[P[0]]=$(P[0]).value});localStorage.setItem(KLUCZ,JSON.stringify(sv))}catch(e){}
-  pob=true;$("zast").disabled=true;$("err").textContent="";$("inf").textContent="Pobieram…";
+  if(pob) return; var zad=zadania();
+  $("bar").style.display=zad.length?"flex":"none";
+  if(!zad.length){$("err").textContent="";stan.ev=[];$("inf").textContent="";rysuj();return}
+  pob=true;ost=Date.now();przyciskStan();$("err").textContent="";$("inf").textContent="Pobieram…";
   var bl=[];
   Promise.all(zad.map(function(x){return pobierz(x.kod).then(function(r){r.strefa=x.strefa;r.etap=x.etap;return r}).catch(function(e){bl.push(x.kod+": "+e.message);return null})})).then(function(r){
     stan.ev=r.filter(Boolean); stan.blad=bl;
     if(bl.length) $("err").textContent="Nie pobrano: "+bl.join("; ");
     $("inf").textContent="Zaktualizowano "+new Date().toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
     rysuj();
-  }).then(function(){pob=false;$("zast").disabled=false});
+  }).then(function(){pob=false;przyciskStan()});
 }
-function auto(){
+function zastosujCfg(c){
+  var n=normCfg(c),js=JSON.stringify(n),zm=js!==cfgJs;
+  cfg=n;cfgJs=js;
+  var t=$("tyt");t.textContent=cfg.tytul;t.style.display=cfg.tytul?"":"none";
   clearInterval(tim);
-  if($("auto").checked) tim=setInterval(function(){if(!document.hidden)wczytaj()},60000);
+  if(cfg.odswiez) tim=setInterval(function(){if(!document.hidden&&Date.now()-ost>=59000)wczytaj()},60000);
+  if(zm){ if(pob){setTimeout(function(){zastosujCfg(c)},500);cfgJs="";return} wczytaj() }
 }
-var KR="lnd_qschool_rundy2";
-(function(){var P=new URLSearchParams(location.search),pe=P.get("re")||P.get("r"),pu=P.get("ru"),z=[];
- if(pe||pu){z=(pe||"").split(",").concat([,,,].slice(0,Math.max(0,3-(pe||"").split(",").length))).slice(0,3).concat((pu||"").split(","))}
- else{try{z=(localStorage.getItem(KR)||"").split(",")}catch(e){}}
- ["EU","UK"].forEach(function(Z,zi){[1,2,3].forEach(function(i){var x=z[zi*3+i-1],el=$("rd"+Z+i); if(x&&el.querySelector('option[value="'+x+'"]'))el.value=x;});});})();
-["EU","UK"].forEach(function(Z){[1,2,3].forEach(function(i){$("rd"+Z+i).onchange=function(){
-  try{localStorage.setItem(KR,["EU","UK"].map(function(y){return [1,2,3].map(function(j){return $("rd"+y+j).value}).join(",")}).join(","))}catch(e){} rysuj()}})});
-var KK="lnd_qschool_karty";
-(function(){var P=new URLSearchParams(location.search),a=P.get("ke"),b=P.get("ku");
- if(a!==null||b!==null){$("kEU").value=+a||0;$("kUK").value=+b||0}
- else{try{var z=(localStorage.getItem(KK)||"").split(",");if(z[0])$("kEU").value=+z[0]||0;if(z[1])$("kUK").value=+z[1]||0}catch(e){}}})();
-["kEU","kUK"].forEach(function(id){$(id).onchange=$(id).oninput=function(){try{localStorage.setItem(KK,$("kEU").value+","+$("kUK").value)}catch(e){}rysuj()}});
-$("od").onchange=function(){rysuj()};var od=new URLSearchParams(location.search).get("od");if(od==="64")$("od").value="64";
+function pobierzCfg(){
+  return fetch((window.LND_CFG||"qschool.json")+"?t="+Date.now(),{cache:"no-store"})
+    .then(function(r){return r.ok?r.json():{}}).catch(function(){return null});
+}
 $("wyn").onclick=function(e){var bt=e.target.closest&&e.target.closest("[data-ad]");if(bt){stan.ad=+bt.getAttribute("data-ad");rysuj();return}var tr=e.target.closest&&e.target.closest("tr.pl");if(!tr)return;var k=decodeURIComponent(tr.getAttribute("data-k"));stan.open[k]=!stan.open[k];rysuj()};
-$("zast").onclick=wczytaj; $("auto").onchange=auto;
-// start: ?eu1=kod,kod&euf=..&uk1=..&ukf=.. (ukrywa panel) albo zapamiętane linki
-var q=new URLSearchParams(location.search),PAR={eu1:"lnkEU1",euf:"lnkEUF",uk1:"lnkUK1",ukf:"lnkUKF"},jestPar=false;
-Object.keys(PAR).forEach(function(k){var v=q.get(k);if(v){jestPar=true;$(PAR[k]).value=v.split(",").join("\n")}});
-if(jestPar){$("pan").style.display="none";wczytaj()}
-else{var z=null;try{z=JSON.parse(localStorage.getItem(KLUCZ)||"null")}catch(e){} if(z){var any=false;POLA.forEach(function(P){if(z[P[0]]){$(P[0]).value=z[P[0]];any=true}}); if(any)wczytaj()}}
+$("zast").onclick=function(){if(Date.now()-ost>=60000)wczytaj()};
+var PODGLAD=/[?&]podglad=1/.test(location.search);
+if(PODGLAD){
+  window.addEventListener("message",function(e){if(e.origin===location.origin&&e.data&&e.data.lnd==="cfg")zastosujCfg(e.data.cfg)});
+  try{parent.postMessage({lnd:"gotowy"},location.origin)}catch(e){}
+}else{
+  pobierzCfg().then(function(c){zastosujCfg(c||{})});
+  setInterval(function(){if(!document.hidden)pobierzCfg().then(function(c){if(c)zastosujCfg(c)})},120000);
+}
 if(!stan.ev.length&&!pob)rysuj();
 window.addEventListener("message",function(e){if(e.data&&e.data.lnd==="pytaj")postWys()});
 if(window.ResizeObserver)new ResizeObserver(postWys).observe(document.body);
