@@ -40,7 +40,8 @@ td.c,th.c{text-align:center}
 <details class="pan" id="pan" open>
 <summary>Linki do turniejów (wklej 7 linków lub kodów, po jednym w linii)</summary>
 <textarea id="lnk" placeholder="https://tv.dartconnect.com/event/pdceuqs27s1e1/matches&#10;https://tv.dartconnect.com/event/pdceuqs27fse1/matches&#10;..."></textarea>
-<div class="rz"><button id="zast">Wczytaj wyniki</button><label class="mm"><input type="checkbox" id="auto"> auto-odświeżanie co 60 s</label><label class="mm">punkty w etapie finałowym od: <select id="od"><option value="128">Last 128</option><option value="64">Last 64</option></select></label><span class="mm" id="inf"></span></div>
+<div class="rz"><button id="zast">Wczytaj wyniki</button><label class="mm"><input type="checkbox" id="auto"> auto-odświeżanie co 60 s</label><label class="mm">punkty w etapie finałowym od: <select id="od"><option value="128">Last 128</option><option value="64">Last 64</option></select></label></div>
+<div class="rz"><span class="mm">Pierwszy etap – pierwsza runda liczona do punktów:</span><label class="mm">dzień 1 <select id="rd1"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label><label class="mm">dzień 2 <select id="rd2"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label><label class="mm">dzień 3 <select id="rd3"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label><span class="mm" id="inf"></span></div>
 <div class="err" id="err"></div>
 </details>
 <div class="tabs" id="tabs"></div>
@@ -104,6 +105,7 @@ function nogi(m,cel){
   }
   return [+m.hs||0,+m.as||0];
 }
+function rundaDnia(d){var el=$("rd"+d);return el?el.value:"auto"}
 function etykieta(T){return T===2?"Finał":T===4?"Półfinał":T===8?"Ćwierćfinał":"Last "+T}
 // wynik zawodnika w jednym turnieju
 function wynikGracza(ms,fz,maLive){
@@ -135,6 +137,7 @@ function przelicz(){
     });
     var prog=0;
     if(f==="fs") prog=+$("od").value||128;
+    else if(/^\d+$/.test(rundaDnia(d))) prog=+rundaDnia(d);
     else{var cn={};all.forEach(function(m){var t=tNum(m.r);if(t)cn[t]=(cn[t]||0)+1});
       Object.keys(cn).map(Number).sort(function(a,b){return b-a}).some(function(t){if(cn[t]>=t/2){prog=t;return true}});}
     var cel=f==="fs"?6:5, rk=kol.m+"|"+f, RR=R[rk]=R[rk]||{};
@@ -221,6 +224,11 @@ function auto(){
   clearInterval(tim);
   if($("auto").checked) tim=setInterval(function(){if(!document.hidden)wczytaj()},60000);
 }
+var KR="lnd_qschool_rundy";
+(function(){var v=(new URLSearchParams(location.search).get("r")||"").split(","),z=[];
+ if(!v[0]){try{z=(localStorage.getItem(KR)||"").split(",")}catch(e){}}else z=v;
+ [1,2,3].forEach(function(i){var x=z[i-1]; if(x&&$("rd"+i).querySelector('option[value="'+x+'"]'))$("rd"+i).value=x;});})();
+[1,2,3].forEach(function(i){$("rd"+i).onchange=function(){try{localStorage.setItem(KR,[1,2,3].map(function(j){return $("rd"+j).value}).join(","))}catch(e){} rysuj()}});
 $("od").onchange=function(){rysuj()};var od=new URLSearchParams(location.search).get("od");if(od==="64")$("od").value="64";
 $("zast").onclick=wczytaj; $("auto").onchange=auto;
 // start: ?t=kod1,kod2 (ukrywa panel) albo zapamiętane linki
