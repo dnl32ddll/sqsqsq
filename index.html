@@ -31,11 +31,14 @@ td.c,th.c{text-align:center}
 .b.w{background:#1f8f58;color:#fff}.b.z{background:#d9a406;color:#1a1400}
 .b.o{background:#b3293f;color:#fff}.b.s{background:#1d3550;color:var(--b)}
 .b.x{color:var(--m)}
-.b.full{display:block;width:80%;margin:0 auto;padding:3px 6px}
+th.e{width:96px}td.c{white-space:nowrap}
+td.sg{padding-left:0;padding-right:0}
+td.sg i{display:block;height:22px;line-height:22px;background:#1f8f58;color:#fff;font:700 12px/22px system-ui,sans-serif;font-style:normal}
+td.sg i.sl{margin-left:45%;border-radius:6px 0 0 6px}td.sg i.sr{margin-right:45%;border-radius:0 6px 6px 0}
 h2{font-size:16px;margin:16px 0 8px;display:flex;align-items:center;gap:8px}.zt{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--l);color:var(--m);margin-left:6px;vertical-align:middle}
 .p{padding:20px;text-align:center;color:var(--m)}
 .err{color:var(--r);font-size:13px;margin-top:6px}
-@media(max-width:600px){th,td{padding:5px 4px;font-size:13px}.b{font-size:11px;min-width:28px;padding:2px 4px}body{padding:6px}}
+@media(max-width:600px){th,td{padding:5px 4px;font-size:13px}.b{font-size:11px;min-width:28px;padding:2px 4px}th.e{width:74px}body{padding:6px}}
 </style>
 </head>
 <body>
@@ -191,11 +194,11 @@ function etDnia(f,d){return (DATY[f]&&DATY[f][d-1])||("Dzień "+(d||"?"))}
 var ZN={EU:"Strefa europejska (EU)",UK:"Strefa brytyjska (UK)"};
 function tabela(X,z,f){
   if(!X.lista.length) return '<div class="p">Brak Polaków w danych tej strefy (jeszcze).</div>';
-  var h='<table><thead><tr><th>Zawodnik</th>'+X.kol.map(function(k){return '<th class="c">'+etDnia(f,k.dzien)+'</th>'}).join("")+'<th class="c">Legi</th><th class="c">Pkt</th><th class="c" title="Miejsce w rankingu etapu w tej strefie (bez zawodników, którzy już awansowali)">Poz.</th></tr></thead><tbody>';
+  var h='<table><thead><tr><th>Zawodnik</th>'+X.kol.map(function(k){return '<th class="c">'+etDnia(f,k.dzien)+'</th>'}).join("")+'<th class="c e">Legi</th><th class="c e">Pkt</th><th class="c e" title="Miejsce w rankingu etapu w tej strefie (bez zawodników, którzy już awansowali)">Poz.</th></tr></thead><tbody>';
   X.lista.forEach(function(g){
     h+='<tr><td class="n">'+esc(g.imie)+'</td>'+X.kol.map(function(k){
       var x=g.w[k.kod]; return '<td class="c">'+(x?'<span class="b '+x.k+'" title="'+esc(x.d||"")+'">'+esc(x.t)+'</span>':'<span class="b x">–</span>')+'</td>';
-    }).join("")+(g.q?'<td class="c" colspan="3"><span class="b w full">'+(f==="fs"?"karta PDC":"awans")+'</span></td>':'<td class="c">'+g.lw+'–'+g.ll+' <span class="mm">('+(g.lw-g.ll>0?"+":"")+(g.lw-g.ll)+')</span></td><td class="c"><b>'+g.pkt+'</b></td><td class="c">'+(X.pokaz?'<b>'+g.poz+(g.rem?'=':'')+'</b> <span class="mm">/'+g.tot+'</span>':'<span class="mm">–</span>')+'</td>')+'</tr>';
+    }).join("")+(g.q?'<td class="c sg"><i class="sl"></i></td><td class="c sg"><i class="sm">'+(f==="fs"?"karta PDC":"awans")+'</i></td><td class="c sg"><i class="sr"></i></td>':'<td class="c">'+g.lw+'–'+g.ll+' <span class="mm">('+(g.lw-g.ll>0?"+":"")+(g.lw-g.ll)+')</span></td><td class="c"><b>'+g.pkt+'</b></td><td class="c">'+(X.pokaz?'<b>'+g.poz+(g.rem?'=':'')+'</b> <span class="mm">/'+g.tot+'</span>':'<span class="mm">–</span>')+'</td>')+'</tr>';
   });
   return h+'</tbody></table>';
 }
