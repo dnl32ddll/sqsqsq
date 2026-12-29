@@ -44,8 +44,8 @@ h2{font:600 12px/1 var(--f);text-transform:uppercase;letter-spacing:.06em;margin
 tr.det td{background:#0a1d3d;padding:3px 10px 6px 22px;border-left:3px solid var(--ac)}
 .mcw{max-width:520px}.dd{font:600 11px var(--f);color:#fff;letter-spacing:.04em;margin:8px 0 2px;padding:2px 8px;background:#15386c;border-left:3px solid var(--ac)}.mcw .dd:first-child{margin-top:2px}
 .mc{display:grid;grid-template-columns:32px 190px 44px 190px;gap:5px;justify-content:start;align-items:center;font-size:12px;line-height:20px;padding:0 0 0 6px;border-bottom:1px solid rgba(255,255,255,.06)}
-.mc .p1{text-align:right}.mc .sc{text-align:center;font-weight:600}.mc .sc.g{color:var(--g)}.mc .sc.r{color:var(--r)}
-.mc .w{font-weight:600}.mc .rn{background:#0f2c58;color:#a9c4ee;border-radius:3px;font:600 10px/16px var(--f);text-align:center}.mc i{font-style:normal;color:var(--m);font-size:10px;font-weight:400}
+.mc .p1,.mc .p2{display:flex;align-items:center;gap:4px;color:#9fb2d0;font-weight:600}.mc .p1.w,.mc .p2.w{color:#fff}.mc .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mc i{flex:none;width:44px;text-align:right}.mc .sc{text-align:center;font-weight:600}.mc .sc.g{color:var(--g)}.mc .sc.r{color:var(--r)}
+.mc .rn{background:#0f2c58;color:#a9c4ee;border-radius:3px;font:600 10px/16px var(--f);text-align:center}.mc i{font-style:normal;color:var(--m);font-size:10px;font-weight:400}
 .fl{width:14px;height:10px;object-fit:cover;vertical-align:-1px;margin-right:5px;border-radius:1px}
 .mc .p1,.mc .p2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .p{padding:20px;text-align:center;color:var(--m)}
@@ -226,9 +226,9 @@ function szczegoly(g,dni,f){
     L.slice().reverse().forEach(function(x){
       var w=x.wygral;
       h+='<div class="mc"><span class="rn">'+lab(tNum(x.r))+'</span>'
-       +'<span class="p1'+(w?" w":"")+'">'+flaga("PL")+esc(g.imie)+(x.ma?' <i>('+x.ma.toFixed(2).replace(".",",")+')</i>':'')+'</span>'
+       +'<span class="p1'+(w?" w":"")+'"><span class="nm">'+flaga("PL")+esc(g.imie)+'</span><i>'+(x.ma?'('+x.ma.toFixed(2).replace(".",",")+')':'')+'</i></span>'
        +'<span class="sc '+(w?"g":w===false?"r":"")+'">'+(x.wo?"w/o":x.lf+" – "+x.la)+'</span>'
-       +'<span class="p2'+(w===false?" w":"")+'">'+flaga(x.oc)+esc(x.opp)+(x.oa?' <i>('+x.oa.toFixed(2).replace(".",",")+')</i>':'')+'</span></div>';
+       +'<span class="p2'+(w===false?" w":"")+'"><span class="nm">'+flaga(x.oc)+esc(x.opp)+'</span><i>'+(x.oa?'('+x.oa.toFixed(2).replace(".",",")+')':'')+'</i></span></div>';
     });
   });
   if(!jest) h+='<div class="mm">Brak zakończonych meczów.</div>';
