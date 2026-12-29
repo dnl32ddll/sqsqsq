@@ -306,7 +306,7 @@ function rysuj(){
     else ["EU","UK"].forEach(function(z){h+='<h2>'+ZN[z]+'</h2>'+tabela({kol:[],lista:[]},z,stan.faza,true)});}
   zs.forEach(function(z){ h+='<h2>'+ZN[z]+'</h2>'+tabela(F[stan.faza][z],z,stan.faza); });
   if(stan.faza==="s1") h+=awansHTML();
-  h+=kartyHTML();
+  if(stan.faza==="fs") h+=kartyHTML();
   $("wyn").innerHTML=h;
   postWys();
 }
