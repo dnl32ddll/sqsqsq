@@ -63,8 +63,8 @@ tr.det td{background:#070e1c;padding:3px 10px 6px 22px;border-left:3px solid var
 @media(max-width:600px){th,td{padding:5px 4px;font-size:13px}.b{font-size:11px;min-width:28px;padding:2px 4px}body{padding:10px}.tabs small{display:none}}
 @media(max-width:600px){.mc{grid-template-columns:30px 1fr 40px 1fr}}
 td.lg{white-space:nowrap;font-size:12px;color:#c3d0e6}.bl{color:var(--m);font-size:11px}
-.in,.a1{display:none}
-@media(max-width:600px){.pn,.oa{display:none}.bl,.tt{display:none}.fn,.a2{display:none}.in,.a1{display:inline}td.lg{font-size:11px}}
+.a1{display:none}
+@media(max-width:600px){.bl,.tt{display:none}.fn,.a2{display:none}.a1{display:inline}td.lg{font-size:11px}}
 </style>
 </head>
 <body>
@@ -262,7 +262,7 @@ var FLG={ZE:"gb-eng",ZS:"gb-sct",WL:"gb-wls",ZU:"gb-nir",GB:"gb"};
 function flaga(c){c=String(c||"").toUpperCase();var k=FLG[c]||(/^[A-Z]{2}$/.test(c)?c.toLowerCase():"");
   return k?'<img class="fl" src="https://flagcdn.com/w20/'+k+'.png" alt="" loading="lazy" onerror="this.style.display=\'none\'">':''}
 function av(v){var f=v.toFixed(2).replace(".",",");return '<span class="a2">'+f+'</span><span class="a1">'+v.toFixed(1).replace(".",",")+'</span>'}
-function nm(n){n=String(n||"");var i=n.indexOf(" ");if(i<1)return esc(n);return '<span class="fn">'+esc(n.slice(0,i))+'</span><span class="in">'+esc(n.charAt(0))+'.</span>'+esc(n.slice(i))}
+function nm(n){n=String(n||"");var i=n.indexOf(" ");if(i<1)return esc(n);return '<span class="fn">'+esc(n.slice(0,i+1))+'</span>'+esc(n.slice(i+1))}
 function szczegoly(g,dni,f){
   var h='<div class="mcw">',jest=false;
   dni.slice().reverse().forEach(function(dd){
@@ -273,7 +273,7 @@ function szczegoly(g,dni,f){
       h+='<div class="mc"><span class="rn">'+lab(tNum(x.r))+'</span>'
        +'<span class="p1'+(w?" w":"")+'">'+'<span class="pn">'+flaga("PL")+nm(g.imie)+'</span>'+(x.ma?' <i>('+av(x.ma)+')</i>':' <i style="visibility:hidden">(00,00)</i>')+'</span>'
        +'<span class="sc '+(w?"g":w===false?"r":"")+'">'+(x.wo?"w/o":x.lf+" – "+x.la)+'</span>'
-       +'<span class="p2'+(w===false?" w":"")+'">'+flaga(x.oc)+nm(x.opp)+(x.oa?' <i class="oa">('+av(x.oa)+')</i>':'')+'</span></div>';
+       +'<span class="p2'+(w===false?" w":"")+'">'+flaga(x.oc)+nm(x.opp)+(x.oa?' <i>('+av(x.oa)+')</i>':'')+'</span></div>';
     });
   });
   if(!jest) h+='<div class="mm">Brak zakończonych meczów.</div>';
