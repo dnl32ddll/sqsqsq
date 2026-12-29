@@ -140,10 +140,11 @@ function przelicz(){
     var cel=f==="fs"?6:5, rk=kol.m+"|"+f, RR=R[rk]=R[rk]||{};
     all.forEach(function(m){
       if(m._live) return; var w=zwyc(m), lg=nogi(m,cel), T=tNum(m.r);
-      [["hc","h",0],["ac","a",1]].forEach(function(p){
+      [["hc","h",0,"hp5"],["ac","a",1,"ap5"]].forEach(function(p){
         var nm=m[p[0]]; if(!nm) return;
-        var o=RR[nm]=RR[nm]||{lw:0,ll:0,pkt:0,q:0};
+        var o=RR[nm]=RR[nm]||{lw:0,ll:0,pkt:0,q:0,sa:0,sw:0,avg:0};
         o.lw+=lg[p[2]];o.ll+=lg[1-p[2]];
+        var av=+m[p[3]],wg=(+m.hs||0)+(+m.as||0); if(av>0&&wg>0){o.sa+=av*wg;o.sw+=wg;o.avg=o.sa/o.sw}
         if(w===p[1]){ if(prog&&T<=prog)o.pkt++; if(f==="s1"?T===32:T===4)o.q=1; }
       });
     });
@@ -155,12 +156,12 @@ function przelicz(){
   });
   Object.keys(R).forEach(function(k){
     var arr=Object.keys(R[k]).map(function(n){return R[k][n]}).filter(function(o){return !o.q});
-    arr.sort(function(a,b){return b.pkt-a.pkt||(b.lw-b.ll)-(a.lw-a.ll)||b.lw-a.lw});
+    arr.sort(function(a,b){return b.pkt-a.pkt||(b.lw-b.ll)-(a.lw-a.ll)||b.lw-a.lw||b.avg-a.avg});
     var tot=arr.length;
-    arr.forEach(function(o,i){ if(i&&arr[i-1].pkt===o.pkt&&arr[i-1].lw-arr[i-1].ll===o.lw-o.ll&&arr[i-1].lw===o.lw){o.poz=arr[i-1].poz;o.rem=true;arr[i-1].rem=true}else o.poz=i+1; o.tot=tot;});
+    arr.forEach(function(o,i){ if(i&&arr[i-1].pkt===o.pkt&&arr[i-1].lw-arr[i-1].ll===o.lw-o.ll&&arr[i-1].lw===o.lw&&Math.abs(arr[i-1].avg-o.avg)<1e-9){o.poz=arr[i-1].poz;o.rem=true;arr[i-1].rem=true}else o.poz=i+1; o.tot=tot;});
   });
   ["s1","fs"].forEach(function(f){
-    Object.keys(F[f].gr).forEach(function(n){var g=F[f].gr[n],o=R[g.rk][g.key];g.q=o.q;g.poz=o.poz;g.tot=o.tot;g.rem=o.rem;});
+    Object.keys(F[f].gr).forEach(function(n){var g=F[f].gr[n],o=R[g.rk][g.key];g.q=o.q;g.poz=o.poz;g.tot=o.tot;g.rem=o.rem;g.avg=o.avg;});
     F[f].kol.sort(function(a,b){return a.dzien-b.dzien||a.m.localeCompare(b.m)});
     F[f].lista=Object.keys(F[f].gr).map(function(n){return F[f].gr[n]}).map(function(g){
       var best=1e9,adv=0,n=0; Object.keys(g.w).forEach(function(k){var x=g.w[k]; n++; if(x.k==="w"||x.k==="z")adv++; if(x.r<best)best=x.r;});
