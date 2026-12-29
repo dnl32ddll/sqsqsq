@@ -23,18 +23,18 @@ button:hover{border-color:var(--b)}button:disabled{opacity:.5;cursor:default}
 .tabs button.on{background:var(--b);color:#06101e;border-color:var(--b)}
 .tabs small{display:block;font-weight:400;opacity:.8}
 table{width:100%;border-collapse:collapse;background:var(--k);border-radius:10px;overflow:hidden}
-th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--l)}
+th,td{padding:5px 7px;text-align:left;border-bottom:1px solid var(--l)}
 th{color:var(--m);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;background:var(--k2)}
 td.n{font-weight:600}
 td.c,th.c{text-align:center}
-.b{display:inline-block;padding:3px 9px;border-radius:999px;font-size:13px;white-space:nowrap}
-.b.w{background:#1f4d38;color:var(--g)}.b.z{background:#5a4a14;color:var(--y)}
-.b.o{background:#3a2530;color:var(--r)}.b.s{background:#1d3550;color:var(--b)}
+.b{display:inline-block;min-width:34px;padding:2px 6px;border-radius:6px;font-size:12px;font-weight:700;white-space:nowrap;text-align:center}
+.b.w{background:#1f8f58;color:#fff}.b.z{background:#d9a406;color:#1a1400}
+.b.o{background:#b3293f;color:#fff}.b.s{background:#1d3550;color:var(--b)}
 .b.x{color:var(--m)}
 h2{font-size:16px;margin:16px 0 8px;display:flex;align-items:center;gap:8px}.zt{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--l);color:var(--m);margin-left:6px;vertical-align:middle}
 .p{padding:20px;text-align:center;color:var(--m)}
 .err{color:var(--r);font-size:13px;margin-top:6px}
-@media(max-width:600px){th,td{padding:7px 6px}.b{font-size:12px;padding:2px 7px}body{padding:6px}}
+@media(max-width:600px){th,td{padding:5px 4px;font-size:13px}.b{font-size:11px;min-width:28px;padding:2px 4px}body{padding:6px}}
 </style>
 </head>
 <body>
@@ -111,18 +111,18 @@ function nogi(m,cel){
   return [+m.hs||0,+m.as||0];
 }
 function rundaDnia(z,d){var el=$("rd"+z+d);return el?el.value:"auto"}
-function etykieta(T){return T===2?"Finał":T===4?"Półfinał":T===8?"Ćwierćfinał":"Last "+T}
+function lab(T){return T===2?"F":T===4?"SF":T===8?"QF":"L"+T}
 // wynik zawodnika w jednym turnieju
 function wynikGracza(ms,fz,maLive){
   ms.sort(function(a,b){return tNum(b.r)-tNum(a.r)||(+a.ro||0)-(+b.ro||0)}); // od najwcześniejszej rundy
   var o=ms[ms.length-1], T=tNum(o.r), w=o.wygral;
-  if(o.live) return {t:"W grze · "+etykieta(T),k:"s",r:T*-1+0.5-1000};
-  if(w===null) return {t:"Last "+T+" (?)",k:"x",r:T};
-  if(!w) return {t:T===2?"Finalista":T===4?"Półfinał":T===8?"Ćwierćfinał":"Odpadł: Last "+T,k:"o",r:T};
-  if(T===2) return {t:"Zwycięzca",k:"z",r:0};
-  if(fz==="s1"&&T===32) return {t:"Awans (Last 16)",k:"w",r:1};
-  if(fz==="fs"&&T===4) return {t:"Finał · Tour Card",k:"w",r:1};
-  return {t:"Awans: "+etykieta(T/2),k:maLive?"s":"w",r:T/2};
+  if(o.live) return {t:lab(T),k:"s",r:T*-1+0.5-1000,d:"W grze: "+lab(T)};
+  if(w===null) return {t:lab(T)+"?",k:"x",r:T,d:"Wynik nieznany"};
+  if(!w) return {t:lab(T),k:"o",r:T,d:"Odpadł w rundzie "+lab(T)};
+  if(T===2) return {t:"Q",k:"z",r:0,d:"Zwycięzca finału"};
+  if(fz==="s1"&&T===32) return {t:"Q",k:"w",r:1,d:"Awans do etapu finałowego"};
+  if(fz==="fs"&&T===4) return {t:"Q",k:"w",r:1,d:"Zdobył kartę (zwycięstwo w półfinale)"};
+  return {t:lab(T/2),k:"s",r:T/2,d:"Awansował do rundy "+lab(T/2)};
 }
 function przelicz(){
   var F={s1:{},fs:{}},R={};
@@ -180,13 +180,16 @@ function przelicz(){
   return F;
 }
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+// daty dni turniejowych (zmień tutaj, jeśli harmonogram się zmieni)
+var DATY={s1:["04.01","05.01","06.01"],fs:["07.01","08.01","09.01","10.01"]};
+function etDnia(f,d){return (DATY[f]&&DATY[f][d-1])||("Dzień "+(d||"?"))}
 var ZN={EU:"Strefa europejska (EU)",UK:"Strefa brytyjska (UK)"};
-function tabela(X,z){
+function tabela(X,z,f){
   if(!X.lista.length) return '<div class="p">Brak Polaków w danych tej strefy (jeszcze).</div>';
-  var h='<table><thead><tr><th>Zawodnik</th>'+X.kol.map(function(k){return '<th class="c">Dzień '+(k.dzien||"?")+'</th>'}).join("")+'<th class="c">Legi</th><th class="c">Pkt</th><th class="c" title="Miejsce w rankingu etapu w tej strefie (bez zawodników, którzy już awansowali)">Poz.</th></tr></thead><tbody>';
+  var h='<table><thead><tr><th>Zawodnik</th>'+X.kol.map(function(k){return '<th class="c">'+etDnia(f,k.dzien)+'</th>'}).join("")+'<th class="c">Legi</th><th class="c">Pkt</th><th class="c" title="Miejsce w rankingu etapu w tej strefie (bez zawodników, którzy już awansowali)">Poz.</th></tr></thead><tbody>';
   X.lista.forEach(function(g){
     h+='<tr><td class="n">'+esc(g.imie)+'</td>'+X.kol.map(function(k){
-      var x=g.w[k.kod]; return '<td class="c">'+(x?'<span class="b '+x.k+'">'+esc(x.t)+'</span>':'<span class="b x">–</span>')+'</td>';
+      var x=g.w[k.kod]; return '<td class="c">'+(x?'<span class="b '+x.k+'" title="'+esc(x.d||"")+'">'+esc(x.t)+'</span>':'<span class="b x">–</span>')+'</td>';
     }).join("")+'<td class="c">'+g.lw+'–'+g.ll+' <span class="mm">('+(g.lw-g.ll>0?"+":"")+(g.lw-g.ll)+')</span></td><td class="c"><b>'+g.pkt+'</b></td><td class="c">'+(g.q?'<span class="b w">awans</span>':'<b>'+g.poz+(g.rem?'=':'')+'</b> <span class="mm">/'+g.tot+'</span>')+'</td></tr>';
   });
   return h+'</tbody></table>';
@@ -202,7 +205,7 @@ function rysuj(){
   var zs=["EU","UK"].filter(function(z){return F[stan.faza][z]&&F[stan.faza][z].lista.length}), h="";
   if(!zs.length){var jest=["EU","UK"].some(function(z){return F[stan.faza][z]&&F[stan.faza][z].kol.length});
     h='<div class="p">'+(jest?'Brak Polaków w danych tego etapu (jeszcze).':'Brak turniejów tego etapu wśród wklejonych linków.')+'</div>';}
-  zs.forEach(function(z){ h+='<h2>'+ZN[z]+'</h2>'+tabela(F[stan.faza][z],z); });
+  zs.forEach(function(z){ h+='<h2>'+ZN[z]+'</h2>'+tabela(F[stan.faza][z],z,stan.faza); });
   $("wyn").innerHTML=h;
   postWys();
 }
