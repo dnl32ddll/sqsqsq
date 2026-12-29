@@ -118,7 +118,7 @@ function wynikGracza(ms,fz,maLive){
   return {t:"Awans: "+etykieta(T/2),k:maLive?"s":"w",r:T/2};
 }
 function przelicz(){
-  var F={s1:{kol:[],gr:{}},fs:{kol:[],gr:{}}};
+  var F={s1:{kol:[],gr:{}},fs:{kol:[],gr:{}}},R={};
   stan.ev.forEach(function(e){
     var all=e.zak.concat(e.live.map(function(m){m=Object.assign({},m);m._live=1;return m}));
     var f=faza(e.el,e.kod), d=dzien(e.el,e.kod), kol={kod:e.kod,dzien:d,m:miejsce(e.kod)};
@@ -137,18 +137,35 @@ function przelicz(){
     if(f==="fs") prog=+$("od").value||128;
     else{var cn={};all.forEach(function(m){var t=tNum(m.r);if(t)cn[t]=(cn[t]||0)+1});
       Object.keys(cn).map(Number).sort(function(a,b){return b-a}).some(function(t){if(cn[t]>=t/2){prog=t;return true}});}
+    var cel=f==="fs"?6:5, rk=kol.m+"|"+f, RR=R[rk]=R[rk]||{};
+    all.forEach(function(m){
+      if(m._live) return; var w=zwyc(m), lg=nogi(m,cel), T=tNum(m.r);
+      [["hc","h",0],["ac","a",1]].forEach(function(p){
+        var nm=m[p[0]]; if(!nm) return;
+        var o=RR[nm]=RR[nm]||{lw:0,ll:0,pkt:0,q:0};
+        o.lw+=lg[p[2]];o.ll+=lg[1-p[2]];
+        if(w===p[1]){ if(prog&&T<=prog)o.pkt++; if(f==="s1"?T===32:T===4)o.q=1; }
+      });
+    });
     Object.keys(per).forEach(function(n){
-      var g=F[f].gr[n]=F[f].gr[n]||{imie:nazw(n),w:{},pkt:0,lw:0,ll:0};
+      var g=F[f].gr[n]=F[f].gr[n]||{imie:nazw(n),w:{},pkt:0,lw:0,ll:0,key:n};g.rk=rk;
       per[n].forEach(function(x){ if(x.live) return; g.lw+=x.lf;g.ll+=x.la; if(x.wygral&&prog&&tNum(x.r)<=prog)g.pkt++; });
       g.w[e.kod]=wynikGracza(per[n].slice(),f,e.live.length>0);
     });
   });
+  Object.keys(R).forEach(function(k){
+    var arr=Object.keys(R[k]).map(function(n){return R[k][n]}).filter(function(o){return !o.q});
+    arr.sort(function(a,b){return b.pkt-a.pkt||(b.lw-b.ll)-(a.lw-a.ll)||b.lw-a.lw});
+    var tot=arr.length;
+    arr.forEach(function(o,i){ if(i&&arr[i-1].pkt===o.pkt&&arr[i-1].lw-arr[i-1].ll===o.lw-o.ll&&arr[i-1].lw===o.lw){o.poz=arr[i-1].poz;o.rem=true;arr[i-1].rem=true}else o.poz=i+1; o.tot=tot;});
+  });
   ["s1","fs"].forEach(function(f){
+    Object.keys(F[f].gr).forEach(function(n){var g=F[f].gr[n],o=R[g.rk][g.key];g.q=o.q;g.poz=o.poz;g.tot=o.tot;g.rem=o.rem;});
     F[f].kol.sort(function(a,b){return a.dzien-b.dzien||a.m.localeCompare(b.m)});
     F[f].lista=Object.keys(F[f].gr).map(function(n){return F[f].gr[n]}).map(function(g){
       var best=1e9,adv=0,n=0; Object.keys(g.w).forEach(function(k){var x=g.w[k]; n++; if(x.k==="w"||x.k==="z")adv++; if(x.r<best)best=x.r;});
       g.adv=adv;g.best=best;g.n=n;return g;
-    }).sort(function(a,b){return b.pkt-a.pkt||(b.lw-b.ll)-(a.lw-a.ll)||b.lw-a.lw||b.adv-a.adv||a.best-b.best||a.imie.localeCompare(b.imie,"pl")});
+    }).sort(function(a,b){return (a.q?1:0)-(b.q?1:0)||b.pkt-a.pkt||(b.lw-b.ll)-(a.lw-a.ll)||b.lw-a.lw||b.adv-a.adv||a.best-b.best||a.imie.localeCompare(b.imie,"pl")});
   });
   return F;
 }
@@ -166,11 +183,11 @@ function rysuj(){
   else if(!X.lista.length) h='<div class="p">Brak Polaków w danych tego etapu (jeszcze).</div>';
   else{
     var mi={};X.kol.forEach(function(k){mi[k.m]=1});var wiele=Object.keys(mi).length>1;
-    h='<table><thead><tr><th>Zawodnik</th>'+X.kol.map(function(k){return '<th class="c">Dzień '+(k.dzien||"?")+(wiele&&k.m?" ("+k.m+")":"")+'</th>'}).join("")+'<th class="c">Legi</th><th class="c">Pkt</th></tr></thead><tbody>';
+    h='<table><thead><tr><th>Zawodnik</th>'+X.kol.map(function(k){return '<th class="c">Dzień '+(k.dzien||"?")+(wiele&&k.m?" ("+k.m+")":"")+'</th>'}).join("")+'<th class="c">Legi</th><th class="c">Pkt</th><th class="c" title="Miejsce w rankingu etapu (bez zawodników, którzy już awansowali)">Poz.</th></tr></thead><tbody>';
     X.lista.forEach(function(g){
       h+='<tr><td class="n">'+esc(g.imie)+'</td>'+X.kol.map(function(k){
         var x=g.w[k.kod]; return '<td class="c">'+(x?'<span class="b '+x.k+'">'+esc(x.t)+'</span>':'<span class="b x">–</span>')+'</td>';
-      }).join("")+'<td class="c">'+g.lw+'–'+g.ll+' <span class="mm">('+(g.lw-g.ll>0?"+":"")+(g.lw-g.ll)+')</span></td><td class="c"><b>'+g.pkt+'</b></td></tr>';
+      }).join("")+'<td class="c">'+g.lw+'–'+g.ll+' <span class="mm">('+(g.lw-g.ll>0?"+":"")+(g.lw-g.ll)+')</span></td><td class="c"><b>'+g.pkt+'</b></td><td class="c">'+(g.q?'<span class="b w">awans</span>':'<b>'+g.poz+(g.rem?'=':'')+'</b> <span class="mm">/'+g.tot+'</span>')+'</td></tr>';
     });
     h+='</tbody></table>';
   }
