@@ -39,6 +39,14 @@ td.c,th.c{text-align:center}
 .pt{color:var(--r);font-size:10px;margin-left:6px}
 .b.full{display:block;width:80%;margin:0 auto;padding:3px 6px}
 h2{font:600 12px/1 var(--f);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 0;padding:8px 10px;background:var(--k2);border:1px solid var(--l);border-left:3px solid var(--b)}
+.pl{cursor:pointer}.pl:hover td{background:rgba(255,255,255,.04)}
+.car{display:inline-block;width:12px;color:var(--m);font-size:10px}
+tr.det td{background:#0a1d3d;padding:4px 10px 8px 24px;border-left:3px solid var(--ac)}
+.mcw{max-width:600px}.dd{font:600 11px var(--f);color:var(--m);text-transform:uppercase;letter-spacing:.05em;margin:6px 0 2px}
+.mc{display:grid;grid-template-columns:34px 1fr 52px 1fr;gap:6px;align-items:center;font-size:13px;line-height:22px}
+.mc .p1{text-align:right}.mc .sc{text-align:center;font-weight:600}.mc .sc.g{color:var(--g)}.mc .sc.r{color:var(--r)}
+.mc .w{font-weight:600}.mc .rn{color:var(--m);font-size:12px}.mc i{font-style:normal;color:var(--m);font-size:11px;font-weight:400}
+.mc .p1,.mc .p2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .p{padding:20px;text-align:center;color:var(--m)}
 .err{color:var(--r);font-size:13px;margin-top:6px}
 @media(max-width:600px){th,td{padding:5px 4px;font-size:13px}.b{font-size:11px;min-width:28px;padding:2px 4px}body{padding:6px}.tabs small{display:none}}
@@ -70,7 +78,7 @@ var KLUCZ="lnd_qschool_linki2";
 var POLA=[["lnkEU1","EU","s1"],["lnkEUF","EU","fs"],["lnkUK1","UK","s1"],["lnkUKF","UK","fs"]];
 var $=function(i){return document.getElementById(i)};
 try{if(window.top===window.self)document.body.classList.add("solo")}catch(e){}
-var stan={ev:[],faza:"s1",blad:[]},tim=null,pob=false;
+var stan={ev:[],faza:"s1",blad:[],open:{}},tim=null,pob=false;
 
 function kodZ(s){
   s=String(s||"").trim(); if(!s) return null;
@@ -154,7 +162,9 @@ function przelicz(){
         if(m[p[1]]!=="PL"||!m[p[0]]) return;
         var key=m[p[0]];
         var lg=nogi(m,f==="fs"?6:5),ja=p[2]==="h"?0:1;
-        (per[key]=per[key]||[]).push({r:m.r,ro:m.ro,live:!!m._live,wygral:m._live?null:(w===null?null:w===p[2]),lf:lg[ja],la:lg[1-ja]});
+        var ho=p[2]==="h";
+        (per[key]=per[key]||[]).push({r:m.r,ro:m.ro,live:!!m._live,wygral:m._live?null:(w===null?null:w===p[2]),lf:lg[ja],la:lg[1-ja],
+          opp:nazw(m[ho?"ac":"hc"]),ma:+m[ho?"hp5":"ap5"]||0,oa:+m[ho?"ap5":"hp5"]||0,wo:/[A-Za-z]/.test(String(m.ms||""))});
       });
     });
     var prog=0;
@@ -177,6 +187,7 @@ function przelicz(){
       var g=X.gr[n]=X.gr[n]||{imie:nazw(n),w:{},pkt:0,lw:0,ll:0,key:n};g.rk=rk;
       per[n].forEach(function(x){ if(x.live) return; g.lw+=x.lf;g.ll+=x.la; if(x.wygral&&prog&&tNum(x.r)<=prog)g.pkt++; });
       g.w[e.kod]=wynikGracza(per[n].slice(),f,e.live.length>0);
+      (g.mm=g.mm||{})[e.kod]=per[n].filter(function(x){return !x.live}).sort(function(a,b){return tNum(b.r)-tNum(a.r)||(+a.ro||0)-(+b.ro||0)});
     });
   });
   Object.keys(R).forEach(function(k){
@@ -202,15 +213,33 @@ var POZ_OD=128;
 var DATY={s1:["04.01","05.01","06.01"],fs:["07.01","08.01","09.01","10.01"]};
 function etDnia(f,d){return (DATY[f]&&DATY[f][d-1])||("Dzień "+(d||"?"))}
 var ZN={EU:"Strefa europejska (EU)",UK:"Strefa brytyjska (UK)"};
+function szczegoly(g,dni,f){
+  var h='<div class="mcw">',jest=false;
+  dni.forEach(function(dd){
+    var L=dd.k&&g.mm&&g.mm[dd.k.kod]; if(!L||!L.length) return; jest=true;
+    h+='<div class="dd">'+etDnia(f,dd.d)+'</div>';
+    L.forEach(function(x){
+      var w=x.wygral;
+      h+='<div class="mc"><span class="rn">'+lab(tNum(x.r))+'</span>'
+       +'<span class="p1'+(w?" w":"")+'">'+esc(g.imie)+(x.ma?' <i>('+x.ma.toFixed(2).replace(".",",")+')</i>':'')+'</span>'
+       +'<span class="sc '+(w?"g":w===false?"r":"")+'">'+(x.wo?"w/o":x.lf+" – "+x.la)+'</span>'
+       +'<span class="p2'+(w===false?" w":"")+'">'+esc(x.opp)+(x.oa?' <i>('+x.oa.toFixed(2).replace(".",",")+')</i>':'')+'</span></div>';
+    });
+  });
+  if(!jest) h+='<div class="mm">Brak zakończonych meczów.</div>';
+  return h+'</div>';
+}
 function tabela(X,z,f,pusta){
   if(!X.lista.length&&!pusta) return '<div class="p">Brak Polaków w danych tej strefy (jeszcze).</div>';
   var nd=(DATY[f]||[]).length,dni=[];X.kol.forEach(function(k){if(k.dzien>nd)nd=k.dzien});
   for(var di=1;di<=nd;di++){dni.push({d:di,k:X.kol.filter(function(k){return k.dzien===di})[0]})}
   var h='<table><thead><tr><th>Zawodnik</th>'+dni.map(function(x){return '<th class="c">'+etDnia(f,x.d)+'</th>'}).join("")+'<th class="c">Legi</th><th class="c">Pkt</th><th class="c" title="Miejsce w rankingu etapu w tej strefie (bez zawodników, którzy już awansowali)">Poz.</th></tr></thead><tbody>';
   X.lista.forEach(function(g){
-    h+='<tr><td class="n">'+esc(g.imie)+(Object.keys(g.w).some(function(k){return g.w[k].k==="l"||g.w[k].k==="s"})?'<span class="pt" title="W grze">●</span>':'')+'</td>'+dni.map(function(dd){
+    var kk=f+"|"+z+"|"+g.key, otw=!!stan.open[kk];
+    h+='<tr class="pl" data-k="'+encodeURIComponent(kk)+'"><td class="n"><span class="car">'+(otw?"▾":"▸")+'</span>'+esc(g.imie)+(Object.keys(g.w).some(function(k){return g.w[k].k==="l"||g.w[k].k==="s"})?'<span class="pt" title="W grze">●</span>':'')+'</td>'+dni.map(function(dd){
       var k=dd.k; if(!k) return '<td class="c"></td>'; var x=g.w[k.kod]; return '<td class="c">'+(x?'<span class="b '+x.k+'" title="'+esc(x.d||"")+'">'+esc(x.t)+'</span>':'<span class="b x">–</span>')+'</td>';
     }).join("")+(g.q?'<td class="c" colspan="3"><span class="b w full">'+(f==="fs"?"karta PDC":"awans")+'</span></td>':'<td class="c">'+g.lw+'–'+g.ll+' <span class="mm">('+(g.lw-g.ll>0?"+":"")+(g.lw-g.ll)+')</span></td><td class="c"><b>'+g.pkt+'</b></td><td class="c">'+(X.pokaz?'<b>'+g.poz+(g.rem?'=':'')+'</b> <span class="mm">/'+g.tot+'</span>':'<span class="mm">–</span>')+'</td>')+'</tr>';
+    if(otw) h+='<tr class="det"><td colspan="'+(dni.length+4)+'">'+szczegoly(g,dni,f)+'</td></tr>';
   });
   return h+'</tbody></table>';
 }
@@ -265,6 +294,7 @@ var KR="lnd_qschool_rundy2";
 ["EU","UK"].forEach(function(Z){[1,2,3].forEach(function(i){$("rd"+Z+i).onchange=function(){
   try{localStorage.setItem(KR,["EU","UK"].map(function(y){return [1,2,3].map(function(j){return $("rd"+y+j).value}).join(",")}).join(","))}catch(e){} rysuj()}})});
 $("od").onchange=function(){rysuj()};var od=new URLSearchParams(location.search).get("od");if(od==="64")$("od").value="64";
+$("wyn").onclick=function(e){var tr=e.target.closest&&e.target.closest("tr.pl");if(!tr)return;var k=decodeURIComponent(tr.getAttribute("data-k"));stan.open[k]=!stan.open[k];rysuj()};
 $("zast").onclick=wczytaj; $("auto").onchange=auto;
 // start: ?eu1=kod,kod&euf=..&uk1=..&ukf=.. (ukrywa panel) albo zapamiętane linki
 var q=new URLSearchParams(location.search),PAR={eu1:"lnkEU1",euf:"lnkEUF",uk1:"lnkUK1",ukf:"lnkUKF"},jestPar=false;
