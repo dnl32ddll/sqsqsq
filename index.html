@@ -13,8 +13,8 @@ body.solo{background:radial-gradient(1200px 600px at 50% -10%,#0f3a78 0,#07142b 
 h1{font-weight:700;font-size:18px;line-height:1.2;margin:2px 0 10px}
 .pan{background:var(--k);border:1px solid var(--l);border-radius:4px;padding:10px;margin-bottom:12px}
 .pan summary{cursor:pointer;color:var(--m);font-size:13px}
-.dwa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.dwa b{font-size:13px;font-weight:500}@media(max-width:600px){.dwa{grid-template-columns:1fr}}
-textarea{width:100%;min-height:110px;background:#06112a;color:var(--t);border:1px solid var(--l);border-radius:4px;padding:8px;font:12px/1.4 ui-monospace,Consolas,monospace;margin-top:8px}
+.dwa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.dwa b{font-size:13px;font-weight:500;display:block;margin-bottom:2px}.dwa label{display:block;margin-top:6px}@media(max-width:600px){.dwa{grid-template-columns:1fr}}
+textarea{width:100%;min-height:64px;display:block;background:#06112a;color:var(--t);border:1px solid var(--l);border-radius:4px;padding:8px;font:12px/1.4 ui-monospace,Consolas,monospace;margin-top:8px}
 button{background:#123061;color:var(--t);border:1px solid var(--l);border-radius:999px;padding:6px 14px;font:500 13px var(--f);cursor:pointer}
 button:hover{border-color:var(--b)}button:disabled{opacity:.5;cursor:default}
 #zast{background:var(--b);border-color:var(--b);font-weight:600}
@@ -47,9 +47,14 @@ h2{font:600 12px/1 var(--f);text-transform:uppercase;letter-spacing:.06em;margin
 <body>
 <h1 id="tyt">PDC Q-School – Polacy</h1>
 <details class="pan" id="pan" open>
-<summary>Linki do turniejów – wklej osobno dla każdej strefy (po jednym w linii)</summary>
-<div class="dwa"><div><b>Strefa europejska (EU)</b><textarea id="lnkEU" placeholder="https://tv.dartconnect.com/event/pdceuqs27s1e1/matches&#10;..."></textarea></div>
-<div><b>Strefa brytyjska (UK)</b><textarea id="lnkUK" placeholder="https://tv.dartconnect.com/event/pdcukqs27s1e1/matches&#10;..."></textarea></div></div>
+<summary>Linki do turniejów – osobno dla każdej strefy i etapu (po jednym w linii)</summary>
+<div class="dwa">
+<div><b>Strefa europejska (EU)</b>
+<label class="mm">Pierwszy etap</label><textarea id="lnkEU1" placeholder="https://tv.dartconnect.com/event/pdceuqs27s1e1/matches&#10;..."></textarea>
+<label class="mm">Etap finałowy</label><textarea id="lnkEUF" placeholder="https://tv.dartconnect.com/event/pdceuqs27fse1/matches&#10;..."></textarea></div>
+<div><b>Strefa brytyjska (UK)</b>
+<label class="mm">Pierwszy etap</label><textarea id="lnkUK1" placeholder="https://tv.dartconnect.com/event/pdcukqs27s1e1/matches&#10;..."></textarea>
+<label class="mm">Etap finałowy</label><textarea id="lnkUKF" placeholder="https://tv.dartconnect.com/event/pdcukqs27fse1/matches&#10;..."></textarea></div></div>
 <div class="rz"><button id="zast">Wczytaj wyniki</button><label class="mm"><input type="checkbox" id="auto"> auto-odświeżanie co 60 s</label><label class="mm">punkty w etapie finałowym od: <select id="od"><option value="128">Last 128</option><option value="64">Last 64</option></select></label></div>
 <div class="rz"><span class="mm">Pierwsza runda liczona do punktów, pierwszy etap, EU:</span><label class="mm">dzień 1 <select id="rdEU1"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label><label class="mm">dzień 2 <select id="rdEU2"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label><label class="mm">dzień 3 <select id="rdEU3"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label></div>
 <div class="rz"><span class="mm">Pierwsza runda liczona do punktów, pierwszy etap, UK:</span><label class="mm">dzień 1 <select id="rdUK1"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label><label class="mm">dzień 2 <select id="rdUK2"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label><label class="mm">dzień 3 <select id="rdUK3"><option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option></select></label></div>
@@ -61,7 +66,8 @@ h2{font:600 12px/1 var(--f);text-transform:uppercase;letter-spacing:.06em;margin
 <script>
 (function(){
 var PROXY=window.LND_PROXY||"https://fragrant-bush-37b9.dnl32ddll.workers.dev/?event=";
-var KLUCZ="lnd_qschool_linki";
+var KLUCZ="lnd_qschool_linki2";
+var POLA=[["lnkEU1","EU","s1"],["lnkEUF","EU","fs"],["lnkUK1","UK","s1"],["lnkUKF","UK","fs"]];
 var $=function(i){return document.getElementById(i)};
 try{if(window.top===window.self)document.body.classList.add("solo")}catch(e){}
 var stan={ev:[],faza:"s1",blad:[]},tim=null,pob=false;
@@ -137,7 +143,7 @@ function przelicz(){
   var F={s1:{},fs:{}},R={};
   stan.ev.forEach(function(e){
     var all=e.zak.concat(e.live.map(function(m){m=Object.assign({},m);m._live=1;return m}));
-    var f=faza(e.el,e.kod), d=dzien(e.el,e.kod), kol={kod:e.kod,dzien:d,m:e.strefa};
+    var f=e.etap||faza(e.el,e.kod), d=dzien(e.el,e.kod), kol={kod:e.kod,dzien:d,m:e.strefa};
     var X=F[f][e.strefa]=F[f][e.strefa]||{kol:[],gr:{}};
     X.kol.push(kol);
     if(e.zak.filter(function(m){return tNum(m.r)===POZ_OD}).length>=POZ_OD/2)X.pokaz=true;
@@ -196,8 +202,8 @@ var POZ_OD=128;
 var DATY={s1:["04.01","05.01","06.01"],fs:["07.01","08.01","09.01","10.01"]};
 function etDnia(f,d){return (DATY[f]&&DATY[f][d-1])||("Dzień "+(d||"?"))}
 var ZN={EU:"Strefa europejska (EU)",UK:"Strefa brytyjska (UK)"};
-function tabela(X,z,f){
-  if(!X.lista.length) return '<div class="p">Brak Polaków w danych tej strefy (jeszcze).</div>';
+function tabela(X,z,f,pusta){
+  if(!X.lista.length&&!pusta) return '<div class="p">Brak Polaków w danych tej strefy (jeszcze).</div>';
   var nd=(DATY[f]||[]).length,dni=[];X.kol.forEach(function(k){if(k.dzien>nd)nd=k.dzien});
   for(var di=1;di<=nd;di++){dni.push({d:di,k:X.kol.filter(function(k){return k.dzien===di})[0]})}
   var h='<table><thead><tr><th>Zawodnik</th>'+dni.map(function(x){return '<th class="c">'+etDnia(f,x.d)+'</th>'}).join("")+'<th class="c">Legi</th><th class="c">Pkt</th><th class="c" title="Miejsce w rankingu etapu w tej strefie (bez zawodników, którzy już awansowali)">Poz.</th></tr></thead><tbody>';
@@ -218,7 +224,8 @@ function rysuj(){
   Array.prototype.forEach.call(tabs.querySelectorAll("button"),function(b){b.onclick=function(){stan.faza=b.getAttribute("data-f");rysuj()}});
   var zs=["EU","UK"].filter(function(z){return F[stan.faza][z]&&F[stan.faza][z].lista.length}), h="";
   if(!zs.length){var jest=["EU","UK"].some(function(z){return F[stan.faza][z]&&F[stan.faza][z].kol.length});
-    h='<div class="p">'+(jest?'Brak Polaków w danych tego etapu (jeszcze).':'Brak turniejów tego etapu wśród wklejonych linków.')+'</div>';}
+    if(jest) h='<div class="p">Brak Polaków w danych tego etapu (jeszcze).</div>';
+    else ["EU","UK"].forEach(function(z){h+='<h2>'+ZN[z]+'</h2>'+tabela({kol:[],lista:[]},z,stan.faza,true)});}
   zs.forEach(function(z){ h+='<h2>'+ZN[z]+'</h2>'+tabela(F[stan.faza][z],z,stan.faza); });
   $("wyn").innerHTML=h;
   postWys();
@@ -234,12 +241,12 @@ function pobierz(kod){
 }
 function wczytaj(){
   if(pob) return; var zad=[],widz={};
-  ["EU","UK"].forEach(function(z){kody($("lnk"+z).value).forEach(function(c){if(!widz[c]){widz[c]=1;zad.push({kod:c,strefa:z})}})});
-  if(!zad.length){$("err").textContent="Wklej przynajmniej jeden link.";return}
-  try{localStorage.setItem(KLUCZ,JSON.stringify({EU:$("lnkEU").value,UK:$("lnkUK").value}))}catch(e){}
+  POLA.forEach(function(P){kody($(P[0]).value).forEach(function(c){if(!widz[c]){widz[c]=1;zad.push({kod:c,strefa:P[1],etap:P[2]})}})});
+  if(!zad.length){$("err").textContent="";stan.ev=[];$("inf").textContent="";try{localStorage.removeItem(KLUCZ)}catch(e){}rysuj();return}
+  try{var sv={};POLA.forEach(function(P){sv[P[0]]=$(P[0]).value});localStorage.setItem(KLUCZ,JSON.stringify(sv))}catch(e){}
   pob=true;$("zast").disabled=true;$("err").textContent="";$("inf").textContent="Pobieram…";
   var bl=[];
-  Promise.all(zad.map(function(x){return pobierz(x.kod).then(function(r){r.strefa=x.strefa;return r}).catch(function(e){bl.push(x.kod+": "+e.message);return null})})).then(function(r){
+  Promise.all(zad.map(function(x){return pobierz(x.kod).then(function(r){r.strefa=x.strefa;r.etap=x.etap;return r}).catch(function(e){bl.push(x.kod+": "+e.message);return null})})).then(function(r){
     stan.ev=r.filter(Boolean); stan.blad=bl;
     if(bl.length) $("err").textContent="Nie pobrano: "+bl.join("; ");
     $("inf").textContent="Zaktualizowano "+new Date().toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
@@ -259,10 +266,12 @@ var KR="lnd_qschool_rundy2";
   try{localStorage.setItem(KR,["EU","UK"].map(function(y){return [1,2,3].map(function(j){return $("rd"+y+j).value}).join(",")}).join(","))}catch(e){} rysuj()}})});
 $("od").onchange=function(){rysuj()};var od=new URLSearchParams(location.search).get("od");if(od==="64")$("od").value="64";
 $("zast").onclick=wczytaj; $("auto").onchange=auto;
-// start: ?eu=kod,kod&uk=kod,kod (ukrywa panel; ?t= to to samo co ?eu=) albo zapamiętane linki
-var q=new URLSearchParams(location.search), pe=q.get("eu")||q.get("t"), pu=q.get("uk");
-if(pe||pu){$("lnkEU").value=(pe||"").split(",").join("\n");$("lnkUK").value=(pu||"").split(",").join("\n");$("pan").style.display="none";wczytaj()}
-else{var z=null;try{z=JSON.parse(localStorage.getItem(KLUCZ)||"null")}catch(e){} if(z&&(z.EU||z.UK)){$("lnkEU").value=z.EU||"";$("lnkUK").value=z.UK||"";wczytaj()}}
+// start: ?eu1=kod,kod&euf=..&uk1=..&ukf=.. (ukrywa panel) albo zapamiętane linki
+var q=new URLSearchParams(location.search),PAR={eu1:"lnkEU1",euf:"lnkEUF",uk1:"lnkUK1",ukf:"lnkUKF"},jestPar=false;
+Object.keys(PAR).forEach(function(k){var v=q.get(k);if(v){jestPar=true;$(PAR[k]).value=v.split(",").join("\n")}});
+if(jestPar){$("pan").style.display="none";wczytaj()}
+else{var z=null;try{z=JSON.parse(localStorage.getItem(KLUCZ)||"null")}catch(e){} if(z){var any=false;POLA.forEach(function(P){if(z[P[0]]){$(P[0]).value=z[P[0]];any=true}}); if(any)wczytaj()}}
+if(!stan.ev.length&&!pob)rysuj();
 window.addEventListener("message",function(e){if(e.data&&e.data.lnd==="pytaj")postWys()});
 if(window.ResizeObserver)new ResizeObserver(postWys).observe(document.body);
 window.__qs={przelicz:przelicz,stan:stan,kody:kody,zwyc:zwyc};
