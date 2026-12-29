@@ -2,271 +2,371 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>Panel</title>
+<title>Q-School – Polacy</title>
 <style>
-:root{--bg:#050b17;--k:#0a1325;--k2:#231c0a;--t:#fff;--m:#8ea4c4;--g:#4ddc8c;--r:#ff5a78;--b:#d6163f;--y:#e3b23c;--l:#1a2740;--f:Roboto,system-ui,"Segoe UI",Arial,sans-serif}
+:root{--bg:#050b17;--k:#0a1325;--k2:#231c0a;--t:#fff;--m:#8ea4c4;--g:#4ddc8c;--r:#ff5a78;--b:#d6163f;--y:#e3b23c;--l:#1a2740;--ac:#2a4f8f;--f:Roboto,system-ui,"Segoe UI",Arial,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#0a2347 0,#050b17 62%) fixed,var(--bg);color:var(--t);font:14px/1.4 var(--f)}
-header{padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--l)}
-header h1{font-size:18px;margin:0;flex:1}
-button{font:500 13px var(--f);cursor:pointer;border:1px solid var(--l);background:#0f1b32;color:var(--t);border-radius:999px;padding:7px 14px}
-button:hover{border-color:var(--b)}button:disabled{opacity:.5;cursor:wait}
-button.glowny{background:var(--b);border-color:var(--b);font-weight:600}
-button.mniej{background:transparent;color:var(--m)}
-input,select,textarea{font:13px var(--f);background:#040912;color:var(--t);border:1px solid var(--l);border-radius:4px;padding:6px 8px;min-width:0}
-input:focus,select:focus,textarea:focus{outline:2px solid #e3b23c55;border-color:var(--y)}
-textarea{width:100%;height:84px;font:12px/1.4 ui-monospace,Consolas,monospace;display:block}
-#status{padding:8px 16px;font-weight:500;display:none}
-#status.ok{display:block;background:#0f3320;color:var(--g)}
-#status.err{display:block;background:#3a1220;color:var(--r)}
-#status.info{display:block;background:#10243f;color:#9cc2ff}
-details{border-bottom:1px solid var(--l);padding:8px 16px;background:var(--k)}
-summary{cursor:pointer;font-weight:600;color:var(--m)}
-.ustaw{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 12px;margin-top:10px}
-.ustaw label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--m)}
-.ustaw label.cala{grid-column:1/-1}
-.app{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:14px 16px;max-width:1500px;margin:0 auto}
-@media(min-width:1100px){.app{grid-template-columns:minmax(0,560px) minmax(0,1fr)}}
-.karta{background:var(--k);border:1px solid var(--l);border-radius:4px;padding:14px}
-.karta h2{margin:0 0 10px;font:600 12px/1 var(--f);text-transform:uppercase;letter-spacing:.06em;color:var(--y);padding:8px 10px;background:var(--k2);border:1px solid #3a2f12;border-left:3px solid var(--y);margin:-14px -14px 12px}
-.dwa{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:700px){.dwa{grid-template-columns:1fr}}
-.dwa b{font-weight:600;display:block;margin-bottom:2px}
-.dwa label{display:block;margin-top:6px}
+html{background:transparent}
+body{margin:0;color:var(--t);font:14px/1.4 var(--f);padding:16px;border-radius:12px;border:1px solid #1a2a47;background:radial-gradient(900px 380px at 50% -8%,#0e2a55 0,rgba(14,42,85,0) 70%),linear-gradient(180deg,#0a1530 0,#060d1d 100%)}
+html:has(body.solo){background:#030811}body.solo{margin:10px}
+h1{font-weight:700;font-size:18px;line-height:1.2;margin:2px 0 10px}
+.pan{background:var(--k);border:1px solid var(--l);border-radius:4px;padding:10px;margin-bottom:12px}
+.pan summary{cursor:pointer;color:var(--m);font-size:13px}
+.dwa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.dwa b{font-size:13px;font-weight:500;display:block;margin-bottom:2px}.dwa label{display:block;margin-top:6px}@media(max-width:600px){.dwa{grid-template-columns:1fr}}
+textarea{width:100%;min-height:64px;display:block;background:#040912;color:var(--t);border:1px solid var(--l);border-radius:4px;padding:8px;font:12px/1.4 ui-monospace,Consolas,monospace;margin-top:8px}
+button{background:#0f1b32;color:var(--t);border:1px solid var(--l);border-radius:999px;padding:6px 14px;font:500 13px var(--f);cursor:pointer}
+button:hover{border-color:var(--b)}button:disabled{opacity:.5;cursor:default}
+#zast{background:var(--b);border-color:var(--b);font-weight:600}
+input[type=number]{background:#040912;color:var(--t);border:1px solid var(--l);border-radius:4px;padding:3px 6px;font:13px var(--f)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.rz{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .mm{color:var(--m);font-size:12px}
-.rz{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
-.opis{font-size:12px;color:var(--m);margin:6px 0 0}
-.info{margin-top:10px;padding:8px 10px;border-radius:4px;background:#070e1c;border:1px solid var(--l);font-size:13px}
-iframe{width:100%;border:0;display:block;background:#050b17;border-radius:4px;height:700px}
-code,.kod{font-family:ui-monospace,Consolas,monospace;background:#040912;border-radius:3px;padding:1px 5px}
-#brama{position:fixed;inset:0;z-index:99;background:#fff;display:flex;align-items:center;justify-content:center}
-#brama input{width:140px;border:0;border-bottom:1px solid #e3e3e3;border-radius:0;background:transparent;text-align:center;outline:none;padding:4px;color:#1c2434}
-#brama input:focus{outline:none;border-bottom-color:#cfcfcf}
-body.zablokowany>*:not(#brama):not(script){display:none}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{flex:none;padding:6px 14px;font:500 13px var(--f)}
+.tabs button.on{background:var(--b);color:#fff;border-color:var(--b)}
+.tabs small{font:400 12px var(--f);opacity:.75;margin-left:6px}
+table{width:100%;border-collapse:collapse;background:var(--k);border:1px solid var(--l);border-top:0}
+th,td{padding:5px 8px;text-align:left;border-bottom:1px solid #131e33}
+tr:last-child td{border-bottom:0}
+th{color:var(--m);font:600 11px var(--f);text-transform:uppercase;letter-spacing:.05em;background:#070e1c}
+th.dg{color:var(--y)}
+tbody td:first-child{border-left:3px solid var(--ac)}
+td.n{font-weight:500;font-size:14px}
+td b{font-weight:600}
+td.c,th.c{text-align:center}
+.b{display:inline-block;min-width:34px;padding:2px 6px;border-radius:3px;font:600 12px var(--f);white-space:nowrap;text-align:center}
+.b.w{background:#16a05a;color:#fff}.b.z{background:#d9a406;color:#1a1400}
+.b.o{background:none;color:#5d7396;font-weight:500}.b.l,.b.s{background:var(--b);color:#fff}
+.b.x{color:var(--m);font-weight:500}
+.pt{color:var(--r);font-size:10px;margin-left:6px}
+.b.full{display:block;width:80%;margin:0 auto;padding:3px 6px}
+h2{font:600 12px/1 var(--f);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 0;padding:8px 10px;color:var(--y);background:var(--k2);border:1px solid #3a2f12;border-left:3px solid var(--y)}
+.pl{cursor:pointer}.pl:hover td{background:rgba(255,255,255,.04)}
+.car{display:inline-block;width:12px;color:var(--m);font-size:10px}
+tr.det td{background:#070e1c;padding:3px 10px 6px 22px;border-left:3px solid var(--ac)}
+.mcw{max-width:520px}.dd{font:600 11px var(--f);color:var(--y);letter-spacing:.04em;margin:8px 0 2px;padding:2px 8px;background:#1d170a;border-left:3px solid var(--y)}.mcw .dd:first-child{margin-top:2px}
+.mc{display:grid;grid-template-columns:32px 205px 44px 205px;gap:5px;justify-content:start;align-items:center;font-size:12px;line-height:20px;padding:0 0 0 6px;border-bottom:1px solid rgba(255,255,255,.06)}
+.mc .p1{text-align:right;font-weight:600}.mc .p2.w{font-weight:600}.mc i{font-style:normal;color:var(--m);font-size:10px;font-weight:400;font-variant-numeric:tabular-nums}.mc .sc{text-align:center;font-weight:600}.mc .sc.g{color:var(--g)}.mc .sc.r{color:var(--r)}
+.mc .rn{background:#16223a;color:#aebfdc;border-radius:3px;font:600 10px/16px var(--f);text-align:center}.mc i{font-style:normal;color:var(--m);font-size:10px;font-weight:400}
+.fl{width:14px;height:10px;object-fit:cover;vertical-align:-1px;margin-right:5px;border-radius:1px}
+.mc .p1,.mc .p2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs.ad{margin:8px 0}.tabs.ad button.on{background:#231c0a;border-color:var(--y);color:var(--y)}.tabs.ad button{padding:4px 12px}
+.aw{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.aw{grid-template-columns:1fr}}
+.awk{background:var(--k);border:1px solid var(--l)}.awh{background:#070e1c;padding:5px 10px;font:600 11px var(--f);letter-spacing:.06em;color:var(--m);border-bottom:1px solid var(--l)}
+.awr{padding:3px 10px;font-size:13px;border-bottom:1px solid #131e33;border-left:3px solid var(--ac)}.awr:last-child{border-bottom:0}
+.rk{float:right;color:var(--m);font-size:11px;font-weight:400}
+.awr.pl2{font-weight:600;background:rgba(214,22,63,.14)}
+.p{padding:20px;text-align:center;color:var(--m)}
+.err{color:var(--r);font-size:13px;margin-top:6px}
+@media(max-width:600px){th,td{padding:5px 4px;font-size:13px}.b{font-size:11px;min-width:28px;padding:2px 4px}body{padding:10px}.tabs small{display:none}}
+@media(max-width:600px){.mc{grid-template-columns:28px 104px 30px minmax(0,1fr);gap:5px;padding-left:0;margin-left:4px}.mc .p1{text-align:right}.mcw{max-width:none}tr.det td{padding:3px 6px 6px 8px}.fl{margin-right:3px}}
+td.lg{white-space:nowrap;font-size:12px;color:#c3d0e6}.bl{color:var(--m);font-size:11px}
+.a1{display:none}
+@media(max-width:600px){.z0{display:none}td.n{font-weight:400;font-size:12.5px;line-height:1.25}th{font-size:10px;letter-spacing:.02em}.bl,.tt{display:none}.fn,.a2{display:none}.a1{display:inline}td.lg{font-size:11px}}
 </style>
 </head>
-<body class="zablokowany">
-<div id="brama"><form id="brama-f" autocomplete="off"><input id="brama-h" type="password" aria-label=" " autofocus></form></div>
-<header>
-  <h1>Panel Q-School</h1>
-  <button id="b-publikuj" class="glowny" title="Zapisuje ustawienia w pliku na GitHubie – widżet na stronie przełączy się na nie">Aktualizuj stronę</button>
-  <button id="b-wyczysc" class="mniej" title="Usuwa wszystkie linki ze strony (puste tabele)">Wyczyść linki na stronie</button>
-</header>
-<div id="status"></div>
-
-<details id="ustawienia">
-  <summary>Ustawienia publikacji</summary>
-  <div class="ustaw">
-    <label>Repozytorium (konto/nazwa)<input id="u-repo" placeholder="dnl32ddll/nazwa-repozytorium"></label>
-    <label>Gałąź<input id="u-galaz" placeholder="main"></label>
-    <label>Ścieżka pliku z ustawieniami<input id="u-sciezka" placeholder="qschool.json"></label>
-    <label>Plik widżetu (do podglądu)<input id="u-widzet" placeholder="index.html"></label>
-    <label class="cala">Token GitHub (tylko do zapisu; zostaje w tej przeglądarce)
-      <input id="u-token" type="password" placeholder="github_pat_…" autocomplete="off"></label>
-    <label class="cala" style="flex-direction:row;align-items:center;gap:6px"><input id="u-zapam" type="checkbox"> Zapamiętaj token w tej przeglądarce</label>
-  </div>
-  <div style="padding:10px 0 2px"><button id="b-z-github">Wczytaj aktualne ustawienia</button></div>
-</details>
-
-<div class="app">
-  <div>
-    <div class="karta">
-      <h2>Konfiguracja widżetu</h2>
-      <label class="mm">Tytuł nad widżetem (puste = bez tytułu)</label>
-      <input id="tytul" style="width:100%" maxlength="120" placeholder="PDC Q-School – Polacy" autocomplete="off">
-      <p class="opis" style="margin:10px 0 6px">Linki do turniejów z DartConnecta (albo same kody), po jednym w linii.</p>
-      <div class="dwa">
-        <div><b>Strefa europejska (EU)</b>
-          <label class="mm">Pierwszy etap</label><textarea id="l-EU1" placeholder="https://tv.dartconnect.com/event/pdceuqs27s1e1/matches&#10;..."></textarea>
-          <label class="mm">Etap finałowy</label><textarea id="l-EUF" placeholder="https://tv.dartconnect.com/event/pdceuqs27fse1/matches&#10;..."></textarea></div>
-        <div><b>Strefa brytyjska (UK)</b>
-          <label class="mm">Pierwszy etap</label><textarea id="l-UK1" placeholder="https://tv.dartconnect.com/event/pdcukqs27s1e1/matches&#10;..."></textarea>
-          <label class="mm">Etap finałowy</label><textarea id="l-UKF" placeholder="https://tv.dartconnect.com/event/pdcukqs27fse1/matches&#10;..."></textarea></div>
-      </div>
-      <div class="rz"><span class="mm">Punkty w etapie finałowym od:</span>
-        <select id="od"><option value="128">Last 128</option><option value="64">Last 64</option></select></div>
-      <div class="rz" id="r-EU"><span class="mm">Pierwsza runda liczona do punktów, pierwszy etap, EU:</span></div>
-      <div class="rz" id="r-UK"><span class="mm">Pierwsza runda liczona do punktów, pierwszy etap, UK:</span></div>
-      <div class="rz"><span class="mm">Karty PDC z rankingu etapu finałowego:</span>
-        <label class="mm">EU <input type="number" id="k-EU" min="0" max="64" value="0" style="width:60px"></label>
-        <label class="mm">UK <input type="number" id="k-UK" min="0" max="64" value="0" style="width:60px"></label></div>
-      <div class="info" id="i-opub">Na stronie: <b>–</b> (kliknij „Wczytaj aktualne ustawienia”).</div>
-    </div>
-    <div class="karta" style="margin-top:14px">
-      <h2>Kod do wstawienia na stronę</h2>
-      <p class="opis" style="margin-top:0">Wstawiasz go raz (blok „Własny HTML”). Skrypt pod ramką dopasowuje wysokość ramki do wyników. Zmiany w panelu nie wymagają zmiany tego kodu.</p>
-      <textarea id="iframe-kod" readonly style="height:190px;margin-top:6px"></textarea>
-    </div>
-  </div>
-  <div class="karta">
-    <h2>Podgląd widżetu</h2>
-    <iframe id="pod" title="Podgląd widżetu"></iframe>
-    <p class="opis" id="pod-info"></p>
-  </div>
-</div>
-
+<body>
+<h1 id="tyt">PDC Q-School – Polacy</h1>
+<div class="err" id="err"></div>
+<div class="tabs" id="tabs"></div>
+<div id="wyn"><div class="p">Ładowanie…</div></div>
 <script>
-var $=function(s){return document.querySelector(s)};
-function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function status(txt,kl){var s=$("#status");s.className=kl;s.textContent=txt;if(kl==="ok")setTimeout(function(){if(s.textContent===txt)s.className=""},7000)}
-
-/* ---------- pola rund ---------- */
-var OPC='<option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option>';
-["EU","UK"].forEach(function(z){[1,2,3].forEach(function(d){
-  var l=document.createElement("label");l.className="mm";l.innerHTML="dzień "+d+' <select id="r-'+z+d+'">'+OPC+'</select>';$("#r-"+z).appendChild(l)})});
-
-/* ---------- ustawienia publikacji ---------- */
-var LSU="lnd-qschool-panel-v1";
-var U={repo:"",galaz:"main",sciezka:"qschool.json",widzet:"index.html",token:"",zapam:false};
-function wczytajU(){try{Object.assign(U,JSON.parse(localStorage.getItem(LSU)||"{}"))}catch(e){}
-  $("#u-repo").value=U.repo;$("#u-galaz").value=U.galaz;$("#u-sciezka").value=U.sciezka;$("#u-widzet").value=U.widzet;$("#u-token").value=U.token;$("#u-zapam").checked=U.zapam}
-function czytajU(){
-  U.repo=$("#u-repo").value.trim();U.galaz=$("#u-galaz").value.trim()||"main";U.sciezka=$("#u-sciezka").value.trim()||"qschool.json";
-  U.widzet=$("#u-widzet").value.trim()||"index.html";U.token=$("#u-token").value.trim();U.zapam=$("#u-zapam").checked;
-  var kop=Object.assign({},U); if(!U.zapam) kop.token="";
-  try{localStorage.setItem(LSU,JSON.stringify(kop))}catch(e){}
-}
-document.querySelectorAll(".ustaw input").forEach(function(i){i.addEventListener("change",function(){czytajU();ustawPodglad();ustawKodIframe()})});
-function repoOk(){return /^[^/\s]+\/[^/\s]+$/.test(U.repo)}
-
-/* ---------- konfiguracja z formularza ---------- */
-function kodZ(t){t=String(t||"").trim();if(!t)return "";var m=/\/event\/([^\/?#\s]+)/i.exec(t);if(m)t=m[1];return /^[A-Za-z0-9_\-]{3,64}$/.test(t)?t.toLowerCase():""}
-function kody(txt){var o=[],s={};String(txt||"").split(/[\s,;]+/).forEach(function(x){var k=kodZ(x);if(k&&!s[k]){s[k]=1;o.push(k)}});return o}
-var POLA=["EU1","EUF","UK1","UKF"];
-function czytajCfg(){
-  var c={linki:{},rundy:{EU:[],UK:[]},karty:{},odFinal:+$("#od").value||128,tytul:$("#tytul").value.trim()};
-  POLA.forEach(function(k){c.linki[k]=kody($("#l-"+k).value)});
-  ["EU","UK"].forEach(function(z){[1,2,3].forEach(function(d){c.rundy[z].push($("#r-"+z+d).value)});c.karty[z]=Math.max(0,Math.min(64,+$("#k-"+z).value||0))});
-  return c;
-}
-function wypelnij(c){
-  c=c||{};var L=c.linki||{};
-  POLA.forEach(function(k){$("#l-"+k).value=(L[k]||[]).join("\n")});
-  ["EU","UK"].forEach(function(z){[0,1,2].forEach(function(i){var v=String(((c.rundy||{})[z]||[])[i]||"auto");var el=$("#r-"+z+(i+1));el.value=el.querySelector('option[value="'+v+'"]')?v:"auto"});
-    $("#k-"+z).value=+((c.karty||{})[z])||0});
-  $("#od").value=(+c.odFinal===64)?"64":"128";
-  $("#tytul").value=(c.tytul==null)?"PDC Q-School – Polacy":String(c.tytul);
-}
-var tm=null;
-function zmiana(){clearTimeout(tm);tm=setTimeout(wyslijPodglad,600)}
-document.querySelectorAll(".app textarea:not(#iframe-kod), .app select, .app input").forEach(function(e){e.addEventListener("input",zmiana);e.addEventListener("change",zmiana)});
-
-/* ---------- podgląd i kod iframe ---------- */
-function ustawPodglad(){
-  var f=$("#pod"),u=U.widzet+"?podglad=1";
-  if(f.getAttribute("src")!==u) f.setAttribute("src",u);
-  $("#pod-info").textContent="Podgląd pokazuje bieżące ustawienia z formularza (plik „"+U.widzet+"” z tego samego folderu co panel). Na stronie zmienią się dopiero po „Aktualizuj stronę”.";
-}
-function wyslijPodglad(){var f=$("#pod");try{f.contentWindow.postMessage({lnd:"cfg",cfg:czytajCfg()},location.origin)}catch(e){}}
-window.addEventListener("message",function(e){
-  var f=$("#pod");if(e.origin!==location.origin||e.source!==f.contentWindow||!e.data)return;
-  if(e.data.lnd==="gotowy") wyslijPodglad();
-  if(e.data.lnd==="wys"&&e.data.h) f.style.height=Math.max(300,e.data.h+4)+"px";
-});
-function ustawKodIframe(){
-  var p=U.repo.split("/"),url="";
-  if(p.length===2&&p[0]&&p[1]){
-    var host=p[0].toLowerCase()+".github.io",rep=p[1];
-    url="https://"+host+"/"+(rep.toLowerCase()===host?"":rep+"/")+(U.widzet==="index.html"?"":U.widzet);
-  }
-  var host2=url?url.replace(/^(https:\/\/[^\/]+).*$/,"$1"):"";
-  $("#iframe-kod").value=url?'<iframe id="lnd-wyniki" src="'+url+'" style="width:100%;height:900px;border:0" title="Q-School – Polacy"></iframe>\n<script>(function(){var o="'+host2+'",f=document.getElementById("lnd-wyniki");if(!f)return;function p(){try{f.contentWindow.postMessage({lnd:"pytaj"},o)}catch(e){}}window.addEventListener("message",function(e){var d=e.data;if(e.origin!==o||!d||d.lnd!=="wys"||e.source!==f.contentWindow)return;if(d.h)f.style.height=d.h+"px"});f.addEventListener("load",p);p()})();<\/script>':"Uzupełnij repozytorium w ustawieniach.";
-}
-
-/* ---------- GitHub ---------- */
-function b64dec(t){return decodeURIComponent(escape(atob(t.replace(/\n/g,""))))}
-function b64enc(t){return btoa(unescape(encodeURIComponent(t)))}
-function naglGH(){var h={"Accept":"application/vnd.github+json"};if(U.token)h["Authorization"]="Bearer "+U.token;return h}
-function urlGH(){return "https://api.github.com/repos/"+U.repo+"/contents/"+U.sciezka.split("/").map(encodeURIComponent).join("/")}
-function bladGH(r){
-  if(r.status===401||r.status===403) return "GitHub odrzucił dostęp (kod "+r.status+"). Sprawdź token i jego uprawnienia (Contents: Read and write) oraz to, czy token dotyczy tego repozytorium.";
-  if(r.status===404) return "Nie znaleziono repozytorium lub pliku (404). Sprawdź nazwę repozytorium, gałąź i ścieżkę.";
-  if(r.status===409||r.status===422) return "GitHub odrzucił zapis ("+r.status+"). Wczytaj aktualne ustawienia i spróbuj ponownie.";
-  return "Błąd GitHuba: "+r.status;
-}
-function pokazOpublikowany(c){
-  if(!c){$("#i-opub").innerHTML='Na stronie: <b>brak pliku ustawień</b> (powstanie przy pierwszym „Aktualizuj stronę”).';return}
-  var n=0;POLA.forEach(function(k){n+=((c.linki||{})[k]||[]).length});
-  $("#i-opub").innerHTML='Na stronie: <b>'+n+'</b> linków'+(c.zmieniono?' <span class="mm">(ustawiono '+esc(new Date(c.zmieniono).toLocaleString("pl-PL"))+')</span>':"");
-}
-$("#b-z-github").onclick=function(){
-  czytajU();if(!repoOk()) return status("Wpisz repozytorium w ustawieniach, np. konto/nazwa.","err");
-  status("Wczytuję z GitHuba…","info");
-  fetch(urlGH()+"?ref="+encodeURIComponent(U.galaz),{headers:naglGH(),cache:"no-store"})
-   .then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error(bladGH(r));return r.json()})
-   .then(function(o){
-     if(!o){pokazOpublikowany(null);return status("Na GitHubie nie ma jeszcze pliku „"+U.sciezka+"” – powstanie przy pierwszym „Aktualizuj stronę”.","info")}
-     var c={};try{c=JSON.parse(b64dec(o.content))}catch(e){}
-     wypelnij(c);pokazOpublikowany(c);wyslijPodglad();status("Wczytano aktualne ustawienia ze strony.","ok");
-   })
-   .catch(function(e){status(e.message||"Nie udało się wczytać.","err")});
-};
-function zapisz(cfg,komunikat){
-  czytajU();
-  if(!repoOk()) return status("Wpisz repozytorium w ustawieniach, np. konto/nazwa.","err");
-  if(!U.token) return status("Wklej token GitHub w ustawieniach.","err");
-  cfg.zmieniono=new Date().toISOString();
-  var tresc=JSON.stringify(cfg,null,2)+"\n";
-  status("Publikuję…","info");$("#b-publikuj").disabled=true;$("#b-wyczysc").disabled=true;
-  fetch(urlGH()+"?ref="+encodeURIComponent(U.galaz),{headers:naglGH(),cache:"no-store"})
-   .then(function(r){if(r.status===404)return {};if(!r.ok)throw new Error(bladGH(r));return r.json()})
-   .then(function(o){
-     var body={message:"Ustawienia Q-School (panel)",content:b64enc(tresc),branch:U.galaz};if(o.sha)body.sha=o.sha;
-     return fetch(urlGH(),{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},naglGH()),body:JSON.stringify(body)});
-   })
-   .then(function(r){if(!r.ok)throw new Error(bladGH(r));return r.json()})
-   .then(function(){pokazOpublikowany(cfg);status(komunikat+" Odwiedzający zobaczą zmianę po ponownym otwarciu strony (około 1–4 minut od publikacji).","ok")})
-   .catch(function(e){status(e.message||"Nie udało się opublikować.","err")})
-   .then(function(){$("#b-publikuj").disabled=false;$("#b-wyczysc").disabled=false});
-}
-$("#b-publikuj").onclick=function(){zapisz(czytajCfg(),"Opublikowano ustawienia.")};
-$("#b-wyczysc").onclick=function(){
-  if(!confirm("Usunąć wszystkie linki ze strony? Widżet pokaże puste tabele. Pozostałe ustawienia zostaną.")) return;
-  var c=czytajCfg();POLA.forEach(function(k){c.linki[k]=[]});wypelnij(c);wyslijPodglad();
-  zapisz(c,"Wyczyszczono linki na stronie.");
-};
-
-/* ---------- start ---------- */
-function init(){wczytajU();wypelnij({});ustawPodglad();ustawKodIframe();if(repoOk())$("#b-z-github").click()}
-
-/* ---------- hasło wejściowe ----------
-   Uwaga: to tylko zasłona. Strona jest publiczna, więc ktoś bardzo zdeterminowany może
-   ją obejść. Prawdziwą ochroną zapisu jest token GitHub (bez niego nic nie opublikuje).
-   Hasło nie jest zapisane jawnie – tylko jego skrót SHA-256. */
-var HASH_HASLA="e912e7dea864231d234d8be663a0a4f5ffa396c2c607615aeb8f0c3b6a487db0",SOL="lnd-panel:",LSH="lnd-panel-dostep-v1";
-function sha256(a){
-  function rr(x,n){return (x>>>n)|(x<<(32-n))}
-  var mp=Math.pow,mw=mp(2,32),i,j,r="",w=[],al=a.length*8,hs=[],k=[],pc=0,ic={};
-  for(var c=2;pc<64;c++) if(!ic[c]){for(i=0;i<313;i+=c)ic[i]=c; hs[pc]=(mp(c,.5)*mw)|0; k[pc++]=(mp(c,1/3)*mw)|0}
-  a+="\x80"; while(a.length%64-56)a+="\x00";
-  for(i=0;i<a.length;i++){j=a.charCodeAt(i); w[i>>2]|=j<<((3-i)%4)*8}
-  w[w.length]=((al/mw)|0); w[w.length]=al;
-  for(j=0;j<w.length;){
-    var x=w.slice(j,j+=16), old=hs; hs=hs.slice(0,8);
-    for(i=0;i<64;i++){
-      var w15=x[i-15],w2=x[i-2],A=hs[0],E=hs[4];
-      var t1=hs[7]+(rr(E,6)^rr(E,11)^rr(E,25))+((E&hs[5])^(~E&hs[6]))+k[i]
-        +(x[i]=(i<16)?x[i]:(x[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+x[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10))|0));
-      var t2=(rr(A,2)^rr(A,13)^rr(A,22))+((A&hs[1])^(A&hs[2])^(hs[1]&hs[2]));
-      hs=[(t1+t2)|0].concat(hs); hs[4]=(hs[4]+t1)|0;
-    }
-    for(i=0;i<8;i++) hs[i]=(hs[i]+old[i])|0;
-  }
-  for(i=0;i<8;i++) for(j=3;j+1;j--){var b=(hs[i]>>(j*8))&255; r+=((b<16)?"0":"")+b.toString(16)}
-  return r;
-}
-
-function skrot(h){return sha256(unescape(encodeURIComponent(SOL+h)))}
-function odblokuj(){document.title="Panel";document.body.classList.remove("zablokowany");$("#brama").style.display="none";init()}
 (function(){
-  var ok=false;try{ok=localStorage.getItem(LSH)===HASH_HASLA}catch(e){}
-  if(ok) return odblokuj();
-  $("#brama-f").addEventListener("submit",function(e){
-    e.preventDefault();
-    if(skrot($("#brama-h").value)===HASH_HASLA){try{localStorage.setItem(LSH,HASH_HASLA)}catch(x){}odblokuj()}
-    else{$("#brama-h").value="";$("#brama-h").focus()}
+var PROXY=window.LND_PROXY||"https://fragrant-bush-37b9.dnl32ddll.workers.dev/?event=";
+var KLUCZ="lnd_qschool_linki2";
+var POLA=[["lnkEU1","EU","s1"],["lnkEUF","EU","fs"],["lnkUK1","UK","s1"],["lnkUKF","UK","fs"]];
+var $=function(i){return document.getElementById(i)};
+try{if(window.top===window.self)document.body.classList.add("solo")}catch(e){}
+var stan={ev:[],faza:"s1",blad:[],open:{}},tim=null,pob=false;
+
+function kodZ(s){
+  s=String(s||"").trim(); if(!s) return null;
+  var m=s.match(/\/event\/([A-Za-z0-9_\-]+)/i); if(m) return m[1].toLowerCase();
+  if(/^[A-Za-z0-9_\-]{3,60}$/.test(s)) return s.toLowerCase();
+  return null;
+}
+function kody(txt){
+  var out=[],seen={};
+  String(txt||"").split(/[\s,;]+/).forEach(function(x){var k=kodZ(x); if(k&&!seen[k]){seen[k]=1;out.push(k)}});
+  return out;
+}
+function lista(x){return !x?[]:Array.isArray(x)?x:(x.data||[])}
+function mecze(j){
+  var s=(j&&j.states)||j||{};
+  return {zak:lista(s.matches_completed),live:lista(s.matches_live)};
+}
+function nazw(s){ // "Nazwisko, Imię" -> "Imię Nazwisko"
+  s=String(s||"").trim(); var i=s.indexOf(",");
+  return i<0?s:(s.slice(i+1).trim()+" "+s.slice(0,i).trim()).trim();
+}
+function tNum(r){var m=/^T(\d+)$/.exec(String(r||""));return m?+m[1]:0}
+function faza(el,kod){
+  if(/final/i.test(el||"")) return "fs";
+  if(/stage\s*1|first|pierwsz/i.test(el||"")) return "s1";
+  if(/fse\d/i.test(kod)) return "fs";
+  return "s1";
+}
+function dzien(el,kod){
+  var m=/event\s*(\d+)/i.exec(el||"")||/e(\d+)$/i.exec(kod||"");
+  return m?+m[1]:0;
+}
+function miejsce(kod){return /uk/i.test(kod.replace(/^pdc/,"").slice(0,2))?"UK":/eu/i.test(kod.replace(/^pdc/,"").slice(0,2))?"EU":""}
+// zwycięzca: strona bez litery F/D w wyniku (walkover), inaczej wyższy wynik
+function zwyc(m){
+  var ms=String(m.ms||"").split("-");
+  if(ms.length===2 && (/[A-Za-z]/.test(ms[0])||/[A-Za-z]/.test(ms[1]))){
+    var lf=function(x){return /^\s*[FD]\s*$/i.test(x)},lw=function(x){return /^\s*W\s*$/i.test(x)};
+    if(lf(ms[0])&&!lf(ms[1])) return "a";
+    if(lf(ms[1])&&!lf(ms[0])) return "h";
+    if(lw(ms[0])) return "h"; if(lw(ms[1])) return "a";
+    return null;
+  }
+  var h=+m.hs,a=+m.as; if(isNaN(h)||isNaN(a)||h===a) return null;
+  return h>a?"h":"a";
+}
+function nogi(m,cel){
+  var ms=String(m.ms||"").split("-");
+  if(ms.length===2&&(/[A-Za-z]/.test(ms[0])||/[A-Za-z]/.test(ms[1]))){
+    var w=zwyc(m); if(w==="h")return [cel,0]; if(w==="a")return [0,cel]; return [0,0];
+  }
+  return [+m.hs||0,+m.as||0];
+}
+function rundaDnia(z,d){return ((cfg.rundy[z]||[])[d-1])||"auto"}
+function lab(T){return T===2?"F":T===4?"SF":T===8?"QF":"L"+T}
+// wynik zawodnika w jednym turnieju
+function wynikGracza(ms,fz,maLive){
+  ms.sort(function(a,b){return tNum(b.r)-tNum(a.r)||(+a.ro||0)-(+b.ro||0)}); // od najwcześniejszej rundy
+  var o=ms[ms.length-1], T=tNum(o.r), w=o.wygral;
+  if(fz==="fs"&&T===2) return {t:"Q",k:"w",r:1,d:"Zdobył kartę"};
+  if(o.live) return {t:lab(T),k:"l",r:T*-1+0.5-1000,d:"W grze: "+lab(T)};
+  if(w===null) return {t:lab(T)+"?",k:"x",r:T,d:"Wynik nieznany"};
+  if(!w) return {t:lab(T),k:"o",r:T,d:"Odpadł w rundzie "+lab(T)};
+  if(T===2) return {t:"Q",k:"z",r:0,d:"Zwycięzca finału"};
+  if(fz==="s1"&&T===32) return {t:"Q",k:"w",r:1,d:"Awans do etapu finałowego"};
+  if(fz==="fs"&&T===4) return {t:"Q",k:"w",r:1,d:"Zdobył kartę (zwycięstwo w półfinale)"};
+  return {t:lab(T/2),k:"s",r:T/2,d:"Awansował do rundy "+lab(T/2)};
+}
+function przelicz(){
+  var F={s1:{},fs:{}},R={};
+  stan.ev.forEach(function(e){
+    var all=e.zak.concat(e.live.map(function(m){m=Object.assign({},m);m._live=1;return m}));
+    var f=e.etap||faza(e.el,e.kod), d=dzien(e.el,e.kod), kol={kod:e.kod,dzien:d,m:e.strefa};
+    var X=F[f][e.strefa]=F[f][e.strefa]||{kol:[],gr:{}};
+    X.kol.push(kol);
+    if(e.zak.filter(function(m){return tNum(m.r)===POZ_OD}).length>=POZ_OD/2)X.pokaz=true;
+    var per={};
+    all.forEach(function(m){
+      var w=m._live?null:zwyc(m);
+      [["hc","hic","h"],["ac","aic","a"]].forEach(function(p){
+        if(m[p[1]]!=="PL"||!m[p[0]]) return;
+        var key=m[p[0]];
+        var lg=nogi(m,f==="fs"?6:5),ja=p[2]==="h"?0:1;
+        var ho=p[2]==="h";
+        (per[key]=per[key]||[]).push({r:m.r,ro:m.ro,live:!!m._live,wygral:m._live?null:(w===null?null:w===p[2]),lf:lg[ja],la:lg[1-ja],
+          opp:nazw(m[ho?"ac":"hc"]),oc:m[ho?"aic":"hic"],ma:+m[ho?"hp5":"ap5"]||0,oa:+m[ho?"ap5":"hp5"]||0,wo:/[A-Za-z]/.test(String(m.ms||""))});
+      });
+    });
+    var prog=0;
+    if(f==="fs") prog=+cfg.odFinal||128;
+    else if(/^\d+$/.test(rundaDnia(e.strefa,d))) prog=+rundaDnia(e.strefa,d);
+    else{var cn={};all.forEach(function(m){var t=tNum(m.r);if(t)cn[t]=(cn[t]||0)+1});
+      Object.keys(cn).map(Number).sort(function(a,b){return b-a}).some(function(t){if(cn[t]>=t/2){prog=t;return true}});}
+    var cel=f==="fs"?6:5, rk=kol.m+"|"+f, RR=R[rk]=R[rk]||{};
+    all.forEach(function(m){
+      if(m._live) return; var w=zwyc(m), lg=nogi(m,cel), T=tNum(m.r);
+      [["hc","h",0,"hp5","hic"],["ac","a",1,"ap5","aic"]].forEach(function(p){
+        var nm=m[p[0]]; if(!nm) return;
+        var o=RR[nm]=RR[nm]||{lw:0,ll:0,pkt:0,q:0,sa:0,sw:0,avg:0,nm:nm,c:m[p[4]]};
+        o.lw+=lg[p[2]];o.ll+=lg[1-p[2]];
+        var av=+m[p[3]],wg=(+m.hs||0)+(+m.as||0); if(av>0&&wg>0){o.sa+=av*wg;o.sw+=wg;o.avg=o.sa/o.sw}
+        if(w===p[1]){ if(prog&&T<=prog)o.pkt++; if(f==="s1"?T===32:T===4)o.q=1; }
+      });
+    });
+    Object.keys(per).forEach(function(n){
+      var g=X.gr[n]=X.gr[n]||{imie:nazw(n),w:{},pkt:0,lw:0,ll:0,key:n};g.rk=rk;
+      per[n].forEach(function(x){ if(x.live) return; g.lw+=x.lf;g.ll+=x.la; if(x.wygral&&prog&&tNum(x.r)<=prog)g.pkt++; });
+      g.w[e.kod]=wynikGracza(per[n].slice(),f,e.live.length>0);
+      (g.mm=g.mm||{})[e.kod]=per[n].filter(function(x){return !x.live}).sort(function(a,b){return tNum(b.r)-tNum(a.r)||(+a.ro||0)-(+b.ro||0)});
+    });
   });
+  var RANK={};
+  Object.keys(R).forEach(function(k){
+    var arr=Object.keys(R[k]).map(function(n){return R[k][n]}).filter(function(o){return !o.q});
+    arr.sort(function(a,b){return b.pkt-a.pkt||(b.lw-b.ll)-(a.lw-a.ll)||b.lw-a.lw||b.avg-a.avg});
+    var tot=arr.length;RANK[k]=arr;
+    arr.forEach(function(o,i){ if(i&&arr[i-1].pkt===o.pkt&&arr[i-1].lw-arr[i-1].ll===o.lw-o.ll&&arr[i-1].lw===o.lw&&Math.abs(arr[i-1].avg-o.avg)<1e-9){o.poz=arr[i-1].poz;o.rem=true;arr[i-1].rem=true}else o.poz=i+1; o.tot=tot;});
+  });
+  ["s1","fs"].forEach(function(f){ Object.keys(F[f]).forEach(function(z){ var X=F[f][z];
+    Object.keys(X.gr).forEach(function(n){var g=X.gr[n],o=R[g.rk][g.key];g.q=o.q;g.poz=o.poz;g.tot=o.tot;g.rem=o.rem;g.avg=o.avg;});
+    X.kol.sort(function(a,b){return a.dzien-b.dzien});
+    X.lista=Object.keys(X.gr).map(function(n){return X.gr[n]}).map(function(g){
+      var best=1e9,adv=0,n=0; Object.keys(g.w).forEach(function(k){var x=g.w[k]; n++; if(x.k==="w"||x.k==="z")adv++; if(x.r<best)best=x.r;});
+      g.adv=adv;g.best=best;g.n=n;return g;
+    }).sort(function(a,b){return (b.q?1:0)-(a.q?1:0)||b.pkt-a.pkt||(b.lw-b.ll)-(a.lw-a.ll)||b.lw-a.lw||b.avg-a.avg||b.adv-a.adv||a.best-b.best||a.imie.localeCompare(b.imie,"pl")});
+  });});
+  F.RANK=RANK;
+  return F;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+// daty dni turniejowych (zmień tutaj, jeśli harmonogram się zmieni)
+// pozycja w rankingu pokazuje się dopiero po zamknięciu tej rundy (Last 128)
+var POZ_OD=128;
+var DATY={s1:["04.01","05.01","06.01"],fs:["07.01","08.01","09.01","10.01"]};
+function etDnia(f,d){var x=DATY[f]&&DATY[f][d-1];return x?x.replace(/^0/,'<span class="z0">0</span>'):("Dzień "+(d||"?"))}
+function awansHTML(){
+  var AW={};
+  stan.ev.forEach(function(e){
+    var f=e.etap||faza(e.el,e.kod); if(f!=="s1") return;
+    var d=dzien(e.el,e.kod),z=e.strefa,L=((AW[d]=AW[d]||{})[z]=AW[d][z]||[]);
+    e.zak.forEach(function(m){ if(tNum(m.r)!==32) return; var w=zwyc(m); if(!w) return;
+      var h=w==="h"; L.push({n:m[h?"hc":"ac"],c:m[h?"hic":"aic"]}); });
+  });
+  var nd=(DATY.s1||[]).length||3;
+  if(!stan.ad){stan.ad=1;for(var i=1;i<=nd;i++){if(AW[i]){stan.ad=i;break}}}
+  var h='<h2>Awans do etapu finałowego</h2><div class="tabs ad">';
+  for(var d=1;d<=nd;d++) h+='<button data-ad="'+d+'" class="'+(stan.ad===d?"on":"")+'">'+etDnia("s1",d)+'</button>';
+  h+='</div><div class="aw">';
+  ["EU","UK"].forEach(function(z){
+    var L=((AW[stan.ad]||{})[z]||[]).slice().sort(function(a,b){return String(a.n).localeCompare(String(b.n),"pl")});
+    h+='<div class="awk"><div class="awh">'+z+' <span class="mm">'+L.length+'/16</span></div>';
+    if(!L.length) h+='<div class="awr mm">–</div>';
+    L.forEach(function(x){h+='<div class="awr'+(x.c==="PL"?" pl2":"")+'">'+flaga(x.c)+esc(nazw(x.n))+'</div>'});
+    h+='</div>';
+  });
+  return h+'</div>';
+}
+function kartyHTML(F){
+  var K={EU:[],UK:[]},N={EU:cfg.karty.EU||0,UK:cfg.karty.UK||0};
+  stan.ev.forEach(function(e){
+    var f=e.etap||faza(e.el,e.kod); if(f!=="fs"||!K[e.strefa]) return; var d=dzien(e.el,e.kod);
+    e.zak.forEach(function(m){ if(tNum(m.r)!==4) return; var w=zwyc(m); if(!w) return;
+      var h=w==="h"; K[e.strefa].push({n:m[h?"hc":"ac"],c:m[h?"hic":"aic"],d:d,o:+m.ro||0}); });
+  });
+  var h='<h2>Zdobywcy kart PDC</h2><div class="aw" style="margin-top:8px">';
+  ["EU","UK"].forEach(function(z){
+    var L=K[z].sort(function(a,b){return a.d-b.d||a.o-b.o});
+    var rk=((F&&F.RANK||{})[z+"|fs"]||[]).slice(0,N[z]).map(function(o){return {n:o.nm,c:o.c,r:1}});
+    L=L.concat(rk);
+    h+='<div class="awk"><div class="awh">'+z+' <span class="mm">'+L.length+'/'+(8+N[z])+'</span></div>';
+    if(!L.length) h+='<div class="awr mm">–</div>';
+    L.forEach(function(x){h+='<div class="awr'+(x.c==="PL"?" pl2":"")+'">'+flaga(x.c)+esc(nazw(x.n))+(x.r?'<span class="rk">ranking</span>':'')+'</div>'});
+    h+='</div>';
+  });
+  return h+'</div>';
+}
+var ZN={EU:"Strefa europejska (EU)",UK:"Strefa brytyjska (UK)"};
+var FLG={ZE:"gb-eng",ZS:"gb-sct",WL:"gb-wls",ZU:"gb-nir",GB:"gb"};
+function flaga(c){c=String(c||"").toUpperCase();var k=FLG[c]||(/^[A-Z]{2}$/.test(c)?c.toLowerCase():"");
+  return k?'<img class="fl" src="https://flagcdn.com/w20/'+k+'.png" alt="" loading="lazy" onerror="this.style.display=\'none\'">':''}
+function av(v){var f=v.toFixed(2).replace(".",",");return '<span class="a2">'+f+'</span><span class="a1">'+v.toFixed(1).replace(".",",")+'</span>'}
+function nm(n){n=String(n||"");var i=n.indexOf(" ");if(i<1)return esc(n);return '<span class="fn">'+esc(n.slice(0,i+1))+'</span>'+esc(n.slice(i+1))}
+function szczegoly(g,dni,f){
+  var h='<div class="mcw">',jest=false;
+  dni.slice().reverse().forEach(function(dd){
+    var L=dd.k&&g.mm&&g.mm[dd.k.kod]; if(!L||!L.length) return; jest=true;
+    h+='<div class="dd">'+etDnia(f,dd.d)+'</div>';
+    L.slice().reverse().forEach(function(x){
+      var w=x.wygral;
+      h+='<div class="mc"><span class="rn">'+lab(tNum(x.r))+'</span>'
+       +'<span class="p1'+(w?" w":"")+'">'+'<span class="pn">'+flaga("PL")+nm(g.imie)+'</span>'+(x.ma?' <i>('+av(x.ma)+')</i>':' <i style="visibility:hidden">(00,00)</i>')+'</span>'
+       +'<span class="sc '+(w?"g":w===false?"r":"")+'">'+(x.wo?"w/o":x.lf+" – "+x.la)+'</span>'
+       +'<span class="p2'+(w===false?" w":"")+'">'+flaga(x.oc)+nm(x.opp)+(x.oa?' <i>('+av(x.oa)+')</i>':'')+'</span></div>';
+    });
+  });
+  if(!jest) h+='<div class="mm">Brak zakończonych meczów.</div>';
+  return h+'</div>';
+}
+function tabela(X,z,f,pusta){
+  if(!X.lista.length&&!pusta) return '<div class="p">Brak Polaków w danych tej strefy (jeszcze).</div>';
+  var nd=(DATY[f]||[]).length,dni=[];X.kol.forEach(function(k){if(k.dzien>nd)nd=k.dzien});
+  for(var di=1;di<=nd;di++){dni.push({d:di,k:X.kol.filter(function(k){return k.dzien===di})[0]})}
+  var h='<table><thead><tr><th>Zawodnik</th>'+dni.map(function(x){return '<th class="c dg">'+etDnia(f,x.d)+'</th>'}).join("")+'<th class="c">Pkt</th><th class="c">Legi</th><th class="c" title="Miejsce w rankingu etapu w tej strefie (bez zawodników, którzy już awansowali)">Poz.</th></tr></thead><tbody>';
+  X.lista.forEach(function(g){
+    var kk=f+"|"+z+"|"+g.key, otw=!!stan.open[kk];
+    h+='<tr class="pl" data-k="'+encodeURIComponent(kk)+'"><td class="n"><span class="car">'+(otw?"▾":"▸")+'</span>'+esc(g.imie)+(Object.keys(g.w).some(function(k){return g.w[k].k==="l"||g.w[k].k==="s"})?'<span class="pt" title="W grze">●</span>':'')+'</td>'+dni.map(function(dd){
+      var k=dd.k; if(!k) return '<td class="c"></td>'; var x=g.w[k.kod]; return '<td class="c">'+(x?'<span class="b '+x.k+'" title="'+esc(x.d||"")+'">'+esc(x.t)+'</span>':'<span class="b x">–</span>')+'</td>';
+    }).join("")+(g.q?'<td class="c" colspan="3"><span class="b w full">'+(f==="fs"?"karta PDC":"awans")+'</span></td>':'<td class="c"><b>'+g.pkt+'</b></td><td class="c lg">'+g.lw+'–'+g.ll+' <span class="bl">('+(g.lw-g.ll>0?"+":"")+(g.lw-g.ll)+')</span></td>'+'<td class="c">'+(X.pokaz?'<b>'+g.poz+(g.rem?'=':'')+'</b> <span class="mm tt">/'+g.tot+'</span>':'<span class="mm">–</span>')+'</td>')+'</tr>';
+    if(otw) h+='<tr class="det"><td colspan="'+(dni.length+4)+'">'+szczegoly(g,dni,f)+'</td></tr>';
+  });
+  return h+'</tbody></table>';
+}
+function rysuj(){
+  var F=przelicz(), tabs=$("tabs");
+  var nazwy={s1:"Pierwszy etap",fs:"Etap finałowy"};
+  tabs.innerHTML=["s1","fs"].map(function(f){
+    var lp={},nt={}; Object.keys(F[f]).forEach(function(z){F[f][z].lista.forEach(function(g){lp[g.imie]=1});F[f][z].kol.forEach(function(k){nt[k.dzien||k.kod]=1})}); lp=Object.keys(lp).length; nt=Object.keys(nt).length;
+    return '<button data-f="'+f+'" class="'+(stan.faza===f?"on":"")+'">'+nazwy[f]+'<small>'+nt+' turn. · '+lp+' Polaków</small></button>';
+  }).join("");
+  Array.prototype.forEach.call(tabs.querySelectorAll("button"),function(b){b.onclick=function(){stan.faza=b.getAttribute("data-f");rysuj()}});
+  var zs=["EU","UK"].filter(function(z){return F[stan.faza][z]&&F[stan.faza][z].lista.length}), h="";
+  if(!zs.length){var jest=["EU","UK"].some(function(z){return F[stan.faza][z]&&F[stan.faza][z].kol.length});
+    if(jest) h='<div class="p">Brak Polaków w danych tego etapu (jeszcze).</div>';
+    else ["EU","UK"].forEach(function(z){h+='<h2>'+ZN[z]+'</h2>'+tabela({kol:[],lista:[]},z,stan.faza,true)});}
+  zs.forEach(function(z){ h+='<h2>'+ZN[z]+'</h2>'+tabela(F[stan.faza][z],z,stan.faza); });
+  if(stan.faza==="s1") h+=awansHTML();
+  if(stan.faza==="fs") h+=kartyHTML(F);
+  $("wyn").innerHTML=h;
+  postWys();
+}
+function postWys(){try{var b=document.body,cs=getComputedStyle(b),h=Math.ceil(b.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0));parent.postMessage({lnd:"wys",h:h},"*")}catch(e){}}
+function pobierz(kod){
+  return fetch(PROXY+encodeURIComponent(kod),{cache:"no-store"}).then(function(r){
+    if(!r.ok) throw new Error("HTTP "+r.status);return r.json();
+  }).then(function(j){
+    var m=mecze(j), a=m.zak.concat(m.live);
+    return {kod:kod,zak:m.zak,live:m.live,el:(a[0]&&a[0].el)||""};
+  });
+}
+var cfg=null,cfgJs="",ost=0;
+function normCfg(c){
+  c=c||{};var L=c.linki||{},o={linki:{},rundy:{},karty:{}};
+  ["EU1","EUF","UK1","UKF"].forEach(function(k){o.linki[k]=kody(Array.isArray(L[k])?L[k].join("\n"):String(L[k]||""))});
+  ["EU","UK"].forEach(function(z){var r=(c.rundy&&c.rundy[z])||[];
+    o.rundy[z]=[0,1,2].map(function(i){var x=String(r[i]||"auto");return /^(auto|512|256|128|64|32)$/.test(x)?x:"auto"});
+    o.karty[z]=Math.max(0,Math.min(64,+(c.karty&&c.karty[z])||0))});
+  o.odFinal=(+c.odFinal===64)?64:128;o.odswiez=c.odswiez===true;
+  o.tytul=(c.tytul==null)?"PDC Q-School – Polacy":String(c.tytul);
+  return o;
+}
+cfg=normCfg({});
+var ZAD=[["EU1","EU","s1"],["EUF","EU","fs"],["UK1","UK","s1"],["UKF","UK","fs"]];
+function zadania(){var zad=[],widz={};ZAD.forEach(function(P){(cfg.linki[P[0]]||[]).forEach(function(c){if(!widz[c]){widz[c]=1;zad.push({kod:c,strefa:P[1],etap:P[2]})}})});return zad}
+function wczytaj(){
+  if(pob) return; var zad=zadania();
+  if(!zad.length){$("err").textContent="";stan.ev=[];rysuj();return}
+  pob=true;ost=Date.now();$("err").textContent="";
+  var bl=[];
+  Promise.all(zad.map(function(x){return pobierz(x.kod).then(function(r){r.strefa=x.strefa;r.etap=x.etap;return r}).catch(function(e){bl.push(x.kod+": "+e.message);return null})})).then(function(r){
+    stan.ev=r.filter(Boolean); stan.blad=bl;
+    if(bl.length) $("err").textContent="Nie pobrano: "+bl.join("; ");
+    rysuj();
+  }).then(function(){pob=false});
+}
+function zastosujCfg(c){
+  var n=normCfg(c),js=JSON.stringify(n),zm=js!==cfgJs;
+  cfg=n;cfgJs=js;
+  var t=$("tyt");t.textContent=cfg.tytul;t.style.display=cfg.tytul?"":"none";
+  if(zm){ if(pob){setTimeout(function(){zastosujCfg(c)},500);cfgJs="";return} wczytaj() }
+}
+function pobierzCfg(){
+  return fetch((window.LND_CFG||"qschool.json")+"?t="+Date.now(),{cache:"no-store"})
+    .then(function(r){return r.ok?r.json():{}}).catch(function(){return null});
+}
+$("wyn").onclick=function(e){var bt=e.target.closest&&e.target.closest("[data-ad]");if(bt){stan.ad=+bt.getAttribute("data-ad");rysuj();return}var tr=e.target.closest&&e.target.closest("tr.pl");if(!tr)return;var k=decodeURIComponent(tr.getAttribute("data-k"));stan.open[k]=!stan.open[k];rysuj()};
+var PODGLAD=/[?&]podglad=1/.test(location.search);
+if(PODGLAD){
+  window.addEventListener("message",function(e){if(e.origin===location.origin&&e.data&&e.data.lnd==="cfg")zastosujCfg(e.data.cfg)});
+  try{parent.postMessage({lnd:"gotowy"},location.origin)}catch(e){}
+}else{
+  pobierzCfg().then(function(c){zastosujCfg(c||{})});
+  setInterval(function(){if(!document.hidden)pobierzCfg().then(function(c){if(c)zastosujCfg(c)})},120000);
+}
+if(!stan.ev.length&&!pob)rysuj();
+window.addEventListener("message",function(e){if(e.data&&e.data.lnd==="pytaj")postWys()});
+if(window.ResizeObserver)new ResizeObserver(postWys).observe(document.body);
+window.__qs={przelicz:przelicz,stan:stan,kody:kody,zwyc:zwyc};
 })();
 </script>
 </body>
