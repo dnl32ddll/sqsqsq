@@ -46,6 +46,7 @@ tr.det td{background:#0a1d3d;padding:4px 10px 8px 24px;border-left:3px solid var
 .mc{display:grid;grid-template-columns:38px 1fr 52px 1fr;gap:6px;align-items:center;font-size:13px;line-height:24px;padding:1px 0 1px 8px;border-bottom:1px solid rgba(255,255,255,.06)}
 .mc .p1{text-align:right}.mc .sc{text-align:center;font-weight:600}.mc .sc.g{color:var(--g)}.mc .sc.r{color:var(--r)}
 .mc .w{font-weight:600}.mc .rn{background:#0f2c58;color:#a9c4ee;border-radius:3px;font:600 11px/20px var(--f);text-align:center}.mc i{font-style:normal;color:var(--m);font-size:11px;font-weight:400}
+.fl{width:16px;height:12px;object-fit:cover;vertical-align:-1px;margin-right:5px;border-radius:1px}
 .mc .p1,.mc .p2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .p{padding:20px;text-align:center;color:var(--m)}
 .err{color:var(--r);font-size:13px;margin-top:6px}
@@ -164,7 +165,7 @@ function przelicz(){
         var lg=nogi(m,f==="fs"?6:5),ja=p[2]==="h"?0:1;
         var ho=p[2]==="h";
         (per[key]=per[key]||[]).push({r:m.r,ro:m.ro,live:!!m._live,wygral:m._live?null:(w===null?null:w===p[2]),lf:lg[ja],la:lg[1-ja],
-          opp:nazw(m[ho?"ac":"hc"]),ma:+m[ho?"hp5":"ap5"]||0,oa:+m[ho?"ap5":"hp5"]||0,wo:/[A-Za-z]/.test(String(m.ms||""))});
+          opp:nazw(m[ho?"ac":"hc"]),oc:m[ho?"aic":"hic"],ma:+m[ho?"hp5":"ap5"]||0,oa:+m[ho?"ap5":"hp5"]||0,wo:/[A-Za-z]/.test(String(m.ms||""))});
       });
     });
     var prog=0;
@@ -213,6 +214,9 @@ var POZ_OD=128;
 var DATY={s1:["04.01","05.01","06.01"],fs:["07.01","08.01","09.01","10.01"]};
 function etDnia(f,d){return (DATY[f]&&DATY[f][d-1])||("Dzień "+(d||"?"))}
 var ZN={EU:"Strefa europejska (EU)",UK:"Strefa brytyjska (UK)"};
+var FLG={ZE:"gb-eng",ZS:"gb-sct",WL:"gb-wls",ZU:"gb-nir",GB:"gb"};
+function flaga(c){c=String(c||"").toUpperCase();var k=FLG[c]||(/^[A-Z]{2}$/.test(c)?c.toLowerCase():"");
+  return k?'<img class="fl" src="https://flagcdn.com/w20/'+k+'.png" alt="" loading="lazy" onerror="this.style.display=\'none\'">':''}
 function szczegoly(g,dni,f){
   var h='<div class="mcw">',jest=false;
   dni.slice().reverse().forEach(function(dd){
@@ -221,9 +225,9 @@ function szczegoly(g,dni,f){
     L.slice().reverse().forEach(function(x){
       var w=x.wygral;
       h+='<div class="mc"><span class="rn">'+lab(tNum(x.r))+'</span>'
-       +'<span class="p1'+(w?" w":"")+'">'+esc(g.imie)+(x.ma?' <i>('+x.ma.toFixed(2).replace(".",",")+')</i>':'')+'</span>'
+       +'<span class="p1'+(w?" w":"")+'">'+flaga("PL")+esc(g.imie)+(x.ma?' <i>('+x.ma.toFixed(2).replace(".",",")+')</i>':'')+'</span>'
        +'<span class="sc '+(w?"g":w===false?"r":"")+'">'+(x.wo?"w/o":x.lf+" – "+x.la)+'</span>'
-       +'<span class="p2'+(w===false?" w":"")+'">'+esc(x.opp)+(x.oa?' <i>('+x.oa.toFixed(2).replace(".",",")+')</i>':'')+'</span></div>';
+       +'<span class="p2'+(w===false?" w":"")+'">'+flaga(x.oc)+esc(x.opp)+(x.oa?' <i>('+x.oa.toFixed(2).replace(".",",")+')</i>':'')+'</span></div>';
     });
   });
   if(!jest) h+='<div class="mm">Brak zakończonych meczów.</div>';
