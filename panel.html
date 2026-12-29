@@ -91,8 +91,6 @@ body.zablokowany>*:not(#brama):not(script){display:none}
       <div class="rz"><span class="mm">Karty PDC z rankingu etapu finałowego:</span>
         <label class="mm">EU <input type="number" id="k-EU" min="0" max="64" value="0" style="width:60px"></label>
         <label class="mm">UK <input type="number" id="k-UK" min="0" max="64" value="0" style="width:60px"></label></div>
-      <label class="rz mm" style="cursor:pointer"><input type="checkbox" id="odsw"> Automatyczne odświeżanie wyników co 60 s u odwiedzających</label>
-      <p class="opis">Bez ptaszka odwiedzający odświeżają ręcznie przyciskiem „Odśwież” (blokada 60 s). Zmiany trafiają na stronę po „Aktualizuj stronę”.</p>
       <div class="info" id="i-opub">Na stronie: <b>–</b> (kliknij „Wczytaj aktualne ustawienia”).</div>
     </div>
     <div class="karta" style="margin-top:14px">
@@ -137,7 +135,7 @@ function kodZ(t){t=String(t||"").trim();if(!t)return "";var m=/\/event\/([^\/?#\
 function kody(txt){var o=[],s={};String(txt||"").split(/[\s,;]+/).forEach(function(x){var k=kodZ(x);if(k&&!s[k]){s[k]=1;o.push(k)}});return o}
 var POLA=["EU1","EUF","UK1","UKF"];
 function czytajCfg(){
-  var c={linki:{},rundy:{EU:[],UK:[]},karty:{},odFinal:+$("#od").value||128,odswiez:$("#odsw").checked,tytul:$("#tytul").value.trim()};
+  var c={linki:{},rundy:{EU:[],UK:[]},karty:{},odFinal:+$("#od").value||128,tytul:$("#tytul").value.trim()};
   POLA.forEach(function(k){c.linki[k]=kody($("#l-"+k).value)});
   ["EU","UK"].forEach(function(z){[1,2,3].forEach(function(d){c.rundy[z].push($("#r-"+z+d).value)});c.karty[z]=Math.max(0,Math.min(64,+$("#k-"+z).value||0))});
   return c;
@@ -147,7 +145,7 @@ function wypelnij(c){
   POLA.forEach(function(k){$("#l-"+k).value=(L[k]||[]).join("\n")});
   ["EU","UK"].forEach(function(z){[0,1,2].forEach(function(i){var v=String(((c.rundy||{})[z]||[])[i]||"auto");var el=$("#r-"+z+(i+1));el.value=el.querySelector('option[value="'+v+'"]')?v:"auto"});
     $("#k-"+z).value=+((c.karty||{})[z])||0});
-  $("#od").value=(+c.odFinal===64)?"64":"128";$("#odsw").checked=c.odswiez===true;
+  $("#od").value=(+c.odFinal===64)?"64":"128";
   $("#tytul").value=(c.tytul==null)?"PDC Q-School – Polacy":String(c.tytul);
 }
 var tm=null;
@@ -190,7 +188,7 @@ function bladGH(r){
 function pokazOpublikowany(c){
   if(!c){$("#i-opub").innerHTML='Na stronie: <b>brak pliku ustawień</b> (powstanie przy pierwszym „Aktualizuj stronę”).';return}
   var n=0;POLA.forEach(function(k){n+=((c.linki||{})[k]||[]).length});
-  $("#i-opub").innerHTML='Na stronie: <b>'+n+'</b> linków'+(c.odswiez?' · odświeżanie automatyczne':' · odświeżanie ręczne')+(c.zmieniono?' <span class="mm">(ustawiono '+esc(new Date(c.zmieniono).toLocaleString("pl-PL"))+')</span>':"");
+  $("#i-opub").innerHTML='Na stronie: <b>'+n+'</b> linków'+(c.zmieniono?' <span class="mm">(ustawiono '+esc(new Date(c.zmieniono).toLocaleString("pl-PL"))+')</span>':"");
 }
 $("#b-z-github").onclick=function(){
   czytajU();if(!repoOk()) return status("Wpisz repozytorium w ustawieniach, np. konto/nazwa.","err");
@@ -218,7 +216,7 @@ function zapisz(cfg,komunikat){
      return fetch(urlGH(),{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},naglGH()),body:JSON.stringify(body)});
    })
    .then(function(r){if(!r.ok)throw new Error(bladGH(r));return r.json()})
-   .then(function(){pokazOpublikowany(cfg);status(komunikat+" Widżet na stronie zmieni się w ciągu około 1–4 minut (GitHub Pages + odświeżanie widżetu).","ok")})
+   .then(function(){pokazOpublikowany(cfg);status(komunikat+" Odwiedzający zobaczą zmianę po ponownym otwarciu strony (około 1–4 minut od publikacji).","ok")})
    .catch(function(e){status(e.message||"Nie udało się opublikować.","err")})
    .then(function(){$("#b-publikuj").disabled=false;$("#b-wyczysc").disabled=false});
 }
