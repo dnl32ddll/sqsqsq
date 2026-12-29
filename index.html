@@ -198,10 +198,12 @@ function etDnia(f,d){return (DATY[f]&&DATY[f][d-1])||("Dzień "+(d||"?"))}
 var ZN={EU:"Strefa europejska (EU)",UK:"Strefa brytyjska (UK)"};
 function tabela(X,z,f){
   if(!X.lista.length) return '<div class="p">Brak Polaków w danych tej strefy (jeszcze).</div>';
-  var h='<table><thead><tr><th>Zawodnik</th>'+X.kol.map(function(k){return '<th class="c">'+etDnia(f,k.dzien)+'</th>'}).join("")+'<th class="c">Legi</th><th class="c">Pkt</th><th class="c" title="Miejsce w rankingu etapu w tej strefie (bez zawodników, którzy już awansowali)">Poz.</th></tr></thead><tbody>';
+  var nd=(DATY[f]||[]).length,dni=[];X.kol.forEach(function(k){if(k.dzien>nd)nd=k.dzien});
+  for(var di=1;di<=nd;di++){dni.push({d:di,k:X.kol.filter(function(k){return k.dzien===di})[0]})}
+  var h='<table><thead><tr><th>Zawodnik</th>'+dni.map(function(x){return '<th class="c">'+etDnia(f,x.d)+'</th>'}).join("")+'<th class="c">Legi</th><th class="c">Pkt</th><th class="c" title="Miejsce w rankingu etapu w tej strefie (bez zawodników, którzy już awansowali)">Poz.</th></tr></thead><tbody>';
   X.lista.forEach(function(g){
-    h+='<tr><td class="n">'+esc(g.imie)+(Object.keys(g.w).some(function(k){return g.w[k].k==="l"||g.w[k].k==="s"})?'<span class="pt" title="W grze">●</span>':'')+'</td>'+X.kol.map(function(k){
-      var x=g.w[k.kod]; return '<td class="c">'+(x?'<span class="b '+x.k+'" title="'+esc(x.d||"")+'">'+esc(x.t)+'</span>':'<span class="b x">–</span>')+'</td>';
+    h+='<tr><td class="n">'+esc(g.imie)+(Object.keys(g.w).some(function(k){return g.w[k].k==="l"||g.w[k].k==="s"})?'<span class="pt" title="W grze">●</span>':'')+'</td>'+dni.map(function(dd){
+      var k=dd.k; if(!k) return '<td class="c"></td>'; var x=g.w[k.kod]; return '<td class="c">'+(x?'<span class="b '+x.k+'" title="'+esc(x.d||"")+'">'+esc(x.t)+'</span>':'<span class="b x">–</span>')+'</td>';
     }).join("")+(g.q?'<td class="c" colspan="3"><span class="b w full">'+(f==="fs"?"karta PDC":"awans")+'</span></td>':'<td class="c">'+g.lw+'–'+g.ll+' <span class="mm">('+(g.lw-g.ll>0?"+":"")+(g.lw-g.ll)+')</span></td><td class="c"><b>'+g.pkt+'</b></td><td class="c">'+(X.pokaz?'<b>'+g.poz+(g.rem?'=':'')+'</b> <span class="mm">/'+g.tot+'</span>':'<span class="mm">–</span>')+'</td>')+'</tr>';
   });
   return h+'</tbody></table>';
