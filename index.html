@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Q-School – Polacy</title>
+<style>
+:root{--bg:#10141c;--k:#1a2030;--k2:#222a3d;--t:#e8ecf4;--m:#8f9bb3;--g:#4ddc8c;--r:#ff6b7d;--b:#5aa9ff;--y:#ffd166;--l:#2c3650}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.4 system-ui,Segoe UI,Roboto,sans-serif;padding:10px}
+h1{font-size:20px;margin:4px 0 10px}
+.pan{background:var(--k);border:1px solid var(--l);border-radius:10px;padding:10px;margin-bottom:12px}
+.pan summary{cursor:pointer;color:var(--m);font-size:13px}
+textarea{width:100%;min-height:110px;background:#0c1018;color:var(--t);border:1px solid var(--l);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,Consolas,monospace;margin-top:8px}
+button{background:var(--k2);color:var(--t);border:1px solid var(--l);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--b)}button:disabled{opacity:.5;cursor:default}
+.rz{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.mm{color:var(--m);font-size:12px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;padding:10px;font-weight:600}
+.tabs button.on{background:var(--b);color:#06101e;border-color:var(--b)}
+.tabs small{display:block;font-weight:400;opacity:.8}
+table{width:100%;border-collapse:collapse;background:var(--k);border-radius:10px;overflow:hidden}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--l)}
+th{color:var(--m);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;background:var(--k2)}
+td.n{font-weight:600}
+td.c,th.c{text-align:center}
+.b{display:inline-block;padding:3px 9px;border-radius:999px;font-size:13px;white-space:nowrap}
+.b.w{background:#1f4d38;color:var(--g)}.b.z{background:#5a4a14;color:var(--y)}
+.b.o{background:#3a2530;color:var(--r)}.b.s{background:#1d3550;color:var(--b)}
+.b.x{color:var(--m)}
+.p{padding:20px;text-align:center;color:var(--m)}
+.err{color:var(--r);font-size:13px;margin-top:6px}
+@media(max-width:600px){th,td{padding:7px 6px}.b{font-size:12px;padding:2px 7px}body{padding:6px}}
+</style>
+</head>
+<body>
+<h1 id="tyt">PDC Q-School – Polacy</h1>
+<details class="pan" id="pan" open>
+<summary>Linki do turniejów (wklej 7 linków lub kodów, po jednym w linii)</summary>
+<textarea id="lnk" placeholder="https://tv.dartconnect.com/event/pdceuqs27s1e1/matches&#10;https://tv.dartconnect.com/event/pdceuqs27fse1/matches&#10;..."></textarea>
+<div class="rz"><button id="zast">Wczytaj wyniki</button><label class="mm"><input type="checkbox" id="auto"> auto-odświeżanie co 60 s</label><span class="mm" id="inf"></span></div>
+<div class="err" id="err"></div>
+</details>
+<div class="tabs" id="tabs"></div>
+<div id="wyn"><div class="p">Wklej linki powyżej i kliknij „Wczytaj wyniki”.</div></div>
+<script>
+(function(){
+var PROXY=window.LND_PROXY||"https://fragrant-bush-37b9.dnl32ddll.workers.dev/?event=";
+var KLUCZ="lnd_qschool_linki";
+var $=function(i){return document.getElementById(i)};
+var stan={ev:[],faza:"s1",blad:[]},tim=null,pob=false;
+
+function kodZ(s){
+  s=String(s||"").trim(); if(!s) return null;
+  var m=s.match(/\/event\/([A-Za-z0-9_\-]+)/i); if(m) return m[1].toLowerCase();
+  if(/^[A-Za-z0-9_\-]{3,60}$/.test(s)) return s.toLowerCase();
+  return null;
+}
+function kody(txt){
+  var out=[],seen={};
+  String(txt||"").split(/[\s,;]+/).forEach(function(x){var k=kodZ(x); if(k&&!seen[k]){seen[k]=1;out.push(k)}});
+  return out;
+}
+function lista(x){return !x?[]:Array.isArray(x)?x:(x.data||[])}
+function mecze(j){
+  var s=(j&&j.states)||j||{};
+  return {zak:lista(s.matches_completed),live:lista(s.matches_live)};
+}
+function nazw(s){ // "Nazwisko, Imię" -> "Imię Nazwisko"
+  s=String(s||"").trim(); var i=s.indexOf(",");
+  return i<0?s:(s.slice(i+1).trim()+" "+s.slice(0,i).trim()).trim();
+}
+function tNum(r){var m=/^T(\d+)$/.exec(String(r||""));return m?+m[1]:0}
+function faza(el,kod){
+  if(/final/i.test(el||"")) return "fs";
+  if(/stage\s*1|first|pierwsz/i.test(el||"")) return "s1";
+  if(/fse\d/i.test(kod)) return "fs";
+  return "s1";
+}
+function dzien(el,kod){
+  var m=/event\s*(\d+)/i.exec(el||"")||/e(\d+)$/i.exec(kod||"");
+  return m?+m[1]:0;
+}
+function miejsce(kod){return /uk/i.test(kod.replace(/^pdc/,"").slice(0,2))?"UK":/eu/i.test(kod.replace(/^pdc/,"").slice(0,2))?"EU":""}
+// zwycięzca: strona bez litery F/D w wyniku (walkover), inaczej wyższy wynik
+function zwyc(m){
+  var ms=String(m.ms||"").split("-");
+  if(ms.length===2 && (/[A-Za-z]/.test(ms[0])||/[A-Za-z]/.test(ms[1]))){
+    if(/[A-Za-z]/.test(ms[0]) && !/[A-Za-z]/.test(ms[1])) return "a";
+    if(/[A-Za-z]/.test(ms[1]) && !/[A-Za-z]/.test(ms[0])) return "h";
+    return null;
+  }
+  var h=+m.hs,a=+m.as; if(isNaN(h)||isNaN(a)||h===a) return null;
+  return h>a?"h":"a";
+}
+function etykieta(T){return T===2?"Finał":T===4?"Półfinał":T===8?"Ćwierćfinał":"Last "+T}
+// wynik zawodnika w jednym turnieju
+function wynikGracza(ms,fz,maLive){
+  ms.sort(function(a,b){return tNum(b.r)-tNum(a.r)||(+a.ro||0)-(+b.ro||0)}); // od najwcześniejszej rundy
+  var o=ms[ms.length-1], T=tNum(o.r), w=o.wygral;
+  if(o.live) return {t:"W grze · "+etykieta(T),k:"s",r:T*-1+0.5-1000};
+  if(w===null) return {t:"Last "+T+" (?)",k:"x",r:T};
+  if(!w) return {t:T===2?"Finalista":T===4?"Półfinał":T===8?"Ćwierćfinał":"Odpadł: Last "+T,k:"o",r:T};
+  if(T===2) return {t:"Zwycięzca",k:"z",r:0};
+  if(fz==="s1"&&T===32) return {t:"Awans (Last 16)",k:"w",r:1};
+  if(fz==="fs"&&T===4) return {t:"Finał · Tour Card",k:"w",r:1};
+  return {t:"Awans: "+etykieta(T/2),k:maLive?"s":"w",r:T/2};
+}
+function przelicz(){
+  var F={s1:{kol:[],gr:{}},fs:{kol:[],gr:{}}};
+  stan.ev.forEach(function(e){
+    var all=e.zak.concat(e.live.map(function(m){m=Object.assign({},m);m._live=1;return m}));
+    var f=faza(e.el,e.kod), d=dzien(e.el,e.kod), kol={kod:e.kod,dzien:d,m:miejsce(e.kod)};
+    F[f].kol.push(kol);
+    var per={};
+    all.forEach(function(m){
+      var w=m._live?null:zwyc(m);
+      [["hc","hic","h"],["ac","aic","a"]].forEach(function(p){
+        if(m[p[1]]!=="PL"||!m[p[0]]) return;
+        var key=m[p[0]];
+        (per[key]=per[key]||[]).push({r:m.r,ro:m.ro,live:!!m._live,wygral:m._live?null:(w===null?null:w===p[2])});
+      });
+    });
+    Object.keys(per).forEach(function(n){
+      var g=F[f].gr[n]=F[f].gr[n]||{imie:nazw(n),w:{}};
+      g.w[e.kod]=wynikGracza(per[n],f,e.live.length>0);
+    });
+  });
+  ["s1","fs"].forEach(function(f){
+    F[f].kol.sort(function(a,b){return a.dzien-b.dzien||a.m.localeCompare(b.m)});
+    F[f].lista=Object.keys(F[f].gr).map(function(n){return F[f].gr[n]}).map(function(g){
+      var best=1e9,adv=0,n=0; Object.keys(g.w).forEach(function(k){var x=g.w[k]; n++; if(x.k==="w"||x.k==="z")adv++; if(x.r<best)best=x.r;});
+      g.adv=adv;g.best=best;g.n=n;return g;
+    }).sort(function(a,b){return b.adv-a.adv||a.best-b.best||a.imie.localeCompare(b.imie,"pl")});
+  });
+  return F;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function rysuj(){
+  var F=przelicz(), tabs=$("tabs");
+  var nazwy={s1:"Pierwszy etap",fs:"Etap finałowy"};
+  tabs.innerHTML=["s1","fs"].map(function(f){
+    var lp=F[f].lista.length;
+    return '<button data-f="'+f+'" class="'+(stan.faza===f?"on":"")+'">'+nazwy[f]+'<small>'+F[f].kol.length+' turn. · '+lp+' Polaków</small></button>';
+  }).join("");
+  Array.prototype.forEach.call(tabs.querySelectorAll("button"),function(b){b.onclick=function(){stan.faza=b.getAttribute("data-f");rysuj()}});
+  var X=F[stan.faza], h;
+  if(!X.kol.length) h='<div class="p">Brak turniejów tego etapu wśród wklejonych linków.</div>';
+  else if(!X.lista.length) h='<div class="p">Brak Polaków w danych tego etapu (jeszcze).</div>';
+  else{
+    var mi={};X.kol.forEach(function(k){mi[k.m]=1});var wiele=Object.keys(mi).length>1;
+    h='<table><thead><tr><th>Zawodnik</th>'+X.kol.map(function(k){return '<th class="c">Dzień '+(k.dzien||"?")+(wiele&&k.m?" ("+k.m+")":"")+'</th>'}).join("")+'</tr></thead><tbody>';
+    X.lista.forEach(function(g){
+      h+='<tr><td class="n">'+esc(g.imie)+'</td>'+X.kol.map(function(k){
+        var x=g.w[k.kod]; return '<td class="c">'+(x?'<span class="b '+x.k+'">'+esc(x.t)+'</span>':'<span class="b x">–</span>')+'</td>';
+      }).join("")+'</tr>';
+    });
+    h+='</tbody></table>';
+  }
+  $("wyn").innerHTML=h;
+  postWys();
+}
+function postWys(){try{parent.postMessage({lnd:"wys",h:document.documentElement.scrollHeight},"*")}catch(e){}}
+function pobierz(kod){
+  return fetch(PROXY+encodeURIComponent(kod),{cache:"no-store"}).then(function(r){
+    if(!r.ok) throw new Error("HTTP "+r.status);return r.json();
+  }).then(function(j){
+    var m=mecze(j), a=m.zak.concat(m.live);
+    return {kod:kod,zak:m.zak,live:m.live,el:(a[0]&&a[0].el)||""};
+  });
+}
+function wczytaj(){
+  if(pob) return; var k=kody($("lnk").value);
+  if(!k.length){$("err").textContent="Wklej przynajmniej jeden link.";return}
+  try{localStorage.setItem(KLUCZ,$("lnk").value)}catch(e){}
+  pob=true;$("zast").disabled=true;$("err").textContent="";$("inf").textContent="Pobieram…";
+  var bl=[];
+  Promise.all(k.map(function(c){return pobierz(c).catch(function(e){bl.push(c+": "+e.message);return null})})).then(function(r){
+    stan.ev=r.filter(Boolean); stan.blad=bl;
+    if(bl.length) $("err").textContent="Nie pobrano: "+bl.join("; ");
+    $("inf").textContent="Zaktualizowano "+new Date().toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    rysuj();
+  }).then(function(){pob=false;$("zast").disabled=false});
+}
+function auto(){
+  clearInterval(tim);
+  if($("auto").checked) tim=setInterval(function(){if(!document.hidden)wczytaj()},60000);
+}
+$("zast").onclick=wczytaj; $("auto").onchange=auto;
+// start: ?t=kod1,kod2 (ukrywa panel) albo zapamiętane linki
+var q=new URLSearchParams(location.search), t=q.get("t");
+if(t){$("lnk").value=t.split(",").join("\n");$("pan").style.display="none";wczytaj()}
+else{var z="";try{z=localStorage.getItem(KLUCZ)||""}catch(e){} if(z){$("lnk").value=z;wczytaj()}}
+window.addEventListener("message",function(e){if(e.data&&e.data.lnd==="pytaj")postWys()});
+if(window.ResizeObserver)new ResizeObserver(postWys).observe(document.body);
+window.__qs={przelicz:przelicz,stan:stan,kody:kody,zwyc:zwyc};
+})();
+</script>
+</body>
+</html>
