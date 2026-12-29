@@ -116,6 +116,7 @@ function lab(T){return T===2?"F":T===4?"SF":T===8?"QF":"L"+T}
 function wynikGracza(ms,fz,maLive){
   ms.sort(function(a,b){return tNum(b.r)-tNum(a.r)||(+a.ro||0)-(+b.ro||0)}); // od najwcześniejszej rundy
   var o=ms[ms.length-1], T=tNum(o.r), w=o.wygral;
+  if(fz==="fs"&&T===2) return {t:"Q",k:"w",r:1,d:"Zdobył kartę"};
   if(o.live) return {t:lab(T),k:"s",r:T*-1+0.5-1000,d:"W grze: "+lab(T)};
   if(w===null) return {t:lab(T)+"?",k:"x",r:T,d:"Wynik nieznany"};
   if(!w) return {t:lab(T),k:"o",r:T,d:"Odpadł w rundzie "+lab(T)};
@@ -175,7 +176,7 @@ function przelicz(){
     X.lista=Object.keys(X.gr).map(function(n){return X.gr[n]}).map(function(g){
       var best=1e9,adv=0,n=0; Object.keys(g.w).forEach(function(k){var x=g.w[k]; n++; if(x.k==="w"||x.k==="z")adv++; if(x.r<best)best=x.r;});
       g.adv=adv;g.best=best;g.n=n;return g;
-    }).sort(function(a,b){return (a.q?1:0)-(b.q?1:0)||b.pkt-a.pkt||(b.lw-b.ll)-(a.lw-a.ll)||b.lw-a.lw||b.adv-a.adv||a.best-b.best||a.imie.localeCompare(b.imie,"pl")});
+    }).sort(function(a,b){return (b.q?1:0)-(a.q?1:0)||b.pkt-a.pkt||(b.lw-b.ll)-(a.lw-a.ll)||b.lw-a.lw||b.avg-a.avg||b.adv-a.adv||a.best-b.best||a.imie.localeCompare(b.imie,"pl")});
   });});
   return F;
 }
@@ -190,7 +191,7 @@ function tabela(X,z,f){
   X.lista.forEach(function(g){
     h+='<tr><td class="n">'+esc(g.imie)+'</td>'+X.kol.map(function(k){
       var x=g.w[k.kod]; return '<td class="c">'+(x?'<span class="b '+x.k+'" title="'+esc(x.d||"")+'">'+esc(x.t)+'</span>':'<span class="b x">–</span>')+'</td>';
-    }).join("")+'<td class="c">'+g.lw+'–'+g.ll+' <span class="mm">('+(g.lw-g.ll>0?"+":"")+(g.lw-g.ll)+')</span></td><td class="c"><b>'+g.pkt+'</b></td><td class="c">'+(g.q?'<span class="b w">awans</span>':'<b>'+g.poz+(g.rem?'=':'')+'</b> <span class="mm">/'+g.tot+'</span>')+'</td></tr>';
+    }).join("")+(g.q?'<td class="c" colspan="3"><span class="b w">'+(f==="fs"?"karta PDC":"awans")+'</span></td>':'<td class="c">'+g.lw+'–'+g.ll+' <span class="mm">('+(g.lw-g.ll>0?"+":"")+(g.lw-g.ll)+')</span></td><td class="c"><b>'+g.pkt+'</b></td><td class="c"><b>'+g.poz+(g.rem?'=':'')+'</b> <span class="mm">/'+g.tot+'</span></td>')+'</tr>';
   });
   return h+'</tbody></table>';
 }
