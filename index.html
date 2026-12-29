@@ -215,10 +215,10 @@ function etDnia(f,d){return (DATY[f]&&DATY[f][d-1])||("Dzień "+(d||"?"))}
 var ZN={EU:"Strefa europejska (EU)",UK:"Strefa brytyjska (UK)"};
 function szczegoly(g,dni,f){
   var h='<div class="mcw">',jest=false;
-  dni.forEach(function(dd){
+  dni.slice().reverse().forEach(function(dd){
     var L=dd.k&&g.mm&&g.mm[dd.k.kod]; if(!L||!L.length) return; jest=true;
     h+='<div class="dd">'+etDnia(f,dd.d)+'</div>';
-    L.forEach(function(x){
+    L.slice().reverse().forEach(function(x){
       var w=x.wygral;
       h+='<div class="mc"><span class="rn">'+lab(tNum(x.r))+'</span>'
        +'<span class="p1'+(w?" w":"")+'">'+esc(g.imie)+(x.ma?' <i>('+x.ma.toFixed(2).replace(".",",")+')</i>':'')+'</span>'
