@@ -55,7 +55,7 @@ tr.det td{background:#070e1c;padding:3px 10px 6px 22px;border-left:3px solid var
 .tabs.ad{margin:8px 0}.tabs.ad button.on{background:#231c0a;border-color:var(--y);color:var(--y)}.tabs.ad button{padding:4px 12px}
 .aw{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.aw{grid-template-columns:1fr}}
 .awk{background:var(--k);border:1px solid var(--l)}.awh{background:#070e1c;padding:5px 10px;font:600 11px var(--f);letter-spacing:.06em;color:var(--m);border-bottom:1px solid var(--l)}
-.rkb{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.rkn{font-size:12px;color:var(--m,#8fa0bd);padding:2px 2px 8px}.rkt{width:100%;border-collapse:collapse}.rkt td.n{font-size:13px}.rkt tr.rkp td{background:rgba(214,22,63,.14);font-weight:600}.rkm{text-align:center;padding:8px}.rka{font:400 11px var(--f);font-style:normal;color:var(--m,#8fa0bd);margin-left:3px}
+.rkb{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.rkn{font-size:12px;color:var(--m,#8fa0bd);padding:2px 2px 8px}.rkt{width:100%;border-collapse:collapse}.rkt td.n{font-size:13px}.rkt tr.rkp td{background:rgba(214,22,63,.14);font-weight:600}.rkf{font-size:11px;padding:6px 2px 0;opacity:.85}.rks{max-height:430px;overflow-y:auto;border:1px solid var(--l);border-top:0;overscroll-behavior:contain}.rks .rkt{border:0}.rks th{position:sticky;top:0;z-index:1}.rka{font:400 11px var(--f);font-style:normal;color:var(--m,#8fa0bd);margin-left:3px}
 .awr{padding:3px 10px;font-size:13px;border-bottom:1px solid #131e33;border-left:3px solid var(--ac)}.awr:last-child{border-bottom:0}
 .rk{float:right;color:var(--m);font-size:11px;font-weight:400}
 .awr.pl2{font-weight:600;background:rgba(214,22,63,.14)}
@@ -302,7 +302,7 @@ function nm(n){n=String(n||"");var i=n.indexOf(" ");if(i<1)return esc(n);return 
 function rankingHTML(F){
   var f=stan.faza, zs=["EU","UK"];
   if(!stan.rz) stan.rz=(F.RANK["EU|"+f]||!F.RANK["UK|"+f])?"EU":"UK";
-  var z=stan.rz, k=z+"|"+f, A=F.RANK[k]||[], pl=!!stan.rp, lim=(stan.rn||{})[k]||25;
+  var z=stan.rz, k=z+"|"+f, A=F.RANK[k]||[], pl=!!stan.rp, lim=1e9;
   var h='<h2>Ranking – '+(f==="s1"?"pierwszy etap":"etap finałowy")+'</h2>'
    +'<div class="rkb"><div class="tabs ad">'+zs.map(function(x){return '<button data-rz="'+x+'" class="'+(z===x?"on":"")+'">'+(x==="EU"?"Europa (EU)":"Wielka Brytania (UK)")+'</button>'}).join("")+'</div>'
    +'<div class="tabs ad">'+[[0,"Wszyscy"],[1,"Tylko Polacy"]].map(function(x){return '<button data-rp="'+x[0]+'" class="'+((+pl)===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div></div>';
@@ -311,12 +311,12 @@ function rankingHTML(F){
   if(!A.length) return h+'<div class="p">Brak zakończonych meczów w tej strefie.</div>';
   var rows=A.map(function(o){o._pl=jestPol(o.nm,o.c);return o});
   var V=pl?rows.filter(function(o){return o._pl}):rows, S=V.slice(0,lim);
-  h+='<table class="rkt"><thead><tr><th class="c">Poz.</th><th>Zawodnik</th><th class="c">Pkt</th><th class="c">Legi</th></tr></thead><tbody>';
+  h+='<div class="rks"><table class="rkt"><thead><tr><th class="c">Poz.</th><th>Zawodnik</th><th class="c">Pkt</th><th class="c">Legi</th></tr></thead><tbody>';
   S.forEach(function(o){ var d=o.lw-o.ll;
     h+='<tr class="'+(o._pl?"rkp":"")+'"><td class="c"><b>'+o.poz+(o.rem?'=':'')+'</b></td><td class="n">'+flaga(o._pl?"PL":o.c)+esc(o._pl?pokazNazw(o.nm):nazw(o.nm))+(o.avg>0?' <i class="rka">('+av(o.avg)+')</i>':'')+'</td><td class="c"><b>'+o.pkt+'</b></td><td class="c lg">'+o.lw+'–'+o.ll+' <span class="bl">('+(d>0?"+":"")+d+')</span></td></tr>'});
-  h+='</tbody></table>';
-  if(V.length>S.length) h+='<div class="rkm"><button data-rn="'+k+'">Pokaż więcej ('+(V.length-S.length)+')</button></div>';
-  else if(!V.length) h+='<div class="p">Brak Polaków w rankingu tej strefy.</div>';
+  h+='</tbody></table></div>';
+  h+='<div class="rkn rkf">Średnia w nawiasie jest przybliżona (liczona ze średnich z meczów, ważonych liczbą legów) i może się nieznacznie różnić od średniej wyliczanej przez DartConnect.</div>';
+  if(!V.length) h+='<div class="p">Brak Polaków w rankingu tej strefy.</div>';
   return h;
 }
 function szczegoly(g,dni,f){
