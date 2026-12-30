@@ -35,7 +35,7 @@ summary{cursor:pointer;font-weight:600;color:var(--m)}
 .dwa b{font-weight:600;display:block;margin-bottom:2px}
 .dwa label{display:block;margin-top:6px}
 .mm{color:var(--m);font-size:12px}
-.dn-form{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dn-form input{flex:1 1 130px;min-width:110px}#dn-x{flex:0 0 64px!important;min-width:0!important}.dn-w{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--l);font-size:12.5px}.dn-w button{padding:1px 8px}
+.dn-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.dn-tabs button{padding:3px 9px;font-size:12px}.dn-tabs button.on{background:var(--a,#e6b422);color:#111;border-color:transparent}.dn-tabs .sep{width:100%;font-size:11px;color:var(--m);margin-top:2px}.dn-z{font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 4px}.dn-c{display:inline-flex;align-items:center;gap:6px;margin:0 5px 5px 0;padding:2px 4px 2px 9px;border:1px solid var(--l);border-radius:14px;font-size:12.5px}.dn-c button{padding:0 6px;border-radius:10px;line-height:1.4}.dn-c.off{opacity:.55;text-decoration:line-through}
 .rz{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
 select{appearance:none;-webkit-appearance:none;cursor:pointer;padding:6px 26px 6px 10px;background:#040912 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238ea4c4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center;border-radius:6px}
 select:hover{border-color:#2a4f8f}
@@ -136,29 +136,23 @@ body.zablokowany>*:not(#brama):not(script){display:none}
       <div class="info" id="i-opub">Na stronie: <b>–</b> (kliknij „Wczytaj aktualne ustawienia”).</div>
     </div>
     <div class="karta" style="margin-top:14px">
-      <h2>Poprawki dni <i class="mm" style="font-weight:400">(ręcznie)</i></h2>
-      <p class="opis" style="margin:0 0 8px">Gracz, który danego dnia nie gra, dostaje od razu „–”. Możesz też wpisać wynik, jeśli brakuje go w DartConnecie (nie wpływa na punkty i ranking).</p>
-      <div class="dn-form">
-        <input id="dn-n" list="dn-lista" placeholder="Gracz…" autocomplete="off">
-        <datalist id="dn-lista"></datalist>
-        <select id="dn-e"><option value="s1">1. etap</option><option value="fs">Finał</option></select>
-        <select id="dn-d"></select>
-        <select id="dn-t"><option value="nie">nie gra (–)</option><option value="o">odpadł w…</option><option value="s">awansował do…</option><option value="w">karta / awans (Q)</option></select>
-        <input id="dn-x" placeholder="T64" maxlength="8" style="width:58px;display:none">
-        <button id="dn-dodaj" class="glowny">Dodaj</button>
-      </div>
-      <div id="dn-spis"></div>
-    </div>
-    <div class="karta" style="margin-top:14px">
       <h2>Kod do wstawienia na stronę</h2>
       <div class="kop" style="margin:0 0 6px"><button id="b-kopiuj" class="glowny" style="padding:5px 14px">Kopiuj kod</button><span id="kop-info" class="mm"></span><span class="mm" style="margin-left:auto;font-size:11px">Wstawiasz raz (blok „Własny HTML”).</span></div>
       <textarea id="iframe-kod" readonly style="height:56px;font-size:11px"></textarea>
     </div>
   </div>
+  <div>
+  <div class="karta" style="margin-bottom:14px">
+    <h2>Gracze w danym dniu</h2>
+    <div class="dn-tabs" id="dn-tabs"></div>
+    <div id="dn-spis"></div>
+    <p class="opis" style="margin:8px 0 0">Lista to gracze, którzy według bieżących danych powinni grać tego dnia. Kliknij ✕, żeby oznaczyć, że ktoś nie gra: w widżecie od razu dostanie „–” (pozostali mają pustą komórkę, dopóki nie pojawią się dane). ↺ przywraca.</p>
+  </div>
   <div class="karta">
     <h2>Podgląd widżetu</h2>
     <iframe id="pod" title="Podgląd widżetu"></iframe>
     <p class="opis" id="pod-info"></p>
+  </div>
   </div>
 </div>
 
@@ -233,6 +227,7 @@ function wyslijPodglad(){var f=$("#pod");try{f.contentWindow.postMessage({lnd:"c
 window.addEventListener("message",function(e){
   var f=$("#pod");if(e.origin!==location.origin||e.source!==f.contentWindow||!e.data)return;
   if(e.data.lnd==="gotowy") wyslijPodglad();
+  if(e.data.lnd==="dni"){DL=e.data.lista||{};rysujDni()}
   if(e.data.lnd==="wys"&&e.data.h) f.style.height=Math.max(300,e.data.h+4)+"px";
 });
 $("#b-kopiuj").onclick=function(){
@@ -251,25 +246,23 @@ function ustawKodIframe(){
   $("#iframe-kod").value=url?'<iframe id="lnd-wyniki" src="'+url+'" style="width:100%;height:900px;border:0" title="Q-School – Polacy"></iframe>\n<script>(function(){var o="'+host2+'",f=document.getElementById("lnd-wyniki");if(!f)return;function p(){try{f.contentWindow.postMessage({lnd:"pytaj"},o)}catch(e){}}window.addEventListener("message",function(e){var d=e.data;if(e.origin!==o||!d||d.lnd!=="wys"||e.source!==f.contentWindow)return;if(d.h)f.style.height=d.h+"px"});f.addEventListener("load",p);p()})();<\/script>':"Uzupełnij repozytorium w ustawieniach.";
 }
 
-/* ---------- poprawki dni ---------- */
-var DN=[], DNDATY={s1:["4.01","5.01","6.01"],fs:["7.01","8.01","9.01","10.01"]}, DNT={nie:"nie gra (–)",o:"odpadł w ",s:"awansował do ",w:"karta / awans (Q)"};
-function dniOpcje(){var e=$("#dn-e").value,p=$("#dn-d").value;$("#dn-d").innerHTML=DNDATY[e].map(function(t,i){return '<option value="'+(i+1)+'">dzień '+(i+1)+' ('+t+')</option>'}).join("");if(p&&+p<=DNDATY[e].length)$("#dn-d").value=p}
+/* ---------- gracze w dniu (lista z widżetu, ✕ = nie gra) ---------- */
+var DN=[], DL={}, DNK="s1|1", DNDATY={s1:["4.01","5.01","6.01"],fs:["7.01","8.01","9.01","10.01"]};
 function rysujDni(){
-  $("#dn-lista").innerHTML=G.filter(function(x){return !x.h}).map(function(x){return '<option value="'+esc(x.n)+'">'}).join("");
-  $("#dn-spis").innerHTML=DN.length?DN.map(function(x,i){return '<div class="dn-w"><span><b>'+esc(x.n)+'</b> · '+(x.e==="fs"?"finał":"1. etap")+' · '+DNDATY[x.e][x.d-1]+' · '+DNT[x.t]+((x.t==="o"||x.t==="s")?esc(x.x):"")+'</span><button data-i="'+i+'" title="Usuń">✕</button></div>'}).join(""):'<div class="mm">Brak poprawek.</div>';
-  $("#dn-spis").querySelectorAll("button").forEach(function(b){b.onclick=function(){DN.splice(+b.dataset.i,1);rysujDni();zmianaBazy()}});
+  var tb="";["s1","fs"].forEach(function(f){tb+='<span class="sep">'+(f==="s1"?"1. etap":"Etap finałowy")+'</span>';DNDATY[f].forEach(function(t,i){var k=f+"|"+(i+1);tb+='<button data-k="'+k+'" class="'+(k===DNK?"on":"")+'">'+t+'</button>'})});
+  $("#dn-tabs").innerHTML=tb;
+  $("#dn-tabs").querySelectorAll("button").forEach(function(b){b.onclick=function(){DNK=b.dataset.k;rysujDni()}});
+  var L=DL[DNK]||[], h="";
+  ["EU","UK"].forEach(function(z){var zz=L.filter(function(x){return x.z===z});if(!zz.length)return;
+    h+='<div class="dn-z">'+(z==="EU"?"Strefa europejska":"Strefa brytyjska")+' · '+zz.filter(function(x){return !x.x}).length+'</div>'+zz.map(function(x){var i=L.indexOf(x);
+      return '<span class="dn-c'+(x.x?' off':'')+'">'+esc(x.n)+'<button data-i="'+i+'" title="'+(x.x?'Przywróć':'Nie gra tego dnia')+'">'+(x.x?'↺':'✕')+'</button></span>'}).join("")});
+  $("#dn-spis").innerHTML=h||'<div class="mm">Brak graczy na ten dzień (podgląd się ładuje albo nikogo jeszcze nie ma w bazie/danych).</div>';
+  $("#dn-spis").querySelectorAll("button").forEach(function(b){b.onclick=function(){var x=L[+b.dataset.i],p=DNK.split("|"),e=p[0],d=+p[1],kk=nk(x.n);
+    DN=DN.filter(function(o){return !(o.e===e&&o.d===d&&o.t==="nie"&&nk(o.n)===kk)});
+    if(!x.x) DN.push({n:x.n,e:e,d:d,t:"nie",x:""});
+    x.x=!x.x;rysujDni();zmianaBazy()}});
 }
-function dniInit(){
-  dniOpcje();$("#dn-e").onchange=dniOpcje;
-  $("#dn-t").onchange=function(){$("#dn-x").style.display=/^(o|s)$/.test($("#dn-t").value)?"":"none"};
-  $("#dn-dodaj").onclick=function(){
-    var n=$("#dn-n").value.trim(); if(!n){$("#dn-n").focus();return}
-    var e=$("#dn-e").value,d=+$("#dn-d").value,t=$("#dn-t").value,x=$("#dn-x").value.trim();
-    DN=DN.filter(function(o){return !(o.e===e&&o.d===d&&nk(o.n)===nk(n))});
-    DN.push({n:n,e:e,d:d,t:t,x:/^(o|s)$/.test(t)?x:""});
-    $("#dn-n").value="";$("#dn-x").value="";rysujDni();zmianaBazy();
-  };
-}
+function dniInit(){rysujDni()}
 /* ---------- baza polskich graczy ---------- */
 var G=[], wykryci=[], licznikSpr=0;
 function nk(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l").replace(/[^a-z0-9]+/g," ").split(" ").filter(Boolean).sort().join(" ")}
@@ -282,7 +275,6 @@ function odswiezBaze(){ /* licznik, plakietka, ostrzeżenie w karcie */
   b.style.display=n?"":"none"; b.textContent=n;
   if(n){ w.style.display="block"; w.innerHTML='⚠ W danych z DartConnecta jest <b>'+n+'</b> '+(n===1?'gracz':'graczy')+' z flagą PL spoza bazy (nie pokazują się w widżecie): '+nowiLista().slice(0,6).map(function(x){return esc(x.n)}).join(", ")+(n>6?" …":"")+' <button id="nowi-otworz">Otwórz bazę</button>'; $("#nowi-otworz").onclick=otworzBaze }
   else w.style.display="none";
-  rysujDni();
   $("#baza-licznik").textContent="(widocznych "+G.filter(function(x){return !x.h}).length+" z "+G.length+")";
   if($("#baza-okno").style.display==="flex") rysujBaze();
 }
