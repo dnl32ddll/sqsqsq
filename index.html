@@ -159,8 +159,9 @@ function wynikGracza(ms,fz,maLive){
   if(fz==="fs"&&T===4&&ktT()===4) return {t:"Q",k:"w",r:1,d:"Zdobył kartę (zwycięstwo w półfinale)"};
   return {t:lab(T/2),k:"s",r:T/2,d:"Awansował do rundy "+lab(T/2)};
 }
+var CNM={};function CN(n){var k=nk(n);return CNM[k]||(CNM[k]=n)} /* ten sam gracz zapisany raz z diakrytykami, raz bez – jedna pozycja w rankingu */
 function przelicz(){
-  ZRC={};
+  ZRC={};CNM={};
   var F={s1:{},fs:{}},R={};
   stan.ev.forEach(function(e){
     var all=e.zak.concat(e.live.map(function(m){m=Object.assign({},m);m._live=1;return m}));
@@ -193,7 +194,7 @@ function przelicz(){
     all.forEach(function(m){
       if(m._live) return; var w=zwyc(m), lg=nogi(m,cel), T=tNum(m.r);
       [["hc","h",0,"hp5","hic"],["ac","a",1,"ap5","aic"]].forEach(function(p){
-        var nm=m[p[0]]; if(!nm) return;
+        var nm=m[p[0]]; if(!nm) return; nm=CN(nm);
         var o=RR[nm]=RR[nm]||{lw:0,ll:0,pkt:0,q:0,sa:0,sw:0,avg:0,nm:nm,c:m[p[4]]};
         o.lw+=lg[p[2]];o.ll+=lg[1-p[2]];
         var av=+m[p[3]],wg=(+m.hs||0)+(+m.as||0); if(av>0&&wg>0){o.sa+=av*wg;o.sw+=wg;o.avg=o.sa/o.sw}
@@ -208,7 +209,7 @@ function przelicz(){
     });
   });
   var RANK={},QN={},LV={},WQ={};
-  stan.ev.forEach(function(e){ var f=e.etap||faza(e.el,e.kod), kk=e.strefa+"|"+f; e.live.forEach(function(m){ [m.hc,m.ac].forEach(function(n){ if(n)(LV[kk]=LV[kk]||{})[n]=1 }) }) });
+  stan.ev.forEach(function(e){ var f=e.etap||faza(e.el,e.kod), kk=e.strefa+"|"+f; e.live.forEach(function(m){ [m.hc,m.ac].forEach(function(n){ if(n)(LV[kk]=LV[kk]||{})[CN(n)]=1 }) }) });
   Object.keys(R).forEach(function(k){
     QN[k]=Object.keys(R[k]).filter(function(n){return R[k][n].q}).length;
     WQ[k]=Object.keys(R[k]).filter(function(n){return R[k][n].q&&wyc(n,k.split("|")[1])}).length;
@@ -232,7 +233,7 @@ function przelicz(){
             mf[kk]=1; var X=F.fs[z]=F.fs[z]||{kol:[],gr:{}}; X.gr["\u0001"+kk]={imie:p.n,w:{},pkt:0,lw:0,ll:0,key:"\u0001"+kk,rk:z+"|fs",pre:1} } }) }) });
     }
     Object.keys(F[f]).forEach(function(z){ var X=F[f][z];
-    Object.keys(X.gr).forEach(function(n){var g=X.gr[n],o=(R[g.rk]||{})[g.key]; if(!o){g.q=0;g.avg=0;return} g.q=o.q;g.poz=o.poz;g.tot=o.tot;g.rem=o.rem;g.avg=o.avg;});
+    Object.keys(X.gr).forEach(function(n){var g=X.gr[n],o=(R[g.rk]||{})[g.key]||(R[g.rk]||{})[CN(g.key)]; if(!o){g.q=0;g.avg=0;return} g.q=o.q;g.poz=o.poz;g.tot=o.tot;g.rem=o.rem;g.avg=o.avg;});
     X.kol.forEach(function(k){ if(!k.done&&X.kol.some(function(o){return o.dzien>k.dzien&&o.n>0})) k.done=true });
     X.kol.sort(function(a,b){return a.dzien-b.dzien});
     X.lista=Object.keys(X.gr).map(function(n){return X.gr[n]}).map(function(g){
@@ -280,7 +281,7 @@ function pewny(f,z,klucz,imie){
   if(wSet(f==="s1"?PEW:PKA,imie)) return true;
   if(!LF||!klucz) return false;
   var kon=f==="s1"?s1Koniec(LF,z):etapFinalKoniec(z);
-  return !!(kon&&strefyRank(LF,z,f).zk[klucz]===1);
+  return !!(kon&&(function(Z){return Z[klucz]===1||Z[CN(klucz)]===1})(strefyRank(LF,z,f).zk));
 }
 function maRez(F){ return ['EU','UK'].some(function(z){ var X=F.s1[z]; return X&&X.lista.some(function(g){return !wyc(g.imie,'s1')&&wSet(REZ,g.imie)}) }) }
 function legendaHTML(F){
@@ -413,7 +414,7 @@ function pzK(X,z,f,g){ /* kolor pozycji: awans/karta (1), szansa (2); dopiero po
   if(f==="s1"&&!wyc(g.imie,f)&&wSet(REZ,g.imie)) return " pzr";
   if(!X.kol.some(function(k){return k.dzien===1&&k.done})) return "";
   var K=strefaKart(LF,z,f); if(!K.NK) return "";
-  var R=strefyRank(LF,z,f), v=R.zk[g.key]; if(v==null) return "";
+  var R=strefyRank(LF,z,f), v=R.zk[g.key]; if(v==null) v=R.zk[CN(g.key)]; if(v==null) return "";
   return v===1?" pz1":v===2?" pz2":"";
 }
 function tabela(X,z,f,pusta){
