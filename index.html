@@ -338,7 +338,8 @@ function rankingHTML(F){
   var s1m=0,s2m=0; A.forEach(function(o){ var q=SR.zk[o.nm]; if(q===1&&o.poz>s1m) s1m=o.poz; if(q===2&&o.poz>s2m) s2m=o.poz });
   if(NK) leg='<div class="rkn rkk"><span class="kz1">'+(f==="fs"?"karta":"awans")+'</span> '+(function(n){return n===1?"pierwsze miejsce":"pierwsze "+n+((n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?" miejsca":" miejsc")})(s1m||NK)+' z rankingu premiowane '+(f==="fs"?"kartą":"awansem")+(RD&&s2m>s1m?' · <span class="kz2">szansa</span> miejsca '+(s1m+1)+'–'+s2m+': do rozdania '+(f==="fs"?"są jeszcze karty bezpośrednie":"są jeszcze awanse bezpośrednie")+' ('+RD+'), więc ranking się przesunie':'')+'.</div>';
   h+=leg;
-  if(SR.nw) h+='<div class="rkn">Przekreśleni gracze wycofali się z turnieju – ich miejsca przejmują kolejni w rankingu.</div>';
+  var uw=(SR.nw?'Przekreśleni gracze wycofali się z turnieju.':'')+(f==="s1"?(SR.nw?' ':'')+'Gracze bez awansu stanowią listę rezerwową na II etap – zastępują codziennych zdobywców kart i nieobecnych.':'');
+  if(uw) h+='<div class="rkn">'+uw+'</div>';
   var rows=A.map(function(o){o._pl=jestPol(o.nm,o.c);return o});
   var V=pl?rows.filter(function(o){return o._pl}):rows, S=V.slice(0,lim);
   h+='<div class="rks"><table class="rkt"><thead><tr><th class="c">Poz.</th><th>Zawodnik</th><th class="c">Pkt</th><th class="c">Legi</th></tr></thead><tbody>';
