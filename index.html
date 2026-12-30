@@ -283,11 +283,8 @@ function pewny(f,z,klucz,imie){
   return !!(kon&&strefyRank(LF,z,f).zk[klucz]===1);
 }
 function legendaHTML(F){
-  var f=stan.faza, ka=f==="fs", cel=ka?"kartę PDC":"awans do etapu finałowego", NKany=["EU","UK"].some(function(z){return strefaKart(F,z,f).NK>0});
-  var h='<div class="leg"><div class="lg1"><span class="lgk"><i class="lgz">Nazwisko</i></span> – '+(ka?'pewna karta PDC (wygrany mecz o kartę, a po zakończeniu etapu także miejsce premiowane w rankingu).':'pewny awans do etapu finałowego (wygrany T32, a po zakończeniu etapu także miejsce premiowane w rankingu).')+'</div>';
-  h+='<div class="lg1"><span class="lgk"><b>Poz.</b></span> – aktualne miejsce w rankingu etapu (po ukośniku: liczba sklasyfikowanych graczy). Zmienia się wraz z kolejnymi meczami.</div>';
-  if(NKany) h+='<div class="lg1"><span class="lgk"><i class="lgp pz1">22</i></span> – miejsce, które przy obecnym rankingu daje '+cel+'. <span class="lgk"><i class="lgp pz2">63</i></span> – szansa: '+(ka?'karta':'awans')+', jeśli dojdą wolne miejsca (ranking jeszcze się przesunie).</div>';
-  return h+'</div>';
+  var ka=stan.faza==="fs";
+  return '<div class="leg"><div class="lg1">Podświetlone <i class="lgz">imię i nazwisko</i> – '+(ka?'pewna karta PDC':'pewny awans do etapu finałowego')+'</div><div class="lg1"><b>Poz.</b> – aktualne miejsce w rankingu etapu</div></div>';
 }
 function etapFinalKoniec(z){
   var ost=DATY.fs.length, KT=ktT(), ok=false, live=false;
