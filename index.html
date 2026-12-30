@@ -308,17 +308,18 @@ function rankingHTML(F){
    +'<div class="rkb"><div class="tabs ad">'+zs.map(function(x){return '<button data-rz="'+x+'" class="'+(z===x?"on":"")+'">'+(x==="EU"?"Europa (EU)":"Wielka Brytania (UK)")+'</button>'}).join("")+'</div>'
    +'<div class="tabs ad">'+[[0,"Wszyscy"],[1,"Tylko Polacy"]].map(function(x){return '<button data-rp="'+x[0]+'" class="'+((+pl)===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div></div>';
   var qn=(F.QN||{})[k]||0;
-  h+='<div class="rkn">Z rankingu wyłączono graczy, którzy już '+(f==="s1"?"awansowali do etapu finałowego":"zdobyli kartę PDC")+' ('+qn+'). Ranking liczony tylko z zakończonych meczów, na bieżąco. <span class="pt">●</span> – gra teraz.</div>';
+  h+='<div class="rkn">Z rankingu wyłączono graczy, którzy już '+(f==="s1"?"awansowali do etapu finałowego":"zdobyli kartę PDC")+' ('+qn+').</div>';
   if(!A.length) return h+'<div class="p">Brak zakończonych meczów w tej strefie.</div>';
   var NK=f==="fs"?(cfg.karty[z]||0):0, RD=f==="fs"?Math.max(0,DATY.fs.length*(ktT()===4?2:1)-qn):0;
-  if(NK) h+='<div class="rkn rkk"><span class="kz1">karta</span> miejsce premiowane kartą z rankingu (pierwsze '+NK+')'+(RD?' · <span class="kz2">szansa</span> miejsca '+(NK+1)+'–'+(NK+RD)+': do rozdania zostało jeszcze '+RD+' '+(RD===1?'karta bezpośrednia':'kart bezpośrednich')+', więc ranking się przesunie':'')+'.</div>';
+  var leg='';
+  if(NK) leg='<div class="rkn rkk"><span class="kz1">karta</span> miejsce premiowane kartą z rankingu (pierwsze '+NK+')'+(RD?' · <span class="kz2">szansa</span> miejsca '+(NK+1)+'–'+(NK+RD)+': do rozdania są jeszcze karty bezpośrednie ('+RD+'), więc ranking się przesunie':'')+'.</div>';
   var rows=A.map(function(o){o._pl=jestPol(o.nm,o.c);return o});
   var V=pl?rows.filter(function(o){return o._pl}):rows, S=V.slice(0,lim);
   h+='<div class="rks"><table class="rkt"><thead><tr><th class="c">Poz.</th><th>Zawodnik</th><th class="c">Pkt</th><th class="c">Legi</th></tr></thead><tbody>';
   S.forEach(function(o,ix){ var d=o.lw-o.ll, nx=S[ix+1], zk=NK&&o.poz<=NK?1:(NK&&RD&&o.poz<=NK+RD?2:0), cut=zk===1&&(!nx||nx.poz>NK);
     h+='<tr class="'+(o._pl?"rkp":"")+(cut?" kcut":"")+(zk?" k"+zk:"")+'"><td class="c" title="'+(zk===1?"Miejsce premiowane kartą":zk===2?"Może jeszcze wejść na miejsce z kartą":"")+'"><b>'+o.poz+(o.rem?'=':'')+'</b></td><td class="n">'+flaga(o._pl?"PL":o.c)+esc(o._pl?pokazNazw(o.nm):nazw(o.nm))+(((F.LV||{})[k]||{})[o.nm]?'<span class="pt" title="Gra teraz">●</span>':'')+(o.avg>0?' <i class="rka">('+av(o.avg)+')</i>':'')+'</td><td class="c"><b>'+o.pkt+'</b></td><td class="c lg">'+o.lw+'–'+o.ll+' <span class="bl">('+(d>0?"+":"")+d+')</span></td></tr>'});
   h+='</tbody></table></div>';
-  h+='<div class="rkn rkf">Średnia w nawiasie jest przybliżona (liczona ze średnich z meczów, ważonych liczbą legów) i może się nieznacznie różnić od średniej wyliczanej przez DartConnect.</div>';
+  h+=leg+'<div class="rkn rkf"><span class="pt">●</span> – gra teraz. Średnia w nawiasie jest przybliżona (liczona ze średnich z meczów, ważonych liczbą legów) i może się nieznacznie różnić od średniej wyliczanej przez DartConnect.</div>';
   if(!V.length) h+='<div class="p">Brak Polaków w rankingu tej strefy.</div>';
   return h;
 }
