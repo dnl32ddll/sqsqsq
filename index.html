@@ -160,6 +160,9 @@ function przelicz(){
   stan.ev.forEach(function(e){
     var all=e.zak.concat(e.live.map(function(m){m=Object.assign({},m);m._live=1;return m}));
     var f=e.etap||faza(e.el,e.kod), d=dzien(e.el,e.kod), kol={kod:e.kod,dzien:d,m:e.strefa};
+    /* dzień jest „zamknięty” (brak meczu = „–”), gdy nic nie jest w grze i rozegrano mecze kończące turniej; wcześniej komórka zostaje pusta (gracz może jeszcze zagrać) */
+    var TK=f==="s1"?32:ktT(), potrz=f==="s1"?16:(ktT()===4?2:1);
+    kol.n=all.length; kol.done=!e.live.length&&e.zak.filter(function(m){return tNum(m.r)===TK&&zwyc(m)}).length>=potrz;
     var X=F[f][e.strefa]=F[f][e.strefa]||{kol:[],gr:{}};
     X.kol.push(kol);
     if(e.zak.filter(function(m){return tNum(m.r)===POZ_OD}).length>=POZ_OD/2)X.pokaz=true;
@@ -219,6 +222,7 @@ function przelicz(){
     }
     Object.keys(F[f]).forEach(function(z){ var X=F[f][z];
     Object.keys(X.gr).forEach(function(n){var g=X.gr[n],o=(R[g.rk]||{})[g.key]; if(!o){g.q=0;g.avg=0;return} g.q=o.q;g.poz=o.poz;g.tot=o.tot;g.rem=o.rem;g.avg=o.avg;});
+    X.kol.forEach(function(k){ if(!k.done&&X.kol.some(function(o){return o.dzien>k.dzien&&o.n>0})) k.done=true });
     X.kol.sort(function(a,b){return a.dzien-b.dzien});
     X.lista=Object.keys(X.gr).map(function(n){return X.gr[n]}).map(function(g){
       var best=1e9,adv=0,n=0; Object.keys(g.w).forEach(function(k){var x=g.w[k]; n++; if(x.k==="w"||x.k==="z")adv++; if(x.r<best)best=x.r;});
@@ -256,6 +260,16 @@ function awansHTML(){
   });
   return h+'</div>';
 }
+/* etap finałowy w strefie jest zakończony: ostatni dzień ma rozegrane mecze decydujące o kartach (2 półfinały albo finał) i nic nie jest w grze */
+function etapFinalKoniec(z){
+  var ost=DATY.fs.length, KT=ktT(), ok=false, live=false;
+  stan.ev.forEach(function(e){
+    var f=e.etap||faza(e.el,e.kod); if(f!=="fs"||e.strefa!==z) return;
+    if(e.live.length) live=true;
+    if(dzien(e.el,e.kod)===ost && e.zak.filter(function(m){return tNum(m.r)===KT&&zwyc(m)}).length>=(KT===4?2:1)) ok=true;
+  });
+  return ok&&!live;
+}
 function kartyHTML(F){
   var K={EU:[],UK:[]},N={EU:cfg.karty.EU||0,UK:cfg.karty.UK||0};
   stan.ev.forEach(function(e){
@@ -266,11 +280,13 @@ function kartyHTML(F){
   var h='<h2>Zdobywcy kart PDC</h2><div class="aw" style="margin-top:8px">';
   ["EU","UK"].forEach(function(z){
     var L=K[z].sort(function(a,b){return a.d-b.d||a.o-b.o});
-    var rk=((F&&F.RANK||{})[z+"|fs"]||[]).slice(0,N[z]).map(function(o){return {n:o.nm,c:o.c,r:1}});
+    var rkOk=cfg.kartyRanking==="teraz"||etapFinalKoniec(z);
+    var rk=rkOk?((F&&F.RANK||{})[z+"|fs"]||[]).slice(0,N[z]).map(function(o){return {n:o.nm,c:o.c,r:1}}):[];
     L=L.concat(rk);
     h+='<div class="awk"><div class="awh">'+z+' <span class="mm">'+L.length+'/'+((DATY.fs.length)*(ktT()===4?2:1)+N[z])+'</span></div>';
-    if(!L.length) h+='<div class="awr mm">–</div>';
+    if(!L.length&&!(N[z]&&!rkOk)) h+='<div class="awr mm">–</div>';
     L.forEach(function(x){var pp=jestPol(x.n,x.c);h+='<div class="awr'+(pp?" pl2":"")+'">'+flaga(pp?"PL":x.c)+esc(pokazNazw(x.n))+(x.r?'<span class="rk">ranking</span>':'')+'</div>'});
+    if(N[z]&&!rkOk) h+='<div class="awr mm">+'+N[z]+' z rankingu – po zakończeniu etapu</div>';
     h+='</div>';
   });
   return h+'</div>';
@@ -297,6 +313,14 @@ function szczegoly(g,dni,f){
   if(!jest) h+='<div class="mm">Brak zakończonych meczów.</div>';
   return h+'</div>';
 }
+function recz(imie,f,d){ /* ręczna poprawka dnia z panelu */
+  var kk=nk(imie), r=null;
+  (cfg.dni||[]).forEach(function(x){ if(x.e===f&&x.d===d&&nk(x.n)===kk) r=x });
+  if(!r) return null;
+  if(r.t==="nie") return {k:"x",t:"–",d:"Nie gra tego dnia"};
+  if(r.t==="w") return {k:"w",t:r.x||"Q",d:"Wpisane ręcznie"};
+  return {k:r.t,t:r.x||"?",d:"Wpisane ręcznie"+(r.t==="o"?": odpadł":": awansował")};
+}
 function tabela(X,z,f,pusta){
   if(!X.lista.length&&!pusta) return '<div class="p">Brak Polaków w danych tej strefy (jeszcze).</div>';
   var nd=(DATY[f]||[]).length,dni=[];X.kol.forEach(function(k){if(k.dzien>nd)nd=k.dzien});
@@ -305,7 +329,8 @@ function tabela(X,z,f,pusta){
   X.lista.forEach(function(g){
     var kk=f+"|"+z+"|"+g.key, otw=!!stan.open[kk];
     h+='<tr class="pl" data-k="'+encodeURIComponent(kk)+'"><td class="n"><span class="car">'+(otw?"▾":"▸")+'</span>'+esc(g.imie)+(Object.keys(g.w).some(function(k){return g.w[k].k==="l"||g.w[k].k==="s"})?'<span class="pt" title="W grze">●</span>':'')+'</td>'+dni.map(function(dd){
-      var k=dd.k; if(!k) return '<td class="c"></td>'; var x=g.w[k.kod]; return '<td class="c">'+(x?'<span class="b '+x.k+'" title="'+esc(x.d||"")+'">'+esc(x.t)+'</span>':'<span class="b x">–</span>')+'</td>';
+      var rc=recz(g.imie,f,dd.d); if(rc) return '<td class="c"><span class="b '+rc.k+'" title="'+esc(rc.d)+'">'+esc(rc.t)+'</span></td>';
+      var k=dd.k; if(!k) return '<td class="c"></td>'; var x=g.w[k.kod]; return '<td class="c">'+(x?'<span class="b '+x.k+'" title="'+esc(x.d||"")+'">'+esc(x.t)+'</span>':(k.done?'<span class="b x">–</span>':''))+'</td>';
     }).join("")+(g.q?'<td class="c" colspan="3"><span class="b w full">'+(f==="fs"?"karta PDC":"awans")+'</span></td>':'<td class="c"><b>'+g.pkt+'</b></td><td class="c lg">'+g.lw+'–'+g.ll+' <span class="bl">('+(g.lw-g.ll>0?"+":"")+(g.lw-g.ll)+')</span></td>'+'<td class="c">'+(X.pokaz&&g.poz?'<b>'+g.poz+(g.rem?'=':'')+'</b> <span class="mm tt">/'+g.tot+'</span>':'<span class="mm">–</span>')+'</td>')+'</tr>';
     if(otw) h+='<tr class="det"><td colspan="'+(dni.length+4)+'">'+szczegoly(g,dni,f)+'</td></tr>';
   });
@@ -346,7 +371,8 @@ function normCfg(c){
     o.rundy[z]=[0,1,2].map(function(i){var x=String(r[i]||"auto");return /^(auto|512|256|128|64|32)$/.test(x)?x:"auto"});
     o.karty[z]=Math.max(0,Math.min(64,+(c.karty&&c.karty[z])||0))});
   o.gracze=(Array.isArray(c.gracze)?c.gracze:[]).slice(0,400).map(function(x){x=x||{};return {n:String(x.n||"").trim().slice(0,80),z:x.z==="UK"?"UK":"EU",a:String(x.a||"").trim().slice(0,80),h:x.ukryty===true,s:x.start==="fs"?"fs":"s1"}}).filter(function(x){return x.n});
-  o.karta=c.kartaOd==="zwyciestwo"?"zwyciestwo":"final";
+  o.dni=(Array.isArray(c.dni)?c.dni:[]).slice(0,600).map(function(x){x=x||{};return {n:String(x.n||'').trim().slice(0,80),e:x.e==='fs'?'fs':'s1',d:Math.max(1,Math.min(4,+x.d||1)),t:/^(nie|o|s|w)$/.test(x.t)?x.t:'nie',x:String(x.x||'').trim().slice(0,8)}}).filter(function(x){return x.n});
+  o.karta=c.kartaOd==="zwyciestwo"?"zwyciestwo":"final"; o.kartyRanking=c.kartyRanking==="teraz"?"teraz":"auto";
   o.odFinal=(+c.odFinal===64)?64:128;o.odswiez=c.odswiez===true;
   o.tytul=(c.tytul==null)?"PDC Q-School – Polacy":String(c.tytul);
   return o;
