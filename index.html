@@ -285,10 +285,12 @@ function kartyHTML(F){
     var L=K[z].sort(function(a,b){return a.d-b.d||a.o-b.o});
     var rkOk=cfg.kartyRanking==="teraz"||etapFinalKoniec(z);
     var rk=rkOk?((F&&F.RANK||{})[z+"|fs"]||[]).slice(0,N[z]).map(function(o){return {n:o.nm,c:o.c,r:1}}):[];
+    var DT=DATY.fs.length*(ktT()===4?2:1), pust=Math.max(0,DT-L.length), nd=L.length;
     L=L.concat(rk);
     h+='<div class="awk"><div class="awh">'+z+' <span class="mm">'+L.length+'/'+((DATY.fs.length)*(ktT()===4?2:1)+N[z])+'</span></div>';
-    if(!L.length&&!(N[z]&&!rkOk)) h+='<div class="awr mm">–</div>';
-    L.forEach(function(x){var pp=jestPol(x.n,x.c);h+='<div class="awr'+(pp?" pl2":"")+'">'+flaga(pp?"PL":x.c)+esc(pokazNazw(x.n))+(x.r?'<span class="rk">ranking</span>':'')+'</div>'});
+    L.forEach(function(x,i){ if(i===nd) for(var j=0;j<pust;j++) h+='<div class="awr mm">–</div>';
+      var pp=jestPol(x.n,x.c);h+='<div class="awr'+(pp?" pl2":"")+'">'+flaga(pp?"PL":x.c)+esc(pokazNazw(x.n))+(x.r?'<span class="rk">ranking</span>':'')+'</div>'});
+    if(L.length<=nd) for(var j=0;j<pust;j++) h+='<div class="awr mm">–</div>';
     if(N[z]&&!rkOk) h+='<div class="awr mm">+'+N[z]+' z rankingu – po zakończeniu etapu</div>';
     h+='</div>';
   });
@@ -303,10 +305,11 @@ function nm(n){n=String(n||"");var i=n.indexOf(" ");if(i<1)return esc(n);return 
 function rankingHTML(F){
   var f=stan.faza, zs=["EU","UK"];
   if(!stan.rz) stan.rz=(F.RANK["EU|"+f]||!F.RANK["UK|"+f])?"EU":"UK";
-  var z=stan.rz, k=z+"|"+f, A=F.RANK[k]||[], pl=!!stan.rp, lim=1e9;
+  var z=stan.rz, k=z+"|"+f, A=F.RANK[k]||[], lim=1e9;
+  var maPl=A.some(function(o){return jestPol(o.nm,o.c)}), pl=!!stan.rp&&maPl;
   var h='<h2>Ranking – '+(f==="s1"?"pierwszy etap":"etap finałowy")+'</h2>'
    +'<div class="rkb"><div class="tabs ad">'+zs.map(function(x){return '<button data-rz="'+x+'" class="'+(z===x?"on":"")+'">'+(x==="EU"?"Europa (EU)":"Wielka Brytania (UK)")+'</button>'}).join("")+'</div>'
-   +'<div class="tabs ad">'+[[0,"Wszyscy"],[1,"Tylko Polacy"]].map(function(x){return '<button data-rp="'+x[0]+'" class="'+((+pl)===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div></div>';
+   +(maPl?'<div class="tabs ad">'+[[0,"Wszyscy"],[1,"Tylko Polacy"]].map(function(x){return '<button data-rp="'+x[0]+'" class="'+((+pl)===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>':'')+'</div>';
   var qn=(F.QN||{})[k]||0;
   h+='<div class="rkn">Z rankingu wyłączono graczy, którzy już '+(f==="s1"?"awansowali do etapu finałowego":"zdobyli kartę PDC")+' ('+qn+').</div>';
   if(!A.length) return h+'<div class="p">Brak zakończonych meczów w tej strefie.</div>';
