@@ -148,10 +148,10 @@ body.zablokowany>*:not(#brama):not(script){display:none}
     <p class="opis" id="pod-info"></p>
   </div>
   <div class="karta dn-k">
-    <h2>Gracze w danym dniu</h2>
+    <h2>Polacy w danym dniu</h2>
     <div class="dn-tabs" id="dn-tabs"></div>
     <div id="dn-spis"></div>
-    <p class="opis" style="margin:8px 0 0">Lista Polaków, którzy według bieżących danych powinni grać tego dnia. Kliknij ✕, żeby oznaczyć, że ktoś nie gra: w widżecie od razu dostanie „–” (pozostali mają pustą komórkę, dopóki nie pojawią się dane). ↺ przywraca.</p>
+    <p class="opis" style="margin:8px 0 0">Lista Polaków, którzy według bieżących danych powinni grać tego dnia. ✕ oznacza, że ktoś nie gra: w widżecie od razu dostanie „–” (pozostali mają pustą komórkę, dopóki nie pojawią się dane); ↺ przywraca. Po zakończeniu turnieju oznaczenia nie mają znaczenia. Widżet zawsze pokazuje dane takie, jakie pobrał, a rozbieżności zgłasza w ostrzeżeniach powyżej.</p>
   </div>
   </div>
 </div>
@@ -228,7 +228,7 @@ function wyslijPodglad(){var f=$("#pod");try{f.contentWindow.postMessage({lnd:"c
 window.addEventListener("message",function(e){
   var f=$("#pod");if(e.origin!==location.origin||e.source!==f.contentWindow||!e.data)return;
   if(e.data.lnd==="gotowy") wyslijPodglad();
-  if(e.data.lnd==="dni"){ if(e.data.err){DNERR="Błąd widżetu: "+e.data.err} else {DL=e.data.lista||{};DNOK=true;DNERR=""} rysujDni() }
+  if(e.data.lnd==="dni"){ if(e.data.err){DNERR="Błąd widżetu: "+e.data.err} else {DL=e.data.lista||{};DW=e.data.ostrz||{};DNOK=true;DNERR=""} rysujDni() }
   if(e.data.lnd==="wys"&&e.data.h) f.style.height=Math.max(300,e.data.h+4)+"px";
 });
 $("#b-kopiuj").onclick=function(){
@@ -248,15 +248,17 @@ function ustawKodIframe(){
 }
 
 /* ---------- gracze w dniu (lista z widżetu, ✕ = nie gra) ---------- */
-var DN=[], DL={}, DNOK=false, DNERR="", DNK="s1|1", DNDATY={s1:["4.01","5.01","6.01"],fs:["7.01","8.01","9.01","10.01"]};
+var DN=[], DL={}, DW={}, DNOK=false, DNERR="", DNK="s1|1", DNDATY={s1:["4.01","5.01","6.01"],fs:["7.01","8.01","9.01","10.01"]};
 function rysujDni(){
-  var tb="";["s1","fs"].forEach(function(f){tb+='<span class="sep">'+(f==="s1"?"1. etap":"Etap finałowy")+'</span>';DNDATY[f].forEach(function(t,i){var k=f+"|"+(i+1);tb+='<button data-k="'+k+'" class="'+(k===DNK?"on":"")+'">'+t+'</button>'})});
+  var tb="";["s1","fs"].forEach(function(f){tb+='<span class="sep">'+(f==="s1"?"1. etap":"Etap finałowy")+'</span>';DNDATY[f].forEach(function(t,i){var k=f+"|"+(i+1);tb+='<button data-k="'+k+'" class="'+(k===DNK?"on":"")+'">'+((DW[k]||[]).length?'⚠ ':'')+t+'</button>'})});
   $("#dn-tabs").innerHTML=tb;
   $("#dn-tabs").querySelectorAll("button").forEach(function(b){b.onclick=function(){DNK=b.dataset.k;rysujDni()}});
   var L=DL[DNK]||[], h="";
   ["EU","UK"].forEach(function(z){var zz=L.filter(function(x){return x.z===z});if(!zz.length)return;
     h+='<div class="dn-z">'+(z==="EU"?"Strefa europejska":"Strefa brytyjska")+' · '+zz.filter(function(x){return !x.x}).length+'</div>'+zz.map(function(x){var i=L.indexOf(x);
-      return '<span class="dn-c'+(x.x?' off':'')+'">'+esc(x.n)+'<button data-i="'+i+'" title="'+(x.x?'Przywróć':'Nie gra tego dnia')+'">'+(x.x?'↺':'✕')+'</button></span>'}).join("")});
+      return '<span class="dn-c'+(x.x?' off':'')+(x.bd?' bd':'')+'">'+(x.bd?'⚠ ':'')+esc(x.n)+'<button data-i="'+i+'" title="'+(x.x?'Przywróć':'Nie gra tego dnia')+'">'+(x.x?'↺':'✕')+'</button></span>'}).join("")});
+  var ww=DW[DNK]||[];
+  if(ww.length) h='<div class="dn-bd">'+ww.map(function(x){return '⚠ <b>'+esc(x.n)+'</b>: '+(x.t==="nieob"?(x.p==="w"?'nie powinien już grać (awansował lub zdobył kartę wcześniej), a ma w danych mecze':'oznaczony jako nieobecny, a ma w danych mecze')+' – widżet je pokazuje.':(x.done?'turniej zakończony, a w danych nie ma żadnego meczu':'minęła runda, od której powinien mieć już mecz, a w danych go nie ma')+'. Sprawdź pisownię w bazie'+(x.done?'.':' albo kliknij ✕.'))}).join('<br>')+'</div>'+h;
   $("#dn-spis").innerHTML=h||'<div class="mm">'+(DNERR?esc(DNERR):DNOK?"Brak graczy na ten dzień (nikogo nie ma w bazie ani w danych).":"Ładowanie listy z podglądu…")+'</div>';
   $("#dn-spis").querySelectorAll("button").forEach(function(b){b.onclick=function(){var x=L[+b.dataset.i],p=DNK.split("|"),e=p[0],d=+p[1],kk=nk(x.n);
     DN=DN.filter(function(o){return !(o.e===e&&o.d===d&&o.t==="nie"&&nk(o.n)===kk)});
