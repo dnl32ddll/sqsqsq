@@ -76,6 +76,12 @@
   "tytul": "Wyniki, punkty, ranking",
   "gracze": [
     {
+      "n": "August Żeromiński",
+      "z": "EU",
+      "a": "August Zerominski",
+      "ukryty": true
+    },
+    {
       "n": "Damian Pałaszewski",
       "z": "EU",
       "a": "Damian Palaszewski"
@@ -84,6 +90,12 @@
       "n": "Dawid Herberg",
       "z": "EU",
       "a": "Dawid Herberg"
+    },
+    {
+      "n": "Dawid Kowalski",
+      "z": "EU",
+      "a": "Dawid Kowalski",
+      "ukryty": true
     },
     {
       "n": "Dawid Stępień",
@@ -104,6 +116,12 @@
       "n": "Kamil Janowicz",
       "z": "EU",
       "a": "Kamil Janowicz"
+    },
+    {
+      "n": "Kamil Stańczyk",
+      "z": "EU",
+      "a": "Kamil Stanczyk",
+      "ukryty": true
     },
     {
       "n": "Krzysztof Gierach",
@@ -163,6 +181,12 @@
       "a": "Miroslaw Grudziecki"
     },
     {
+      "n": "Oliwier Ludwig",
+      "z": "EU",
+      "a": "Oliwier Ludwig",
+      "ukryty": true
+    },
+    {
       "n": "Patryk Redlin",
       "z": "EU",
       "a": "Patryk Redlin"
@@ -212,5 +236,5 @@
       "a": "Wojciech Brulinski"
     }
   ],
-  "zmieniono": "2026-12-30T05:53:12.967Z"
+  "zmieniono": "2026-12-30T06:23:40.296Z"
 }
