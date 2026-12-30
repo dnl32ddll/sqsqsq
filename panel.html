@@ -59,7 +59,7 @@ button.bialy:hover{background:rgba(255,255,255,.2);border-color:#fff}
 #baza-okno{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;align-items:flex-start;justify-content:center;padding:30px 10px;overflow:auto}
 #baza-okno .okno{background:var(--k);border:1px solid var(--l);border-radius:8px;max-width:720px;width:100%;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .bz-gl{display:flex;align-items:center;gap:10px;margin-bottom:6px}.bz-gl b{flex:1;font-size:15px}
-.bz-row{display:grid;grid-template-columns:24px minmax(0,1.3fr) minmax(0,1fr) 70px 30px;gap:6px;align-items:center;padding:3px 0}
+.bz-row{display:grid;grid-template-columns:24px minmax(0,1.3fr) minmax(0,1fr) 62px 86px 30px;gap:6px;align-items:center;padding:3px 0}
 .bz-row input,.bz-row select{width:100%}
 .bz-row select{padding:5px 22px 5px 8px}
 .bz-nag{font:600 11px var(--f);color:var(--m);text-transform:uppercase;letter-spacing:.05em}
@@ -147,15 +147,15 @@ body.zablokowany>*:not(#brama):not(script){display:none}
 
 <div id="baza-okno"><div class="okno">
   <div class="bz-gl"><b>Baza polskich graczy <span id="baza-licznik" class="mm"></span></b><button id="baza-zamknij">Zamknij</button></div>
-  <p class="opis" style="margin:0 0 8px">W widżecie pokazują się tylko gracze z tej listy, którzy mają zaznaczone „Pokaż” (w swojej strefie), nawet zanim zagrają pierwszy mecz. Odznaczeni zostają w bazie na przyszłość, ale w widżecie ich nie ma. Nazwisko wpisz z polskimi znakami – widżet dopasuje je do pisowni z DartConnecta (bez polskich znaków, w dowolnej kolejności imienia i nazwiska). Kolumna „W DartConnect” jest potrzebna tylko wtedy, gdy nazwa tam wygląda zupełnie inaczej. Przy pustej bazie widżet pokazuje wszystkich graczy z flagą PL. Zmiany trafiają na stronę po „Aktualizuj stronę”.</p>
-  <div class="bz-row"><span class="bz-nag" title="Widoczny w widżecie">Pokaż</span><span class="bz-nag">Imię i nazwisko (widżet)</span><span class="bz-nag">W DartConnect (opcjonalnie)</span><span class="bz-nag">Strefa</span><span></span></div>
-  <div class="bz-row" id="bz-dodaj"><span></span><input id="bz-n" placeholder="np. Kuba Łokietek" autocomplete="off"><input id="bz-a" placeholder="np. Jakub Lokietek" autocomplete="off"><select id="bz-z"><option>EU</option><option>UK</option></select><button id="bz-plus" class="glowny" style="padding:4px 0;border-radius:6px" title="Dodaj">+</button></div>
+  <p class="opis" style="margin:0 0 8px">W widżecie pokazują się tylko gracze z tej listy, którzy mają zaznaczone „Pokaż” (w swojej strefie), nawet zanim zagrają pierwszy mecz. Odznaczeni zostają w bazie na przyszłość, ale w widżecie ich nie ma. „Start” to etap, od którego gracz jest na liście: „1. etap” (po awansie przechodzi też do finałowego) albo „Finał” (bez 1. etapu). Nazwisko wpisz z polskimi znakami – widżet dopasuje je do pisowni z DartConnecta (bez polskich znaków, w dowolnej kolejności imienia i nazwiska). Kolumna „W DartConnect” jest potrzebna tylko wtedy, gdy nazwa tam wygląda zupełnie inaczej. Przy pustej bazie widżet pokazuje wszystkich graczy z flagą PL. Zmiany trafiają na stronę po „Aktualizuj stronę”.</p>
+  <div class="bz-row"><span class="bz-nag" title="Widoczny w widżecie">Pokaż</span><span class="bz-nag">Imię i nazwisko (widżet)</span><span class="bz-nag">W DartConnect (opcjonalnie)</span><span class="bz-nag">Strefa</span><span class="bz-nag" title="Od którego etapu zawodnik startuje">Start</span><span></span></div>
+  <div class="bz-row" id="bz-dodaj"><span></span><input id="bz-n" placeholder="np. Kuba Łokietek" autocomplete="off"><input id="bz-a" placeholder="np. Jakub Lokietek" autocomplete="off"><select id="bz-z"><option>EU</option><option>UK</option></select><select id="bz-s"><option value="s1">1. etap</option><option value="fs">Finał</option></select><button id="bz-plus" class="glowny" style="padding:4px 0;border-radius:6px" title="Dodaj">+</button></div>
   <div class="rz" style="margin:6px 0"><input id="baza-szukaj" placeholder="Szukaj w bazie…" style="flex:1" autocomplete="off"><button id="bz-wszyscy" class="mniej">Pokaż wszystkich</button><button id="bz-nikt" class="mniej">Ukryj wszystkich</button></div>
   <div id="baza-lista"></div>
   <div class="bz-sek" id="bz-nowi-sek" style="display:none"><h3>Z DartConnecta z flagą PL, a spoza bazy</h3><div id="bz-nowi"></div></div>
   <div class="bz-sek"><h3>Dodaj wielu naraz</h3>
     <textarea id="bz-wiele" style="height:70px" placeholder="Jeden gracz w linii: Imię Nazwisko albo Nazwisko, Imię"></textarea>
-    <div class="rz"><span class="mm">Strefa:</span><select id="bz-wz"><option>EU</option><option>UK</option></select><button id="bz-wiele-dodaj">Dodaj z listy</button><button id="bz-sprawdz" class="mniej" title="Pobiera mecze z linków w konfiguracji i szuka graczy z flagą PL spoza bazy">Sprawdź nowych graczy</button><span id="bz-stan" class="mm"></span></div>
+    <div class="rz"><span class="mm">Strefa:</span><select id="bz-wz"><option>EU</option><option>UK</option></select><span class="mm">Start:</span><select id="bz-ws"><option value="s1">1. etap</option><option value="fs">Finał</option></select><button id="bz-wiele-dodaj">Dodaj z listy</button><button id="bz-sprawdz" class="mniej" title="Pobiera mecze z linków w konfiguracji i szuka graczy z flagą PL spoza bazy">Sprawdź nowych graczy</button><span id="bz-stan" class="mm"></span></div>
   </div>
   <p class="opis" id="baza-info" style="margin-top:10px"></p>
 </div></div>
@@ -187,7 +187,7 @@ function kodZ(t){t=String(t||"").trim();if(!t)return "";var m=/\/event\/([^\/?#\
 function kody(txt){var o=[],s={};String(txt||"").split(/[\s,;]+/).forEach(function(x){var k=kodZ(x);if(k&&!s[k]){s[k]=1;o.push(k)}});return o}
 var POLA=["EU1","EUF","UK1","UKF"];
 function czytajCfg(){
-  var c={linki:{},rundy:{EU:[],UK:[]},karty:{},odFinal:+$("#od").value||128,tytul:$("#tytul").value.trim(),gracze:G.map(function(x){var o={n:x.n,z:x.z};if(x.a)o.a=x.a;if(x.h)o.ukryty=true;return o}).filter(function(x){return x.n})};
+  var c={linki:{},rundy:{EU:[],UK:[]},karty:{},odFinal:+$("#od").value||128,tytul:$("#tytul").value.trim(),gracze:G.map(function(x){var o={n:x.n,z:x.z};if(x.a)o.a=x.a;if(x.h)o.ukryty=true;if(x.s==="fs")o.start="fs";return o}).filter(function(x){return x.n})};
   POLA.forEach(function(k){c.linki[k]=kody($("#l-"+k).value)});
   ["EU","UK"].forEach(function(z){[1,2,3].forEach(function(d){c.rundy[z].push($("#r-"+z+d).value)});c.karty[z]=Math.max(0,Math.min(64,+$("#k-"+z).value||0))});
   return c;
@@ -197,7 +197,7 @@ function wypelnij(c){
   POLA.forEach(function(k){$("#l-"+k).value=(L[k]||[]).join("\n")});
   ["EU","UK"].forEach(function(z){[0,1,2].forEach(function(i){var v=String(((c.rundy||{})[z]||[])[i]||"auto");var el=$("#r-"+z+(i+1));el.value=el.querySelector('option[value="'+v+'"]')?v:"auto"});
     $("#k-"+z).value=+((c.karty||{})[z])||0});
-  G=(Array.isArray(c.gracze)?c.gracze:[]).map(function(x){return {n:String(x&&x.n||""),z:x&&x.z==="UK"?"UK":"EU",a:String(x&&x.a||""),h:!!(x&&x.ukryty)}}).filter(function(x){return x.n});odswiezBaze();
+  G=(Array.isArray(c.gracze)?c.gracze:[]).map(function(x){return {n:String(x&&x.n||""),z:x&&x.z==="UK"?"UK":"EU",a:String(x&&x.a||""),h:!!(x&&x.ukryty),s:(x&&x.start==="fs")?"fs":"s1"}}).filter(function(x){return x.n});odswiezBaze();
   $("#od").value=(+c.odFinal===64)?"64":"128";
   $("#tytul").value=(c.tytul==null)?"PDC Q-School – Polacy":String(c.tytul);
 }
@@ -251,7 +251,7 @@ function odswiezBaze(){ /* licznik, plakietka, ostrzeżenie w karcie */
 function rysujBaze(zachowajFokus){
   var f=nk($("#baza-szukaj").value), h="", ile=0;
   G.forEach(function(p,i){ if(f&&nk(p.n+" "+p.a).indexOf(f)<0) return; ile++;
-    h+='<div class="bz-row'+(p.h?' bz-ukr':'')+'"><input type="checkbox" class="bz-pok" data-i="'+i+'" data-f="h"'+(p.h?'':' checked')+' title="Pokazuj w widżecie"><input data-i="'+i+'" data-f="n" value="'+esc(p.n)+'" autocomplete="off"><input data-i="'+i+'" data-f="a" value="'+esc(p.a||"")+'" placeholder="–" autocomplete="off"><select data-i="'+i+'" data-f="z"><option'+(p.z==="EU"?" selected":"")+'>EU</option><option'+(p.z==="UK"?" selected":"")+'>UK</option></select><button class="bz-x" data-x="'+i+'" title="Usuń z bazy">✕</button></div>'});
+    h+='<div class="bz-row'+(p.h?' bz-ukr':'')+'"><input type="checkbox" class="bz-pok" data-i="'+i+'" data-f="h"'+(p.h?'':' checked')+' title="Pokazuj w widżecie"><input data-i="'+i+'" data-f="n" value="'+esc(p.n)+'" autocomplete="off"><input data-i="'+i+'" data-f="a" value="'+esc(p.a||"")+'" placeholder="–" autocomplete="off"><select data-i="'+i+'" data-f="z"><option'+(p.z==="EU"?" selected":"")+'>EU</option><option'+(p.z==="UK"?" selected":"")+'>UK</option></select><select data-i="'+i+'" data-f="s"><option value="s1"'+(p.s==="fs"?"":" selected")+'>1. etap</option><option value="fs"'+(p.s==="fs"?" selected":"")+'>Finał</option></select><button class="bz-x" data-x="'+i+'" title="Usuń z bazy">✕</button></div>'});
   $("#baza-lista").innerHTML=h||'<div class="pusto" style="padding:14px;text-align:center;color:var(--m)">'+(G.length?"Nic nie znaleziono.":"Baza jest pusta – widżet pokazuje wszystkich graczy z flagą PL.")+'</div>';
   var nw=nowiLista();
   $("#bz-nowi-sek").style.display=nw.length?"":"none";
@@ -260,7 +260,7 @@ function rysujBaze(zachowajFokus){
 }
 function zmianaBazy(){ zmiana(); ustawStanPubl() }
 function ustawStanPubl(){}
-function dodajG(n,z,a){n=String(n||"").trim();if(!n)return false;var k=nk(n);for(var i=0;i<G.length;i++){if(nk(G[i].n)===k){return false}}G.push({n:n,z:z==="UK"?"UK":"EU",a:String(a||"").trim(),h:false});return true}
+function dodajG(n,z,a,st){n=String(n||"").trim();if(!n)return false;var k=nk(n);for(var i=0;i<G.length;i++){if(nk(G[i].n)===k){return false}}G.push({n:n,z:z==="UK"?"UK":"EU",a:String(a||"").trim(),h:false,s:st==="fs"?"fs":"s1"});return true}
 function otworzBaze(){ $("#baza-okno").style.display="flex"; sortG(); rysujBaze(); sprawdzNowych() }
 $("#b-baza").onclick=otworzBaze;
 $("#baza-zamknij").onclick=function(){$("#baza-okno").style.display="none"};
@@ -268,13 +268,13 @@ $("#baza-okno").addEventListener("mousedown",function(e){ if(e.target===this) $(
 $("#baza-szukaj").addEventListener("input",function(){rysujBaze()});
 $("#bz-plus").onclick=function(){
   var n=$("#bz-n").value; if(!n.trim()) return status("Wpisz imię i nazwisko.","err");
-  if(!dodajG(n,$("#bz-z").value,$("#bz-a").value)) return status("Taki gracz jest już w bazie.","info");
+  if(!dodajG(n,$("#bz-z").value,$("#bz-a").value,$("#bz-s").value)) return status("Taki gracz jest już w bazie.","info");
   $("#bz-n").value="";$("#bz-a").value="";$("#baza-szukaj").value="";sortG();odswiezBaze();zmiana();$("#bz-n").focus();
 };
 $("#bz-n").addEventListener("keydown",function(e){if(e.key==="Enter")$("#bz-plus").click()});
 $("#bz-wiele-dodaj").onclick=function(){
   var z=$("#bz-wz").value,n=0;
-  $("#bz-wiele").value.split(/\n+/).forEach(function(l){l=l.trim();if(!l)return;if(dodajG(nazw(l),z,""))n++});
+  $("#bz-wiele").value.split(/\n+/).forEach(function(l){l=l.trim();if(!l)return;if(dodajG(nazw(l),z,"",$("#bz-ws").value))n++});
   $("#bz-wiele").value="";sortG();odswiezBaze();zmiana();$("#bz-stan").textContent="Dodano: "+n;
 };
 $("#baza-lista").addEventListener("input",function(e){
@@ -284,7 +284,7 @@ $("#baza-lista").addEventListener("input",function(e){
 });
 $("#baza-lista").addEventListener("change",function(e){
   var el=e.target,i=el.dataset&&el.dataset.i; if(i===undefined) return;
-  if(el.dataset.f==="z"){G[i].z=el.value;zmiana()} else if(el.dataset.f==="h"){G[i].h=!el.checked;el.closest(".bz-row").classList.toggle("bz-ukr",G[i].h);odswiezBaze();zmiana()} else {odswiezBaze()}
+  if(el.dataset.f==="z"){G[i].z=el.value;zmiana()} else if(el.dataset.f==="s"){G[i].s=el.value;zmiana()} else if(el.dataset.f==="h"){G[i].h=!el.checked;el.closest(".bz-row").classList.toggle("bz-ukr",G[i].h);odswiezBaze();zmiana()} else {odswiezBaze()}
 });
 $("#baza-lista").addEventListener("click",function(e){
   var b=e.target.closest("button[data-x]"); if(!b) return; var p=G[+b.dataset.x];
