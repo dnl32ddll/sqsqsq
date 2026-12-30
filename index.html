@@ -55,6 +55,7 @@ tr.det td{background:#070e1c;padding:3px 10px 6px 22px;border-left:3px solid var
 .tabs.ad{margin:8px 0}.tabs.ad button.on{background:#231c0a;border-color:var(--y);color:var(--y)}.tabs.ad button{padding:4px 12px}
 .aw{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.aw{grid-template-columns:1fr}}
 .awk{background:var(--k);border:1px solid var(--l)}.awh{background:#070e1c;padding:5px 10px;font:600 11px var(--f);letter-spacing:.06em;color:var(--m);border-bottom:1px solid var(--l)}
+.rkb{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.rkn{font-size:12px;color:var(--m,#8fa0bd);padding:2px 2px 8px}.rkt{width:100%;border-collapse:collapse}.rkt td.n{font-size:13px}.rkt tr.rkp td{background:rgba(214,22,63,.14);font-weight:600}.rkm{text-align:center;padding:8px}.rka{font:400 11px var(--f);font-style:normal;color:var(--m,#8fa0bd);margin-left:3px}
 .awr{padding:3px 10px;font-size:13px;border-bottom:1px solid #131e33;border-left:3px solid var(--ac)}.awr:last-child{border-bottom:0}
 .rk{float:right;color:var(--m);font-size:11px;font-weight:400}
 .awr.pl2{font-weight:600;background:rgba(214,22,63,.14)}
@@ -201,8 +202,9 @@ function przelicz(){
       (g.mm=g.mm||{})[e.kod]=per[n].filter(function(x){return !x.live}).sort(function(a,b){return tNum(b.r)-tNum(a.r)||(+a.ro||0)-(+b.ro||0)});
     });
   });
-  var RANK={};
+  var RANK={},QN={};
   Object.keys(R).forEach(function(k){
+    QN[k]=Object.keys(R[k]).filter(function(n){return R[k][n].q}).length;
     var arr=Object.keys(R[k]).map(function(n){return R[k][n]}).filter(function(o){return !o.q});
     arr.sort(function(a,b){return b.pkt-a.pkt||(b.lw-b.ll)-(a.lw-a.ll)||b.lw-a.lw||b.avg-a.avg});
     var tot=arr.length;RANK[k]=arr;
@@ -229,7 +231,7 @@ function przelicz(){
       g.adv=adv;g.best=best;g.n=n;return g;
     }).sort(function(a,b){return (b.q?1:0)-(a.q?1:0)||b.pkt-a.pkt||(b.lw-b.ll)-(a.lw-a.ll)||b.lw-a.lw||b.avg-a.avg||b.adv-a.adv||a.best-b.best||a.imie.localeCompare(b.imie,"pl")});
   });});
-  F.RANK=RANK;
+  F.RANK=RANK;F.QN=QN;
   return F;
 }
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -297,6 +299,26 @@ function flaga(c){c=String(c||"").toUpperCase();var k=FLG[c]||(/^[A-Z]{2}$/.test
   return k?'<img class="fl" src="https://flagcdn.com/w20/'+k+'.png" alt="" loading="lazy" onerror="this.style.display=\'none\'">':''}
 function av(v){var f=v.toFixed(2).replace(".",",");return '<span class="a2">'+f+'</span><span class="a1">'+v.toFixed(1).replace(".",",")+'</span>'}
 function nm(n){n=String(n||"");var i=n.indexOf(" ");if(i<1)return esc(n);return '<span class="fn">'+esc(n.slice(0,i+1))+'</span>'+esc(n.slice(i+1))}
+function rankingHTML(F){
+  var f=stan.faza, zs=["EU","UK"];
+  if(!stan.rz) stan.rz=(F.RANK["EU|"+f]||!F.RANK["UK|"+f])?"EU":"UK";
+  var z=stan.rz, k=z+"|"+f, A=F.RANK[k]||[], pl=!!stan.rp, lim=(stan.rn||{})[k]||25;
+  var h='<h2>Ranking – '+(f==="s1"?"pierwszy etap":"etap finałowy")+'</h2>'
+   +'<div class="rkb"><div class="tabs ad">'+zs.map(function(x){return '<button data-rz="'+x+'" class="'+(z===x?"on":"")+'">'+(x==="EU"?"Europa (EU)":"Wielka Brytania (UK)")+'</button>'}).join("")+'</div>'
+   +'<div class="tabs ad">'+[[0,"Wszyscy"],[1,"Tylko Polacy"]].map(function(x){return '<button data-rp="'+x[0]+'" class="'+((+pl)===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div></div>';
+  var qn=(F.QN||{})[k]||0;
+  h+='<div class="rkn">Z rankingu wyłączono graczy, którzy już '+(f==="s1"?"awansowali do etapu finałowego":"zdobyli kartę PDC")+' ('+qn+'). Ranking liczony tylko z zakończonych meczów, na bieżąco.</div>';
+  if(!A.length) return h+'<div class="p">Brak zakończonych meczów w tej strefie.</div>';
+  var rows=A.map(function(o){o._pl=jestPol(o.nm,o.c);return o});
+  var V=pl?rows.filter(function(o){return o._pl}):rows, S=V.slice(0,lim);
+  h+='<table class="rkt"><thead><tr><th class="c">Poz.</th><th>Zawodnik</th><th class="c">Pkt</th><th class="c">Legi</th></tr></thead><tbody>';
+  S.forEach(function(o){ var d=o.lw-o.ll;
+    h+='<tr class="'+(o._pl?"rkp":"")+'"><td class="c"><b>'+o.poz+(o.rem?'=':'')+'</b></td><td class="n">'+flaga(o._pl?"PL":o.c)+esc(o._pl?pokazNazw(o.nm):nazw(o.nm))+(o.avg>0?' <i class="rka">('+av(o.avg)+')</i>':'')+'</td><td class="c"><b>'+o.pkt+'</b></td><td class="c lg">'+o.lw+'–'+o.ll+' <span class="bl">('+(d>0?"+":"")+d+')</span></td></tr>'});
+  h+='</tbody></table>';
+  if(V.length>S.length) h+='<div class="rkm"><button data-rn="'+k+'">Pokaż więcej ('+(V.length-S.length)+')</button></div>';
+  else if(!V.length) h+='<div class="p">Brak Polaków w rankingu tej strefy.</div>';
+  return h;
+}
 function szczegoly(g,dni,f){
   var h='<div class="mcw">',jest=false;
   dni.slice().reverse().forEach(function(dd){
@@ -357,6 +379,7 @@ function rysuj(){
   zs.forEach(function(z){ h+='<h2>'+ZN[z]+'</h2>'+tabela(F[stan.faza][z],z,stan.faza); });
   if(stan.faza==="s1") h+=awansHTML();
   if(stan.faza==="fs") h+=kartyHTML(F);
+  h+=rankingHTML(F);
   $("wyn").innerHTML=h;
   postWys();
   if(PODGLAD) try{ var DL={}; ["s1","fs"].forEach(function(f){ (DATY[f]||[]).forEach(function(t,i){ var d=i+1, L=[];
@@ -413,7 +436,7 @@ function pobierzCfg(){
   return fetch((window.LND_CFG||"qschool.json")+"?t="+Date.now(),{cache:"no-store"})
     .then(function(r){return r.ok?r.json():{}}).catch(function(){return null});
 }
-$("wyn").onclick=function(e){var bt=e.target.closest&&e.target.closest("[data-ad]");if(bt){stan.ad=+bt.getAttribute("data-ad");rysuj();return}var tr=e.target.closest&&e.target.closest("tr.pl");if(!tr)return;var k=decodeURIComponent(tr.getAttribute("data-k"));stan.open[k]=!stan.open[k];rysuj()};
+$("wyn").onclick=function(e){var bt=e.target.closest&&e.target.closest("[data-ad]");if(bt){stan.ad=+bt.getAttribute("data-ad");rysuj();return}var b2=e.target.closest&&e.target.closest("[data-rz],[data-rp],[data-rn]");if(b2){if(b2.hasAttribute("data-rz"))stan.rz=b2.getAttribute("data-rz");else if(b2.hasAttribute("data-rp"))stan.rp=+b2.getAttribute("data-rp");else{var kk=b2.getAttribute("data-rn");stan.rn=stan.rn||{};stan.rn[kk]=(stan.rn[kk]||25)+50}rysuj();return}var tr=e.target.closest&&e.target.closest("tr.pl");if(!tr)return;var k=decodeURIComponent(tr.getAttribute("data-k"));stan.open[k]=!stan.open[k];rysuj()};
 var PODGLAD=/[?&]podglad=1/.test(location.search);
 if(PODGLAD){
   window.addEventListener("message",function(e){if(e.origin===location.origin&&e.data&&e.data.lnd==="cfg")zastosujCfg(e.data.cfg)});
