@@ -1,6 +1,8 @@
 {
   "linki": {
-    "EU1": [],
+    "EU1": [
+      "pdceuqs26s1e1"
+    ],
     "EUF": [],
     "UK1": [],
     "UKF": []
@@ -23,6 +25,8 @@
   },
   "odFinal": 128,
   "kartaOd": "final",
+  "kartyRanking": "auto",
+  "dni": [],
   "tytul": "Wyniki, punkty, ranking",
   "gracze": [
     {
@@ -167,5 +171,5 @@
       "a": "Wojciech Brulinski"
     }
   ],
-  "zmieniono": "2026-12-30T00:45:35.521Z"
+  "zmieniono": "2026-12-30T01:12:48.830Z"
 }
