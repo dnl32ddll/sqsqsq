@@ -314,9 +314,9 @@ function rankingHTML(F){
   var qn=(F.QN||{})[k]||0;
   h+='<div class="rkn">Z rankingu wyłączono graczy, którzy już '+(f==="s1"?"awansowali do etapu finałowego":"zdobyli kartę bezpośrednio")+'.</div>';
   if(!A.length) return h+'<div class="p">Brak zakończonych meczów w tej strefie.</div>';
-  var NK=f==="fs"?(cfg.karty[z]||0):0, RD=f==="fs"?Math.max(0,DATY.fs.length*(ktT()===4?2:1)-qn):0;
+  var NK=f==="fs"?(cfg.karty[z]||0):((cfg.awansRank||{})[z]||0), RD=f==="fs"?Math.max(0,DATY.fs.length*(ktT()===4?2:1)-qn):Math.max(0,16*DATY.s1.length-qn);
   var leg='';
-  if(NK) leg='<div class="rkn rkk"><span class="kz1">karta</span> miejsce premiowane kartą z rankingu (pierwsze '+NK+')'+(RD?' · <span class="kz2">szansa</span> miejsca '+(NK+1)+'–'+(NK+RD)+': do rozdania są jeszcze karty bezpośrednie ('+RD+'), więc ranking się przesunie':'')+'.</div>';
+  if(NK) leg='<div class="rkn rkk"><span class="kz1">'+(f==="fs"?"karta":"awans")+'</span> pierwsze '+NK+' miejsc z rankingu premiowane '+(f==="fs"?"kartą":"awansem")+(RD?' · <span class="kz2">szansa</span> miejsca '+(NK+1)+'–'+(NK+RD)+': do rozdania '+(f==="fs"?"są jeszcze karty bezpośrednie":"są jeszcze awanse bezpośrednie")+' ('+RD+'), więc ranking się przesunie':'')+'.</div>';
   h+=leg;
   var rows=A.map(function(o){o._pl=jestPol(o.nm,o.c);return o});
   var V=pl?rows.filter(function(o){return o._pl}):rows, S=V.slice(0,lim);
@@ -417,6 +417,7 @@ function normCfg(c){
     o.karty[z]=Math.max(0,Math.min(64,+(c.karty&&c.karty[z])||0))});
   o.gracze=(Array.isArray(c.gracze)?c.gracze:[]).slice(0,400).map(function(x){x=x||{};return {n:String(x.n||"").trim().slice(0,80),z:x.z==="UK"?"UK":"EU",a:String(x.a||"").trim().slice(0,80),h:x.ukryty===true,s:x.start==="fs"?"fs":"s1"}}).filter(function(x){return x.n});
   o.dni=(Array.isArray(c.dni)?c.dni:[]).slice(0,600).map(function(x){x=x||{};return {n:String(x.n||'').trim().slice(0,80),e:x.e==='fs'?'fs':'s1',d:Math.max(1,Math.min(4,+x.d||1)),t:/^(nie|o|s|w)$/.test(x.t)?x.t:'nie',x:String(x.x||'').trim().slice(0,8)}}).filter(function(x){return x.n});
+  o.awansRank={EU:Math.max(0,Math.min(200,+(c.awansRank&&c.awansRank.EU)||0)),UK:Math.max(0,Math.min(200,+(c.awansRank&&c.awansRank.UK)||0))};
   o.karta=c.kartaOd==="zwyciestwo"?"zwyciestwo":"final"; o.kartyRanking=c.kartyRanking==="teraz"?"teraz":"auto";
   o.odFinal=(+c.odFinal===64)?64:128;o.odswiez=c.odswiez===true;
   o.tytul=(c.tytul==null)?"PDC Q-School – Polacy":String(c.tytul);
