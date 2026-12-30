@@ -364,7 +364,7 @@ function rysuj(){
         var kk=nk(g.imie), nie=(cfg.dni||[]).some(function(o){return o.e===f&&o.d===d&&o.t==="nie"&&nk(o.n)===kk});
         L.push({n:g.imie,z:z,x:nie}) }) });
       DL[f+"|"+d]=L }) });
-    parent.postMessage({lnd:"dni",lista:DL},location.origin) }catch(e){}
+    parent.postMessage({lnd:"dni",lista:DL},location.origin) }catch(e){ try{parent.postMessage({lnd:"dni",err:String(e&&e.message||e)},location.origin)}catch(e2){} }
 }
 function postWys(){try{var b=document.body,cs=getComputedStyle(b),h=Math.ceil(b.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0));parent.postMessage({lnd:"wys",h:h},"*")}catch(e){}}
 function pobierz(kod){
