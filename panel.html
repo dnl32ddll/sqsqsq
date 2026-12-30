@@ -35,6 +35,7 @@ summary{cursor:pointer;font-weight:600;color:var(--m)}
 .dwa b{font-weight:600;display:block;margin-bottom:2px}
 .dwa label{display:block;margin-top:6px}
 .mm{color:var(--m);font-size:12px}
+.dn-form{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dn-form input{flex:1 1 130px;min-width:110px}#dn-x{flex:0 0 64px!important;min-width:0!important}.dn-w{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--l);font-size:12.5px}.dn-w button{padding:1px 8px}
 .rz{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
 select{appearance:none;-webkit-appearance:none;cursor:pointer;padding:6px 26px 6px 10px;background:#040912 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238ea4c4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center;border-radius:6px}
 select:hover{border-color:#2a4f8f}
@@ -125,13 +126,28 @@ body.zablokowany>*:not(#brama):not(script){display:none}
           <select id="od"><option value="128">Last 128</option><option value="64">Last 64</option></select></div>
         <div class="op"><span>Karta PDC za <i class="mm">(obie strefy)</i></span>
           <select id="kartaod" title="Kiedy zawodnik w etapie finałowym dostaje kartę bezpośrednio"><option value="final">awans do finału</option><option value="zwyciestwo">zwycięstwo w finale</option></select></div>
-        <div class="op"><span>Karty PDC z rankingu finałowego</span>
+        <div class="op"><span>Karty PDC z rankingu finałowego <i class="mm">(ogłaszane po zakończeniu etapu)</i></span>
           <span class="par"><label>EU<input type="number" id="k-EU" min="0" max="64" value="0"></label><label>UK<input type="number" id="k-UK" min="0" max="64" value="0"></label></span></div>
+        <div class="op"><span>Karty z rankingu pokaż</span><select id="krank" title="Auto: dopiero gdy ostatni dzień etapu finałowego w strefie jest rozegrany i nic nie jest w grze"><option value="auto">po zakończeniu etapu (auto)</option><option value="teraz">od razu (podgląd)</option></select></div>
         <div class="op kol"><span>Pierwsza runda liczona do punktów w pierwszym etapie <i class="mm">(auto = wykrywana sama)</i></span>
           <table class="rt"><thead><tr><th></th><th>04.01</th><th>05.01</th><th>06.01</th></tr></thead><tbody id="rtab"></tbody></table></div>
       </div>
       <div class="info warn" id="nowi-info" style="display:none"></div>
       <div class="info" id="i-opub">Na stronie: <b>–</b> (kliknij „Wczytaj aktualne ustawienia”).</div>
+    </div>
+    <div class="karta" style="margin-top:14px">
+      <h2>Poprawki dni <i class="mm" style="font-weight:400">(ręcznie)</i></h2>
+      <p class="opis" style="margin:0 0 8px">Gracz, który danego dnia nie gra, dostaje od razu „–”. Możesz też wpisać wynik, jeśli brakuje go w DartConnecie (nie wpływa na punkty i ranking).</p>
+      <div class="dn-form">
+        <input id="dn-n" list="dn-lista" placeholder="Gracz…" autocomplete="off">
+        <datalist id="dn-lista"></datalist>
+        <select id="dn-e"><option value="s1">1. etap</option><option value="fs">Finał</option></select>
+        <select id="dn-d"></select>
+        <select id="dn-t"><option value="nie">nie gra (–)</option><option value="o">odpadł w…</option><option value="s">awansował do…</option><option value="w">karta / awans (Q)</option></select>
+        <input id="dn-x" placeholder="T64" maxlength="8" style="width:58px;display:none">
+        <button id="dn-dodaj" class="glowny">Dodaj</button>
+      </div>
+      <div id="dn-spis"></div>
     </div>
     <div class="karta" style="margin-top:14px">
       <h2>Kod do wstawienia na stronę</h2>
@@ -188,7 +204,7 @@ function kodZ(t){t=String(t||"").trim();if(!t)return "";var m=/\/event\/([^\/?#\
 function kody(txt){var o=[],s={};String(txt||"").split(/[\s,;]+/).forEach(function(x){var k=kodZ(x);if(k&&!s[k]){s[k]=1;o.push(k)}});return o}
 var POLA=["EU1","EUF","UK1","UKF"];
 function czytajCfg(){
-  var c={linki:{},rundy:{EU:[],UK:[]},karty:{},odFinal:+$("#od").value||128,kartaOd:$("#kartaod").value,tytul:$("#tytul").value.trim(),gracze:G.map(function(x){var o={n:x.n,z:x.z};if(x.a)o.a=x.a;if(x.h)o.ukryty=true;if(x.s==="fs")o.start="fs";return o}).filter(function(x){return x.n})};
+  var c={linki:{},rundy:{EU:[],UK:[]},karty:{},odFinal:+$("#od").value||128,kartaOd:$("#kartaod").value,kartyRanking:$("#krank").value,dni:DN.map(function(x){var o={n:x.n,e:x.e,d:x.d,t:x.t};if(x.x)o.x=x.x;return o}),tytul:$("#tytul").value.trim(),gracze:G.map(function(x){var o={n:x.n,z:x.z};if(x.a)o.a=x.a;if(x.h)o.ukryty=true;if(x.s==="fs")o.start="fs";return o}).filter(function(x){return x.n})};
   POLA.forEach(function(k){c.linki[k]=kody($("#l-"+k).value)});
   ["EU","UK"].forEach(function(z){[1,2,3].forEach(function(d){c.rundy[z].push($("#r-"+z+d).value)});c.karty[z]=Math.max(0,Math.min(64,+$("#k-"+z).value||0))});
   return c;
@@ -199,7 +215,8 @@ function wypelnij(c){
   ["EU","UK"].forEach(function(z){[0,1,2].forEach(function(i){var v=String(((c.rundy||{})[z]||[])[i]||"auto");var el=$("#r-"+z+(i+1));el.value=el.querySelector('option[value="'+v+'"]')?v:"auto"});
     $("#k-"+z).value=+((c.karty||{})[z])||0});
   G=(Array.isArray(c.gracze)?c.gracze:[]).map(function(x){return {n:String(x&&x.n||""),z:x&&x.z==="UK"?"UK":"EU",a:String(x&&x.a||""),h:!!(x&&x.ukryty),s:(x&&x.start==="fs")?"fs":"s1"}}).filter(function(x){return x.n});odswiezBaze();
-  $("#od").value=(+c.odFinal===64)?"64":"128";$("#kartaod").value=c.kartaOd==="zwyciestwo"?"zwyciestwo":"final";
+  $("#od").value=(+c.odFinal===64)?"64":"128";$("#kartaod").value=c.kartaOd==="zwyciestwo"?"zwyciestwo":"final";$("#krank").value=c.kartyRanking==="teraz"?"teraz":"auto";
+  DN=(Array.isArray(c.dni)?c.dni:[]).map(function(x){x=x||{};return {n:String(x.n||""),e:x.e==="fs"?"fs":"s1",d:Math.max(1,Math.min(4,+x.d||1)),t:/^(nie|o|s|w)$/.test(x.t)?x.t:"nie",x:String(x.x||"")}}).filter(function(x){return x.n});rysujDni();
   $("#tytul").value=(c.tytul==null)?"PDC Q-School – Polacy":String(c.tytul);
 }
 var tm=null;
@@ -234,6 +251,25 @@ function ustawKodIframe(){
   $("#iframe-kod").value=url?'<iframe id="lnd-wyniki" src="'+url+'" style="width:100%;height:900px;border:0" title="Q-School – Polacy"></iframe>\n<script>(function(){var o="'+host2+'",f=document.getElementById("lnd-wyniki");if(!f)return;function p(){try{f.contentWindow.postMessage({lnd:"pytaj"},o)}catch(e){}}window.addEventListener("message",function(e){var d=e.data;if(e.origin!==o||!d||d.lnd!=="wys"||e.source!==f.contentWindow)return;if(d.h)f.style.height=d.h+"px"});f.addEventListener("load",p);p()})();<\/script>':"Uzupełnij repozytorium w ustawieniach.";
 }
 
+/* ---------- poprawki dni ---------- */
+var DN=[], DNDATY={s1:["4.01","5.01","6.01"],fs:["7.01","8.01","9.01","10.01"]}, DNT={nie:"nie gra (–)",o:"odpadł w ",s:"awansował do ",w:"karta / awans (Q)"};
+function dniOpcje(){var e=$("#dn-e").value,p=$("#dn-d").value;$("#dn-d").innerHTML=DNDATY[e].map(function(t,i){return '<option value="'+(i+1)+'">dzień '+(i+1)+' ('+t+')</option>'}).join("");if(p&&+p<=DNDATY[e].length)$("#dn-d").value=p}
+function rysujDni(){
+  $("#dn-lista").innerHTML=G.filter(function(x){return !x.h}).map(function(x){return '<option value="'+esc(x.n)+'">'}).join("");
+  $("#dn-spis").innerHTML=DN.length?DN.map(function(x,i){return '<div class="dn-w"><span><b>'+esc(x.n)+'</b> · '+(x.e==="fs"?"finał":"1. etap")+' · '+DNDATY[x.e][x.d-1]+' · '+DNT[x.t]+((x.t==="o"||x.t==="s")?esc(x.x):"")+'</span><button data-i="'+i+'" title="Usuń">✕</button></div>'}).join(""):'<div class="mm">Brak poprawek.</div>';
+  $("#dn-spis").querySelectorAll("button").forEach(function(b){b.onclick=function(){DN.splice(+b.dataset.i,1);rysujDni();zmianaBazy()}});
+}
+function dniInit(){
+  dniOpcje();$("#dn-e").onchange=dniOpcje;
+  $("#dn-t").onchange=function(){$("#dn-x").style.display=/^(o|s)$/.test($("#dn-t").value)?"":"none"};
+  $("#dn-dodaj").onclick=function(){
+    var n=$("#dn-n").value.trim(); if(!n){$("#dn-n").focus();return}
+    var e=$("#dn-e").value,d=+$("#dn-d").value,t=$("#dn-t").value,x=$("#dn-x").value.trim();
+    DN=DN.filter(function(o){return !(o.e===e&&o.d===d&&nk(o.n)===nk(n))});
+    DN.push({n:n,e:e,d:d,t:t,x:/^(o|s)$/.test(t)?x:""});
+    $("#dn-n").value="";$("#dn-x").value="";rysujDni();zmianaBazy();
+  };
+}
 /* ---------- baza polskich graczy ---------- */
 var G=[], wykryci=[], licznikSpr=0;
 function nk(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l").replace(/[^a-z0-9]+/g," ").split(" ").filter(Boolean).sort().join(" ")}
@@ -246,6 +282,7 @@ function odswiezBaze(){ /* licznik, plakietka, ostrzeżenie w karcie */
   b.style.display=n?"":"none"; b.textContent=n;
   if(n){ w.style.display="block"; w.innerHTML='⚠ W danych z DartConnecta jest <b>'+n+'</b> '+(n===1?'gracz':'graczy')+' z flagą PL spoza bazy (nie pokazują się w widżecie): '+nowiLista().slice(0,6).map(function(x){return esc(x.n)}).join(", ")+(n>6?" …":"")+' <button id="nowi-otworz">Otwórz bazę</button>'; $("#nowi-otworz").onclick=otworzBaze }
   else w.style.display="none";
+  rysujDni();
   $("#baza-licznik").textContent="(widocznych "+G.filter(function(x){return !x.h}).length+" z "+G.length+")";
   if($("#baza-okno").style.display==="flex") rysujBaze();
 }
@@ -264,6 +301,7 @@ function ustawStanPubl(){}
 function dodajG(n,z,a,st){n=String(n||"").trim();if(!n)return false;var k=nk(n);for(var i=0;i<G.length;i++){if(nk(G[i].n)===k){return false}}G.push({n:n,z:z==="UK"?"UK":"EU",a:String(a||"").trim(),h:false,s:st==="fs"?"fs":"s1"});return true}
 function otworzBaze(){ $("#baza-okno").style.display="flex"; sortG(); rysujBaze(); sprawdzNowych() }
 $("#b-baza").onclick=otworzBaze;
+dniInit();
 $("#baza-zamknij").onclick=function(){$("#baza-okno").style.display="none"};
 $("#baza-okno").addEventListener("mousedown",function(e){ if(e.target===this) $("#baza-okno").style.display="none" });
 $("#baza-szukaj").addEventListener("input",function(){rysujBaze()});
