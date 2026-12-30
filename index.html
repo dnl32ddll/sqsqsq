@@ -421,7 +421,11 @@ function rysuj(){
           else if(kl&&!ma&&!nie&&!wyj&&(kl.done||kl.tr)&&!recz(g.imie,f,d)) W.push({n:g.imie,z:z,t:"brak",done:!!kl.done});
         }) });
       DL[f+"|"+d]=L; DW[f+"|"+d]=W }) });
-    parent.postMessage({lnd:"dni",lista:DL,ostrz:DW},location.origin) }catch(e){ try{parent.postMessage({lnd:"dni",err:String(e&&e.message||e)},location.origin)}catch(e2){} }
+    var OB={}; if(PLN) stan.ev.forEach(function(e){ var f=e.etap||faza(e.el,e.kod);
+      e.zak.concat(e.live).forEach(function(m){ [["hc","hic"],["ac","aic"]].forEach(function(p){ var n=m[p[0]]; if(!n) return; var kk=nk(n), o=PLM[kk];
+        if(o&&o.h) OB[kk]=OB[kk]||{n:o.n,t:"ukryty",z:e.strefa,f:f};
+        else if(!o&&m[p[1]]==="PL") OB[kk]=OB[kk]||{n:nazw(n),t:"nowy",z:e.strefa,f:f} }) }) });
+    parent.postMessage({lnd:"dni",lista:DL,ostrz:DW,obce:Object.keys(OB).map(function(k){return OB[k]})},location.origin) }catch(e){ try{parent.postMessage({lnd:"dni",err:String(e&&e.message||e)},location.origin)}catch(e2){} }
 }
 function postWys(){try{var b=document.body,cs=getComputedStyle(b),h=Math.ceil(b.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0));parent.postMessage({lnd:"wys",h:h},"*")}catch(e){}}
 function pobierz(kod){
