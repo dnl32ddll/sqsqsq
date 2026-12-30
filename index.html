@@ -104,8 +104,8 @@ function nazw(s){ // "Nazwisko, Imię" -> "Imię Nazwisko"
 /* baza polskich graczy (z panelu): klucz nazwiska = małe litery bez polskich znaków, słowa posortowane (kolejność imienia i nazwiska bez znaczenia) */
 function nk(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l").replace(/[^a-z0-9]+/g," ").split(" ").filter(Boolean).sort().join(" ")}
 var PLM={},PLN=0;
-function budujPLM(){PLM={};PLN=0;(cfg.gracze||[]).forEach(function(p){var o={n:p.n,z:p.z};PLN++;PLM[nk(p.n)]=o;if(p.a)PLM[nk(p.a)]=o})}
-function jestPol(nazwa,kraj){return PLN?!!PLM[nk(nazwa)]:kraj==="PL"}
+function budujPLM(){PLM={};PLN=0;(cfg.gracze||[]).forEach(function(p){var o={n:p.n,z:p.z,h:!!p.h};PLN++;PLM[nk(p.n)]=o;if(p.a)PLM[nk(p.a)]=o})}
+function jestPol(nazwa,kraj){if(!PLN)return kraj==="PL";var o=PLM[nk(nazwa)];return !!o&&!o.h}
 function pokazNazw(raw){var o=PLM[nk(raw)];return o?o.n:nazw(raw)}
 function tNum(r){var m=/^T(\d+)$/.exec(String(r||""));return m?+m[1]:0}
 function faza(el,kod){
@@ -204,10 +204,10 @@ function przelicz(){
     var tot=arr.length;RANK[k]=arr;
     arr.forEach(function(o,i){ if(i&&arr[i-1].pkt===o.pkt&&arr[i-1].lw-arr[i-1].ll===o.lw-o.ll&&arr[i-1].lw===o.lw&&Math.abs(arr[i-1].avg-o.avg)<1e-9){o.poz=arr[i-1].poz;o.rem=true;arr[i-1].rem=true}else o.poz=i+1; o.tot=tot;});
   });
-  /* gracze z bazy bez żadnego meczu też są na liście 1. etapu (w swojej strefie) */
-  if(PLN){ var maja={}; ["EU","UK"].forEach(function(z){ if(F.s1[z]) Object.keys(F.s1[z].gr).forEach(function(n){maja[nk(n)]=1}) });
-    (cfg.gracze||[]).forEach(function(p){ var kk=nk(p.n); if(maja[kk]||maja[nk(p.a||"")]&&p.a) return; maja[kk]=1;
-      var X=F.s1[p.z]=F.s1[p.z]||{kol:[],gr:{}}; X.gr["\u0001"+kk]={imie:p.n,w:{},pkt:0,lw:0,ll:0,key:"\u0001"+kk,rk:p.z+"|s1",pre:1}; }); }
+  /* gracze z bazy (zaznaczeni „Pokaż”) są na liście obu etapów w swojej strefie, także bez żadnego meczu */
+  if(PLN) ["s1","fs"].forEach(function(f){ var maja={}; ["EU","UK"].forEach(function(z){ if(F[f][z]) Object.keys(F[f][z].gr).forEach(function(n){maja[nk(n)]=1}) });
+    (cfg.gracze||[]).forEach(function(p){ if(p.h) return; var kk=nk(p.n); if(maja[kk]||(p.a&&maja[nk(p.a)])) return; maja[kk]=1;
+      var X=F[f][p.z]=F[f][p.z]||{kol:[],gr:{}}; X.gr["\u0001"+kk]={imie:p.n,w:{},pkt:0,lw:0,ll:0,key:"\u0001"+kk,rk:p.z+"|"+f,pre:1}; }); });
   ["s1","fs"].forEach(function(f){ Object.keys(F[f]).forEach(function(z){ var X=F[f][z];
     Object.keys(X.gr).forEach(function(n){var g=X.gr[n],o=(R[g.rk]||{})[g.key]; if(!o){g.q=0;g.avg=0;return} g.q=o.q;g.poz=o.poz;g.tot=o.tot;g.rem=o.rem;g.avg=o.avg;});
     X.kol.sort(function(a,b){return a.dzien-b.dzien});
@@ -336,7 +336,7 @@ function normCfg(c){
   ["EU","UK"].forEach(function(z){var r=(c.rundy&&c.rundy[z])||[];
     o.rundy[z]=[0,1,2].map(function(i){var x=String(r[i]||"auto");return /^(auto|512|256|128|64|32)$/.test(x)?x:"auto"});
     o.karty[z]=Math.max(0,Math.min(64,+(c.karty&&c.karty[z])||0))});
-  o.gracze=(Array.isArray(c.gracze)?c.gracze:[]).slice(0,400).map(function(x){x=x||{};return {n:String(x.n||"").trim().slice(0,80),z:x.z==="UK"?"UK":"EU",a:String(x.a||"").trim().slice(0,80)}}).filter(function(x){return x.n});
+  o.gracze=(Array.isArray(c.gracze)?c.gracze:[]).slice(0,400).map(function(x){x=x||{};return {n:String(x.n||"").trim().slice(0,80),z:x.z==="UK"?"UK":"EU",a:String(x.a||"").trim().slice(0,80),h:x.ukryty===true}}).filter(function(x){return x.n});
   o.odFinal=(+c.odFinal===64)?64:128;o.odswiez=c.odswiez===true;
   o.tytul=(c.tytul==null)?"PDC Q-School – Polacy":String(c.tytul);
   return o;
