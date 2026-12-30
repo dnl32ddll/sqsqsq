@@ -168,6 +168,12 @@ body.zablokowany>*:not(#brama):not(script){display:none}
     <div id="wd-msg-fs" class="mm"></div>
     <div id="wd-spis-fs"></div>
     <p class="opis" style="margin:8px 0 0">Wycofany w finale zostaje w widżecie, ale jest przekreślony. Jego karta przechodzi na następnego z rankingu (strefy premiowane rozszerzają się o jedno miejsce). Gracza wybierasz z danych z DartConnecta.</p>
+  <div class="karta wd-k">
+    <h2>Polacy – pewny II etap</h2>
+    <div class="wd-f"><input id="pw-n" list="pw-lista" placeholder="Imię i nazwisko…" autocomplete="off"><datalist id="pw-lista"></datalist><button id="pw-dodaj" class="glowny">Dodaj</button></div>
+    <div id="pw-msg" class="mm"></div>
+    <div id="pw-spis"></div>
+    <p class="opis" style="margin:8px 0 0">Polak, który matematycznie ma już zagwarantowany awans do etapu finałowego (nawet nie bezpośredni). Od razu trafia na listę finału jako oczekiwany. To ma pierwszeństwo, reszta liczy się jak zwykle. Gracza wybierasz spośród Polaków z bazy, którzy są w danych 1. etapu.</p>
   </div>
   </div>
   </div>
@@ -216,12 +222,13 @@ function kodZ(t){t=String(t||"").trim();if(!t)return "";var m=/\/event\/([^\/?#\
 function kody(txt){var o=[],s={};String(txt||"").split(/[\s,;]+/).forEach(function(x){var k=kodZ(x);if(k&&!s[k]){s[k]=1;o.push(k)}});return o}
 var POLA=["EU1","EUF","UK1","UKF"];
 function czytajCfg(){
-  var c={linki:{},rundy:{EU:[],UK:[]},karty:{},odFinal:+$("#od").value||128,kartaOd:$("#kartaod").value,wycofani:WY.map(function(x){return {n:x.n,z:x.z,e:x.e}}),awansRank:{EU:Math.max(0,Math.min(200,+$("#ar-EU").value||0)),UK:Math.max(0,Math.min(200,+$("#ar-UK").value||0))},dni:DN.map(function(x){var o={n:x.n,e:x.e,d:x.d,t:x.t};if(x.x)o.x=x.x;return o}),tytul:$("#tytul").value.trim(),gracze:G.map(function(x){var o={n:x.n,z:x.z};if(x.a)o.a=x.a;if(x.h)o.ukryty=true;if(x.s==="fs")o.start="fs";return o}).filter(function(x){return x.n})};
+  var c={linki:{},rundy:{EU:[],UK:[]},karty:{},odFinal:+$("#od").value||128,kartaOd:$("#kartaod").value,wycofani:WY.map(function(x){return {n:x.n,z:x.z,e:x.e}}),pewni:PW.map(function(x){return {n:x.n,z:x.z}}),awansRank:{EU:Math.max(0,Math.min(200,+$("#ar-EU").value||0)),UK:Math.max(0,Math.min(200,+$("#ar-UK").value||0))},dni:DN.map(function(x){var o={n:x.n,e:x.e,d:x.d,t:x.t};if(x.x)o.x=x.x;return o}),tytul:$("#tytul").value.trim(),gracze:G.map(function(x){var o={n:x.n,z:x.z};if(x.a)o.a=x.a;if(x.h)o.ukryty=true;if(x.s==="fs")o.start="fs";return o}).filter(function(x){return x.n})};
   POLA.forEach(function(k){c.linki[k]=kody($("#l-"+k).value)});
   ["EU","UK"].forEach(function(z){[1,2,3].forEach(function(d){c.rundy[z].push($("#r-"+z+d).value)});c.karty[z]=Math.max(0,Math.min(64,+$("#k-"+z).value||0))});
   return c;
 }
 function wypelnij(c){
+  PW=(Array.isArray(c.pewni)?c.pewni:[]).map(function(x){return {n:String(x&&x.n||""),z:x&&x.z==="UK"?"UK":"EU"}}).filter(function(x){return x.n});setTimeout(function(){if(window.rysujPw)rysujPw()},0);
   c=c||{};var L=c.linki||{};
   POLA.forEach(function(k){$("#l-"+k).value=(L[k]||[]).join("\n")});
   ["EU","UK"].forEach(function(z){[0,1,2].forEach(function(i){var v=String(((c.rundy||{})[z]||[])[i]||"auto");var el=$("#r-"+z+(i+1));el.value=el.querySelector('option[value="'+v+'"]')?v:"auto"});
@@ -247,7 +254,7 @@ function wyslijPodglad(){var f=$("#pod");try{f.contentWindow.postMessage({lnd:"c
 window.addEventListener("message",function(e){
   var f=$("#pod");if(e.origin!==location.origin||e.source!==f.contentWindow||!e.data)return;
   if(e.data.lnd==="gotowy") wyslijPodglad();
-  if(e.data.lnd==="dni"){ if(e.data.err){DNERR="Błąd widżetu: "+e.data.err} else {DL=e.data.lista||{};DW=e.data.ostrz||{};OBC=e.data.obce||[];DS1=e.data.s1||[];DS2=e.data.fs||[];WY.forEach(function(x){if(!x.c){var f=(x.e==='fs'?DS2:DS1).filter(function(y){return nk(y.n)===nk(x.n)})[0];if(f)x.c=f.c}});rysujWy();DNOK=true;DNERR=""} rysujDni() }
+  if(e.data.lnd==="dni"){ if(e.data.err){DNERR="Błąd widżetu: "+e.data.err} else {DL=e.data.lista||{};DW=e.data.ostrz||{};OBC=e.data.obce||[];DS1=e.data.s1||[];DS2=e.data.fs||[];WY.forEach(function(x){if(!x.c){var f=(x.e==='fs'?DS2:DS1).filter(function(y){return nk(y.n)===nk(x.n)})[0];if(f)x.c=f.c}});rysujWy();DNOK=true;DNERR="";rysujPw()} rysujDni() }
   if(e.data.lnd==="wys"&&e.data.h) f.style.height=Math.max(300,e.data.h+4)+"px";
 });
 $("#b-kopiuj").onclick=function(){
@@ -267,7 +274,7 @@ function ustawKodIframe(){
 }
 
 /* ---------- gracze w dniu (lista z widżetu, ✕ = nie gra) ---------- */
-var DN=[], DL={}, DW={}, OBC=[], WY=[], DS1=[], DS2=[], DNOK=false, DNERR="", DNK="s1|1", DNDATY={s1:["4.01","5.01","6.01"],fs:["7.01","8.01","9.01","10.01"]};
+var PW=[], DN=[], DL={}, DW={}, OBC=[], WY=[], DS1=[], DS2=[], DNOK=false, DNERR="", DNK="s1|1", DNDATY={s1:["4.01","5.01","6.01"],fs:["7.01","8.01","9.01","10.01"]};
 function rysujDni(){
   var tb="";["s1","fs"].forEach(function(f){tb+='<span class="sep">'+(f==="s1"?"1. etap":"Etap finałowy")+'</span>';DNDATY[f].forEach(function(t,i){var k=f+"|"+(i+1);tb+='<button data-k="'+k+'" class="'+(k===DNK?"on":"")+'">'+((DW[k]||[]).length?'⚠ ':'')+t+'</button>'})});
   $("#dn-tabs").innerHTML=tb;
@@ -301,7 +308,19 @@ function rysujWy(){
     $("#wd-spis-"+e).querySelectorAll("button").forEach(function(b){b.onclick=function(){WY.splice(+b.dataset.w,1);rysujWy();zmianaBazy()}});
   });
 }
-function dniInit(){rysujDni();rysujWy();
+function polacyS1(){var b={};G.forEach(function(x){b[nk(x.n)]=x;if(x.a)b[nk(x.a)]=x});return DS1.filter(function(x){return b[nk(x.n)]}).map(function(x){var g=b[nk(x.n)];return {n:g.n,z:g.z,c:x.c}})}
+function rysujPw(){
+  $("#pw-lista").innerHTML=polacyS1().sort(function(a,b){return a.n.localeCompare(b.n,"pl")}).map(function(x){return '<option value="'+esc(x.n)+'">'+esc(x.c+" · "+x.z)}).join("");
+  $("#pw-spis").innerHTML=PW.length?PW.map(function(o,i){var f=DS1.filter(function(y){return nk(y.n)===nk(o.n)})[0];return '<div class="wd-w"><span>'+flagaK(f?f.c:"PL")+'<b>'+esc(o.n)+'</b> <span class="mm">'+esc(o.z)+'</span></span><button data-w="'+i+'" title="Usuń z listy">✕</button></div>'}).join(""):'<div class="mm">Nikt nie jest oznaczony.</div>';
+  $("#pw-spis").querySelectorAll("button").forEach(function(b){b.onclick=function(){PW.splice(+b.dataset.w,1);rysujPw();zmianaBazy()}});
+}
+function dniInit(){rysujDni();rysujWy();rysujPw();
+  $("#pw-dodaj").onclick=function(){var v=$("#pw-n").value.trim(),m=$("#pw-msg");if(!v)return;
+    var L=polacyS1(),f=L.filter(function(x){return nk(x.n)===nk(v)})[0];
+    if(!f){m.textContent=L.length?"Nie znaleziono tego Polaka w bazie i danych 1. etapu – wybierz z podpowiedzi.":"Brak danych z 1. etapu albo w bazie nie ma Polaków.";return}
+    if(PW.some(function(x){return nk(x.n)===nk(f.n)})){m.textContent="Ten gracz jest już na liście.";return}
+    PW.push({n:f.n,z:f.z});m.textContent="";$("#pw-n").value="";rysujPw();zmianaBazy()};
+  $("#pw-n").addEventListener("keydown",function(ev){if(ev.key==="Enter")$("#pw-dodaj").click()});
   ["s1","fs"].forEach(function(e){
     $("#wd-dodaj-"+e).onclick=function(){var v=$("#wd-n-"+e).value.trim(),m=$("#wd-msg-"+e),DS=e==="s1"?DS1:DS2;if(!v)return;
       var f=DS.filter(function(x){return nk(x.n)===nk(v)})[0];
