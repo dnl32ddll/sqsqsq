@@ -1,13 +1,27 @@
 {
   "linki": {
     "EU1": [
-      "pdceuqs26s1e1"
+      "pdceuqs26s1e1",
+      "pdceuqs26s1e2",
+      "pdceuqs26s1e3"
     ],
-    "EUF": [],
+    "EUF": [
+      "pdceuqs26fse1",
+      "pdceuqs26fse2",
+      "pdceuqs26fse3",
+      "pdceuqs26fse4"
+    ],
     "UK1": [
-      "pdcukqs26s1e1"
+      "pdcukqs26s1e1",
+      "pdcukqs26s1e2",
+      "pdcukqs26s1e3"
     ],
-    "UKF": []
+    "UKF": [
+      "pdcukqs26fse1",
+      "pdcukqs26fse2",
+      "pdcukqs26fse3",
+      "pdcukqs26fse4"
+    ]
   },
   "rundy": {
     "EU": [
@@ -27,6 +41,18 @@
   },
   "odFinal": 128,
   "kartaOd": "final",
+  "wycofani": [
+    {
+      "n": "Michael Kloenhammer",
+      "z": "EU",
+      "e": "s1"
+    },
+    {
+      "n": "Paul Krohne",
+      "z": "EU",
+      "e": "s1"
+    }
+  ],
   "awansRank": {
     "EU": 54,
     "UK": 47
@@ -178,5 +204,5 @@
       "a": "Wojciech Brulinski"
     }
   ],
-  "zmieniono": "2026-12-30T02:43:42.024Z"
+  "zmieniono": "2026-12-30T04:12:03.746Z"
 }
