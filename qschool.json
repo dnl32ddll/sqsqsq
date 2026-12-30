@@ -1,11 +1,27 @@
 {
   "linki": {
     "EU1": [
-      "pdceuqs26s1e1"
+      "pdceuqs26s1e1",
+      "pdceuqs26s1e2",
+      "pdceuqs26s1e3"
     ],
-    "EUF": [],
-    "UK1": [],
-    "UKF": []
+    "EUF": [
+      "pdceuqs26fse1",
+      "pdceuqs26fse2",
+      "pdceuqs26fse3",
+      "pdceuqs26fse4"
+    ],
+    "UK1": [
+      "pdcukqs26s1e1",
+      "pdcukqs26s1e2",
+      "pdcukqs26s1e3"
+    ],
+    "UKF": [
+      "pdcukqs26fse1",
+      "pdcukqs26fse2",
+      "pdcukqs26fse3",
+      "pdcukqs26fse4"
+    ]
   },
   "rundy": {
     "EU": [
@@ -171,5 +187,5 @@
       "a": "Wojciech Brulinski"
     }
   ],
-  "zmieniono": "2026-12-30T01:12:48.830Z"
+  "zmieniono": "2026-12-30T01:37:33.495Z"
 }
