@@ -107,7 +107,7 @@ function nazw(s){ // "Nazwisko, Imię" -> "Imię Nazwisko"
 function nk(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l").replace(/[^a-z0-9]+/g," ").split(" ").filter(Boolean).sort().join(" ")}
 var PLM={},PLN=0;
 var WYC={s1:{},fs:{}};function wyc(n,e){return !!WYC[e||"s1"][nk(n)]}
-function budujPLM(){WYC={s1:{},fs:{}};(cfg.wyc||[]).forEach(function(p){WYC[p.e==='fs'?'fs':'s1'][nk(p.n)]=p});PLM={};PLN=0;(cfg.gracze||[]).forEach(function(p){var o={n:p.n,z:p.z,h:!!p.h};PLN++;PLM[nk(p.n)]=o;if(p.a)PLM[nk(p.a)]=o})}
+var PEW={};function budujPLM(){WYC={s1:{},fs:{}};PEW={};(cfg.pew||[]).forEach(function(p){PEW[nk(p.n)]=1});(cfg.wyc||[]).forEach(function(p){WYC[p.e==='fs'?'fs':'s1'][nk(p.n)]=p});PLM={};PLN=0;(cfg.gracze||[]).forEach(function(p){var o={n:p.n,z:p.z,h:!!p.h};PLN++;PLM[nk(p.n)]=o;if(p.a)PLM[nk(p.a)]=o})}
 function jestPol(nazwa,kraj){if(!PLN)return kraj==="PL";var o=PLM[nk(nazwa)];return !!o&&!o.h}
 function pokazNazw(raw){var o=PLM[nk(raw)];return o?o.n:nazw(raw)}
 function tNum(r){var m=/^T(\d+)$/.exec(String(r||""));return m?+m[1]:0}
@@ -225,6 +225,7 @@ function przelicz(){
     if(f==="fs"&&PLN){ /* awansowali z 1. etapu -> od razu na liście finałowego */
       var mf={}; ["EU","UK"].forEach(function(z){ if(F.fs[z]) Object.keys(F.fs[z].gr).forEach(function(n){mf[nk(n)]=1}) });
       (cfg.gracze||[]).forEach(function(p){ if(p.h||p.s==="fs") return; var kk=nk(p.n); if(mf[kk]||(p.a&&mf[nk(p.a)])) return;
+        if((PEW[kk]||(p.a&&PEW[nk(p.a)]))&&!wyc(p.n)){ mf[kk]=1; var Y=F.fs[p.z]=F.fs[p.z]||{kol:[],gr:{}}; Y.gr["\u0001"+kk]={imie:p.n,w:{},pkt:0,lw:0,ll:0,key:"\u0001"+kk,rk:p.z+"|fs",pre:1}; return; } /* pewny awans wpisany ręcznie */
         ["EU","UK"].forEach(function(z){ if(!F.s1[z]||mf[kk]) return;
           Object.keys(F.s1[z].gr).forEach(function(n){ var g=F.s1[z].gr[n]; if(mf[kk]||wyc(g.imie)) return; if(!g.q&&!(s1Koniec(F,z)&&strefyRank(F,z,"s1").zk[n]===1)) return; if(nk(g.imie)===kk||(p.a&&nk(g.imie)===nk(p.a))||nk(n)===kk){
             mf[kk]=1; var X=F.fs[z]=F.fs[z]||{kol:[],gr:{}}; X.gr["\u0001"+kk]={imie:p.n,w:{},pkt:0,lw:0,ll:0,key:"\u0001"+kk,rk:z+"|fs",pre:1} } }) }) });
@@ -471,6 +472,7 @@ function normCfg(c){
   o.gracze=(Array.isArray(c.gracze)?c.gracze:[]).slice(0,400).map(function(x){x=x||{};return {n:String(x.n||"").trim().slice(0,80),z:x.z==="UK"?"UK":"EU",a:String(x.a||"").trim().slice(0,80),h:x.ukryty===true,s:x.start==="fs"?"fs":"s1"}}).filter(function(x){return x.n});
   o.dni=(Array.isArray(c.dni)?c.dni:[]).slice(0,600).map(function(x){x=x||{};return {n:String(x.n||'').trim().slice(0,80),e:x.e==='fs'?'fs':'s1',d:Math.max(1,Math.min(4,+x.d||1)),t:/^(nie|o|s|w)$/.test(x.t)?x.t:'nie',x:String(x.x||'').trim().slice(0,8)}}).filter(function(x){return x.n});
   o.awansRank={EU:Math.max(0,Math.min(200,+(c.awansRank&&c.awansRank.EU)||0)),UK:Math.max(0,Math.min(200,+(c.awansRank&&c.awansRank.UK)||0))};
+  o.pew=(Array.isArray(c.pewni)?c.pewni:[]).slice(0,200).map(function(x){x=x||{};return {n:String(x.n||'').trim().slice(0,80),z:x.z==='UK'?'UK':'EU'}}).filter(function(x){return x.n});
   o.wyc=(Array.isArray(c.wycofani)?c.wycofani:[]).slice(0,200).map(function(x){x=x||{};return {n:String(x.n||'').trim().slice(0,80),z:x.z==='UK'?'UK':'EU',e:x.e==='fs'?'fs':'s1'}}).filter(function(x){return x.n});
   o.karta=c.kartaOd==="zwyciestwo"?"zwyciestwo":"final"; o.kartyRanking=c.kartyRanking==="teraz"?"teraz":"auto";
   o.odFinal=(+c.odFinal===64)?64:128;o.odswiez=c.odswiez===true;
