@@ -106,8 +106,8 @@ function nazw(s){ // "Nazwisko, Imię" -> "Imię Nazwisko"
 /* baza polskich graczy (z panelu): klucz nazwiska = małe litery bez polskich znaków, słowa posortowane (kolejność imienia i nazwiska bez znaczenia) */
 function nk(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l").replace(/[^a-z0-9]+/g," ").split(" ").filter(Boolean).sort().join(" ")}
 var PLM={},PLN=0;
-var WYC={};function wyc(n){return !!WYC[nk(n)]}
-function budujPLM(){WYC={};(cfg.wyc||[]).forEach(function(p){WYC[nk(p.n)]=p});PLM={};PLN=0;(cfg.gracze||[]).forEach(function(p){var o={n:p.n,z:p.z,h:!!p.h};PLN++;PLM[nk(p.n)]=o;if(p.a)PLM[nk(p.a)]=o})}
+var WYC={s1:{},fs:{}};function wyc(n,e){return !!WYC[e||"s1"][nk(n)]}
+function budujPLM(){WYC={s1:{},fs:{}};(cfg.wyc||[]).forEach(function(p){WYC[p.e==='fs'?'fs':'s1'][nk(p.n)]=p});PLM={};PLN=0;(cfg.gracze||[]).forEach(function(p){var o={n:p.n,z:p.z,h:!!p.h};PLN++;PLM[nk(p.n)]=o;if(p.a)PLM[nk(p.a)]=o})}
 function jestPol(nazwa,kraj){if(!PLN)return kraj==="PL";var o=PLM[nk(nazwa)];return !!o&&!o.h}
 function pokazNazw(raw){var o=PLM[nk(raw)];return o?o.n:nazw(raw)}
 function tNum(r){var m=/^T(\d+)$/.exec(String(r||""));return m?+m[1]:0}
@@ -209,7 +209,7 @@ function przelicz(){
   stan.ev.forEach(function(e){ var f=e.etap||faza(e.el,e.kod), kk=e.strefa+"|"+f; e.live.forEach(function(m){ [m.hc,m.ac].forEach(function(n){ if(n)(LV[kk]=LV[kk]||{})[n]=1 }) }) });
   Object.keys(R).forEach(function(k){
     QN[k]=Object.keys(R[k]).filter(function(n){return R[k][n].q}).length;
-    WQ[k]=Object.keys(R[k]).filter(function(n){return R[k][n].q&&wyc(n)}).length;
+    WQ[k]=Object.keys(R[k]).filter(function(n){return R[k][n].q&&wyc(n,k.split("|")[1])}).length;
     var arr=Object.keys(R[k]).map(function(n){return R[k][n]}).filter(function(o){return !o.q});
     arr.sort(function(a,b){return b.pkt-a.pkt||(b.lw-b.ll)-(a.lw-a.ll)||b.lw-a.lw||b.avg-a.avg});
     var tot=arr.length;RANK[k]=arr;
@@ -288,14 +288,15 @@ function kartyHTML(F){
   ["EU","UK"].forEach(function(z){
     var L=K[z].sort(function(a,b){return a.d-b.d||a.o-b.o});
     var rkOk=etapFinalKoniec(z);
-    var rk=rkOk?((F&&F.RANK||{})[z+"|fs"]||[]).slice(0,N[z]).map(function(o){return {n:o.nm,c:o.c,r:1}}):[];
+    var tg=N[z]+(((F&&F.WQ)||{})[z+"|fs"]||0), rk=[];
+    if(rkOk){ var cc=0; ((F&&F.RANK||{})[z+"|fs"]||[]).some(function(o){ if(wyc(o.nm,"fs")){rk.push({n:o.nm,c:o.c,r:1,w:1});return false} if(cc>=tg) return true; cc++; rk.push({n:o.nm,c:o.c,r:1}); return false }) }
     var DT=DATY.fs.length*(ktT()===4?2:1), pust=Math.max(0,DT-L.length), nd=L.length;
     L=L.concat(rk);
-    h+='<div class="awk"><div class="awh">'+z+' <span class="mm">'+L.length+'/'+((DATY.fs.length)*(ktT()===4?2:1)+N[z])+'</span></div>';
+    h+='<div class="awk"><div class="awh">'+z+' <span class="mm">'+L.filter(function(x){return !x.w&&!wyc(x.n,"fs")}).length+'/'+((DATY.fs.length)*(ktT()===4?2:1)+N[z])+'</span></div>';
     L.forEach(function(x,i){ if(i===nd) for(var j=0;j<pust;j++) h+='<div class="awr mm">–</div>';
-      var pp=jestPol(x.n,x.c);h+='<div class="awr'+(pp?" pl2":"")+'">'+flaga(pp?"PL":x.c)+esc(pokazNazw(x.n))+(x.r?'<span class="rk">ranking</span>':'')+'</div>'});
+      var pp=jestPol(x.n,x.c),wy=x.w||wyc(x.n,"fs");h+='<div class="awr'+(pp?" pl2":"")+(wy?" wyc":"")+'"'+(wy?' title="Wycofał się"':'')+'>'+flaga(pp?"PL":x.c)+esc(pokazNazw(x.n))+(x.r?'<span class="rk">ranking</span>':'')+'</div>'});
     if(L.length<=nd) for(var j=0;j<pust;j++) h+='<div class="awr mm">–</div>';
-    if(N[z]&&!rkOk) h+='<div class="awr mm">+'+N[z]+' z rankingu – po zakończeniu etapu</div>';
+    if(N[z]&&!rkOk) h+='<div class="awr mm">+'+tg+' z rankingu – po zakończeniu etapu</div>';
     h+='</div>';
   });
   return h+'</div>';
@@ -309,8 +310,8 @@ function nm(n){n=String(n||"");var i=n.indexOf(" ");if(i<1)return esc(n);return 
 var LF=null, ZRC={};
 function strefyRank(F,z,f){ /* strefa premiowana dla każdego wiersza rankingu, z uwzględnieniem wycofanych: ich miejsca przejmują kolejni */
   var k=z+"|"+f; if(ZRC[k]) return ZRC[k];
-  var A=F.RANK[k]||[], SK=strefaKart(F,z,f), wq=f==="s1"?((F.WQ||{})[k]||0):0, NK=SK.NK?SK.NK+wq:0, RD=SK.RD, w={}, nw=0;
-  A.forEach(function(o){ if(f==="s1"&&wyc(o.nm)){w[o.nm]=1;nw++} });
+  var A=F.RANK[k]||[], SK=strefaKart(F,z,f), wq=((F.WQ||{})[k]||0), NK=SK.NK?SK.NK+wq:0, RD=SK.RD, w={}, nw=0;
+  A.forEach(function(o){ if(wyc(o.nm,f)){w[o.nm]=1;nw++} });
   var zk={}; A.forEach(function(o){ var wb=0; if(nw) A.forEach(function(p){ if(w[p.nm]&&p.poz<o.poz) wb++ }); var ef=o.poz-wb;
     zk[o.nm]=NK&&ef<=NK?1:(NK&&RD&&ef<=NK+RD?2:0) });
   return ZRC[k]={zk:zk,w:w,nw:nw,wq:wq,NK:NK,RD:RD};
@@ -394,7 +395,7 @@ function tabela(X,z,f,pusta){
   var h='<table><thead><tr><th>Zawodnik</th>'+dni.map(function(x){return '<th class="c dg">'+etDnia(f,x.d)+'</th>'}).join("")+'<th class="c">Pkt</th><th class="c">Legi</th><th class="c" title="Miejsce w rankingu etapu w tej strefie (bez zawodników, którzy już awansowali)">Poz.</th></tr></thead><tbody>';
   X.lista.forEach(function(g){
     var kk=f+"|"+z+"|"+g.key, otw=!!stan.open[kk];
-    h+='<tr class="pl" data-k="'+encodeURIComponent(kk)+'"><td class="n"><span class="car">'+(otw?"▾":"▸")+'</span>'+(f==="s1"&&wyc(g.imie)?'<s class="wyc" title="Wycofał się">'+esc(g.imie)+'</s>':esc(g.imie))+(Object.keys(g.w).some(function(k){return g.w[k].k==="l"||g.w[k].k==="s"})?'<span class="pt" title="W grze">●</span>':'')+'</td>'+dni.map(function(dd){
+    h+='<tr class="pl" data-k="'+encodeURIComponent(kk)+'"><td class="n"><span class="car">'+(otw?"▾":"▸")+'</span>'+(wyc(g.imie,f)?'<s class="wyc" title="Wycofał się">'+esc(g.imie)+'</s>':esc(g.imie))+(Object.keys(g.w).some(function(k){return g.w[k].k==="l"||g.w[k].k==="s"})?'<span class="pt" title="W grze">●</span>':'')+'</td>'+dni.map(function(dd){
       var k=dd.k, x=k&&g.w[k.kod]; /* dane z DartConnecta zawsze mają pierwszeństwo przed ręcznymi oznaczeniami */
       if(x) return '<td class="c"><span class="b '+x.k+'" title="'+esc(x.d||"")+'">'+esc(x.t)+'</span></td>';
       if(k&&k.done) return '<td class="c"><span class="b x">–</span></td>';
@@ -437,8 +438,8 @@ function rysuj(){
       e.zak.concat(e.live).forEach(function(m){ [["hc","hic"],["ac","aic"]].forEach(function(p){ var n=m[p[0]]; if(!n) return; var kk=nk(n), o=PLM[kk];
         if(o&&o.h) OB[kk]=OB[kk]||{n:o.n,t:"ukryty",z:e.strefa,f:f};
         else if(!o&&m[p[1]]==="PL") OB[kk]=OB[kk]||{n:nazw(n),t:"nowy",z:e.strefa,f:f} }) }) });
-    var S1={}; stan.ev.forEach(function(e){ if((e.etap||faza(e.el,e.kod))!=="s1") return; e.zak.concat(e.live).forEach(function(m){ [["hc","hic"],["ac","aic"]].forEach(function(p){ var n=m[p[0]]; if(n&&!S1[nk(n)]) S1[nk(n)]={n:pokazNazw(n),c:m[p[1]]||"",z:e.strefa} }) }) });
-    parent.postMessage({lnd:"dni",s1:Object.keys(S1).map(function(k){return S1[k]}),lista:DL,ostrz:DW,obce:Object.keys(OB).map(function(k){return OB[k]})},location.origin) }catch(e){ try{parent.postMessage({lnd:"dni",err:String(e&&e.message||e)},location.origin)}catch(e2){} }
+    var S1={}, S2={}; stan.ev.forEach(function(e){ var ff=e.etap||faza(e.el,e.kod), T=ff==="s1"?S1:S2; e.zak.concat(e.live).forEach(function(m){ [["hc","hic"],["ac","aic"]].forEach(function(p){ var n=m[p[0]]; if(n&&!T[nk(n)]) T[nk(n)]={n:pokazNazw(n),c:m[p[1]]||"",z:e.strefa} }) }) });
+    parent.postMessage({lnd:"dni",s1:Object.keys(S1).map(function(k){return S1[k]}),fs:Object.keys(S2).map(function(k){return S2[k]}),lista:DL,ostrz:DW,obce:Object.keys(OB).map(function(k){return OB[k]})},location.origin) }catch(e){ try{parent.postMessage({lnd:"dni",err:String(e&&e.message||e)},location.origin)}catch(e2){} }
 }
 function postWys(){try{var b=document.body,cs=getComputedStyle(b),h=Math.ceil(b.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0));parent.postMessage({lnd:"wys",h:h},"*")}catch(e){}}
 function pobierz(kod){
@@ -459,7 +460,7 @@ function normCfg(c){
   o.gracze=(Array.isArray(c.gracze)?c.gracze:[]).slice(0,400).map(function(x){x=x||{};return {n:String(x.n||"").trim().slice(0,80),z:x.z==="UK"?"UK":"EU",a:String(x.a||"").trim().slice(0,80),h:x.ukryty===true,s:x.start==="fs"?"fs":"s1"}}).filter(function(x){return x.n});
   o.dni=(Array.isArray(c.dni)?c.dni:[]).slice(0,600).map(function(x){x=x||{};return {n:String(x.n||'').trim().slice(0,80),e:x.e==='fs'?'fs':'s1',d:Math.max(1,Math.min(4,+x.d||1)),t:/^(nie|o|s|w)$/.test(x.t)?x.t:'nie',x:String(x.x||'').trim().slice(0,8)}}).filter(function(x){return x.n});
   o.awansRank={EU:Math.max(0,Math.min(200,+(c.awansRank&&c.awansRank.EU)||0)),UK:Math.max(0,Math.min(200,+(c.awansRank&&c.awansRank.UK)||0))};
-  o.wyc=(Array.isArray(c.wycofani)?c.wycofani:[]).slice(0,200).map(function(x){x=x||{};return {n:String(x.n||'').trim().slice(0,80),z:x.z==='UK'?'UK':'EU'}}).filter(function(x){return x.n});
+  o.wyc=(Array.isArray(c.wycofani)?c.wycofani:[]).slice(0,200).map(function(x){x=x||{};return {n:String(x.n||'').trim().slice(0,80),z:x.z==='UK'?'UK':'EU',e:x.e==='fs'?'fs':'s1'}}).filter(function(x){return x.n});
   o.karta=c.kartaOd==="zwyciestwo"?"zwyciestwo":"final"; o.kartyRanking=c.kartyRanking==="teraz"?"teraz":"auto";
   o.odFinal=(+c.odFinal===64)?64:128;o.odswiez=c.odswiez===true;
   o.tytul=(c.tytul==null)?"PDC Q-School – Polacy":String(c.tytul);
