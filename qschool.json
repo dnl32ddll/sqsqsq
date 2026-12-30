@@ -42,7 +42,14 @@
   "odFinal": 128,
   "kartaOd": "final",
   "kartyRanking": "auto",
-  "dni": [],
+  "dni": [
+    {
+      "n": "Sebastian Steyer",
+      "e": "fs",
+      "d": 1,
+      "t": "nie"
+    }
+  ],
   "tytul": "Wyniki, punkty, ranking",
   "gracze": [
     {
@@ -58,14 +65,12 @@
     {
       "n": "Dawid Stępień",
       "z": "EU",
-      "a": "Dawid Stepien",
-      "ukryty": true
+      "a": "Dawid Stepien"
     },
     {
       "n": "Filip Bereza",
       "z": "EU",
-      "a": "Filip Bereza",
-      "ukryty": true
+      "a": "Filip Bereza"
     },
     {
       "n": "Jakub Janaszkiewicz",
@@ -75,14 +80,12 @@
     {
       "n": "Kamil Janowicz",
       "z": "EU",
-      "a": "Kamil Janowicz",
-      "ukryty": true
+      "a": "Kamil Janowicz"
     },
     {
       "n": "Krzysztof Gierach",
       "z": "EU",
-      "a": "Krzysztof Gierach",
-      "ukryty": true
+      "a": "Krzysztof Gierach"
     },
     {
       "n": "Krzysztof Kciuk",
@@ -92,24 +95,24 @@
     {
       "n": "Krzysztof Lis",
       "z": "EU",
-      "a": "Krzysztof Lis",
-      "ukryty": true
+      "a": "Krzysztof Lis"
     },
     {
       "n": "Kuba Łokietek",
       "z": "EU",
-      "a": "Jakub Lokietek"
+      "a": "Jakub Lokietek",
+      "ukryty": true
     },
     {
       "n": "Łukasz Karcz",
       "z": "EU",
-      "a": "Lukasz Karcz",
-      "ukryty": true
+      "a": "Lukasz Karcz"
     },
     {
       "n": "Łukasz Wacławski",
       "z": "EU",
-      "a": "Lukasz Waclawski"
+      "a": "Lukasz Waclawski",
+      "ukryty": true
     },
     {
       "n": "Maciej Łuczak",
@@ -119,14 +122,12 @@
     {
       "n": "Marcin Słomski",
       "z": "EU",
-      "a": "Marcin Slomski",
-      "ukryty": true
+      "a": "Marcin Slomski"
     },
     {
       "n": "Mateusz Sawczyn",
       "z": "EU",
-      "a": "Mateusz Sawczyn",
-      "ukryty": true
+      "a": "Mateusz Sawczyn"
     },
     {
       "n": "Mikołaj Kaczmarczyk",
@@ -146,13 +147,13 @@
     {
       "n": "Pawel Styczyński",
       "z": "EU",
-      "a": "Pawel Styczynski",
-      "ukryty": true
+      "a": "Pawel Styczynski"
     },
     {
       "n": "Radek Szagański",
       "z": "EU",
-      "a": "Radek Szaganski"
+      "a": "Radek Szaganski",
+      "start": "fs"
     },
     {
       "n": "Sebastian Steyer",
@@ -162,8 +163,7 @@
     {
       "n": "Sławomir Dziewulski",
       "z": "EU",
-      "a": "Slawomir Dziewulski",
-      "ukryty": true
+      "a": "Slawomir Dziewulski"
     },
     {
       "n": "Stanisław Wiszowaty",
@@ -173,12 +173,14 @@
     {
       "n": "Tomasz Pijanowski",
       "z": "EU",
-      "a": "Tomasz Pijanowski"
+      "a": "Tomasz Pijanowski",
+      "ukryty": true
     },
     {
       "n": "Tytus Kanik",
       "z": "EU",
       "a": "Tytus Kanik",
+      "ukryty": true,
       "start": "fs"
     },
     {
@@ -187,5 +189,5 @@
       "a": "Wojciech Brulinski"
     }
   ],
-  "zmieniono": "2026-12-30T01:37:33.495Z"
+  "zmieniono": "2026-12-30T01:40:16.903Z"
 }
