@@ -255,7 +255,8 @@ function awansHTML(){
   });
   var nd=(DATY.s1||[]).length||3;
   if(!stan.ad){stan.ad=1;for(var i=1;i<=nd;i++){if(AW[i]){stan.ad=i;break}}}
-  var h='<h2>Awans do etapu finałowego</h2><div class="tabs ad">';
+  var anyW=false; Object.keys(AW).forEach(function(d){ ["EU","UK"].forEach(function(z){ ((AW[d]||{})[z]||[]).forEach(function(x){ if(wyc(x.n)) anyW=true }) }) });
+  var h='<h2>Awans do etapu finałowego</h2>'+(anyW?'<div class="rkn">Przekreśleni gracze wycofali się z turnieju – ich miejsca przejmują kolejni w rankingu.</div>':'')+'<div class="tabs ad">';
   for(var d=1;d<=nd;d++) h+='<button data-ad="'+d+'" class="'+(stan.ad===d?"on":"")+'">'+etDnia("s1",d)+'</button>';
   h+='</div><div class="aw">';
   ["EU","UK"].forEach(function(z){
@@ -284,7 +285,8 @@ function kartyHTML(F){
     e.zak.forEach(function(m){ if(tNum(m.r)!==ktT()) return; var w=zwyc(m); if(!w) return;
       var h=w==="h"; K[e.strefa].push({n:m[h?"hc":"ac"],c:m[h?"hic":"aic"],d:d,o:+m.ro||0}); });
   });
-  var h='<h2>Zdobywcy kart PDC</h2><div class="aw" style="margin-top:8px">';
+  var anyW=false; ["EU","UK"].forEach(function(z){ K[z].forEach(function(x){ if(wyc(x.n,"fs")) anyW=true }) });
+  var h='<h2>Zdobywcy kart PDC</h2>'+(anyW?'<div class="rkn" style="margin-top:6px">Przekreśleni gracze wycofali się z turnieju – ich karty przejmują kolejni w rankingu.</div>':'')+'<div class="aw" style="margin-top:8px">';
   ["EU","UK"].forEach(function(z){
     var L=K[z].sort(function(a,b){return a.d-b.d||a.o-b.o});
     var rkOk=etapFinalKoniec(z);
@@ -335,7 +337,7 @@ function rankingHTML(F){
   var leg='';
   if(NK) leg='<div class="rkn rkk"><span class="kz1">'+(f==="fs"?"karta":"awans")+'</span> pierwsze '+NK+' miejsc z rankingu premiowane '+(f==="fs"?"kartą":"awansem")+(RD?' · <span class="kz2">szansa</span> miejsca '+(NK+1)+'–'+(NK+RD)+': do rozdania '+(f==="fs"?"są jeszcze karty bezpośrednie":"są jeszcze awanse bezpośrednie")+' ('+RD+'), więc ranking się przesunie':'')+'.</div>';
   h+=leg;
-  if(SR.nw||SR.wq) h+='<div class="rkn">Przekreśleni gracze wycofali się z turnieju – ich miejsca przejmują kolejni w rankingu.</div>';
+  if(SR.nw) h+='<div class="rkn">Przekreśleni gracze wycofali się z turnieju – ich miejsca przejmują kolejni w rankingu.</div>';
   var rows=A.map(function(o){o._pl=jestPol(o.nm,o.c);return o});
   var V=pl?rows.filter(function(o){return o._pl}):rows, S=V.slice(0,lim);
   h+='<div class="rks"><table class="rkt"><thead><tr><th class="c">Poz.</th><th>Zawodnik</th><th class="c">Pkt</th><th class="c">Legi</th></tr></thead><tbody>';
