@@ -204,11 +204,19 @@ function przelicz(){
     var tot=arr.length;RANK[k]=arr;
     arr.forEach(function(o,i){ if(i&&arr[i-1].pkt===o.pkt&&arr[i-1].lw-arr[i-1].ll===o.lw-o.ll&&arr[i-1].lw===o.lw&&Math.abs(arr[i-1].avg-o.avg)<1e-9){o.poz=arr[i-1].poz;o.rem=true;arr[i-1].rem=true}else o.poz=i+1; o.tot=tot;});
   });
-  /* gracze z bazy (zaznaczeni „Pokaż”) są na liście obu etapów w swojej strefie, także bez żadnego meczu */
+  /* gracze z bazy (zaznaczeni „Pokaż”) są na liście etapu, od którego startują, w swojej strefie – także bez żadnego meczu; po awansie z 1. etapu trafiają też do finałowego */
   if(PLN) ["s1","fs"].forEach(function(f){ var maja={}; ["EU","UK"].forEach(function(z){ if(F[f][z]) Object.keys(F[f][z].gr).forEach(function(n){maja[nk(n)]=1}) });
-    (cfg.gracze||[]).forEach(function(p){ if(p.h) return; var kk=nk(p.n); if(maja[kk]||(p.a&&maja[nk(p.a)])) return; maja[kk]=1;
+    (cfg.gracze||[]).forEach(function(p){ if(p.h||p.s!==f) return; var kk=nk(p.n); if(maja[kk]||(p.a&&maja[nk(p.a)])) return; maja[kk]=1;
       var X=F[f][p.z]=F[f][p.z]||{kol:[],gr:{}}; X.gr["\u0001"+kk]={imie:p.n,w:{},pkt:0,lw:0,ll:0,key:"\u0001"+kk,rk:p.z+"|"+f,pre:1}; }); });
-  ["s1","fs"].forEach(function(f){ Object.keys(F[f]).forEach(function(z){ var X=F[f][z];
+  ["s1","fs"].forEach(function(f){
+    if(f==="fs"&&PLN){ /* awansowali z 1. etapu -> od razu na liście finałowego */
+      var mf={}; ["EU","UK"].forEach(function(z){ if(F.fs[z]) Object.keys(F.fs[z].gr).forEach(function(n){mf[nk(n)]=1}) });
+      (cfg.gracze||[]).forEach(function(p){ if(p.h||p.s==="fs") return; var kk=nk(p.n); if(mf[kk]||(p.a&&mf[nk(p.a)])) return;
+        ["EU","UK"].forEach(function(z){ if(!F.s1[z]||mf[kk]) return;
+          Object.keys(F.s1[z].gr).forEach(function(n){ var g=F.s1[z].gr[n]; if(!g.q||mf[kk]) return; if(nk(g.imie)===kk||(p.a&&nk(g.imie)===nk(p.a))||nk(n)===kk){
+            mf[kk]=1; var X=F.fs[z]=F.fs[z]||{kol:[],gr:{}}; X.gr["\u0001"+kk]={imie:p.n,w:{},pkt:0,lw:0,ll:0,key:"\u0001"+kk,rk:z+"|fs",pre:1} } }) }) });
+    }
+    Object.keys(F[f]).forEach(function(z){ var X=F[f][z];
     Object.keys(X.gr).forEach(function(n){var g=X.gr[n],o=(R[g.rk]||{})[g.key]; if(!o){g.q=0;g.avg=0;return} g.q=o.q;g.poz=o.poz;g.tot=o.tot;g.rem=o.rem;g.avg=o.avg;});
     X.kol.sort(function(a,b){return a.dzien-b.dzien});
     X.lista=Object.keys(X.gr).map(function(n){return X.gr[n]}).map(function(g){
@@ -336,7 +344,7 @@ function normCfg(c){
   ["EU","UK"].forEach(function(z){var r=(c.rundy&&c.rundy[z])||[];
     o.rundy[z]=[0,1,2].map(function(i){var x=String(r[i]||"auto");return /^(auto|512|256|128|64|32)$/.test(x)?x:"auto"});
     o.karty[z]=Math.max(0,Math.min(64,+(c.karty&&c.karty[z])||0))});
-  o.gracze=(Array.isArray(c.gracze)?c.gracze:[]).slice(0,400).map(function(x){x=x||{};return {n:String(x.n||"").trim().slice(0,80),z:x.z==="UK"?"UK":"EU",a:String(x.a||"").trim().slice(0,80),h:x.ukryty===true}}).filter(function(x){return x.n});
+  o.gracze=(Array.isArray(c.gracze)?c.gracze:[]).slice(0,400).map(function(x){x=x||{};return {n:String(x.n||"").trim().slice(0,80),z:x.z==="UK"?"UK":"EU",a:String(x.a||"").trim().slice(0,80),h:x.ukryty===true,s:x.start==="fs"?"fs":"s1"}}).filter(function(x){return x.n});
   o.odFinal=(+c.odFinal===64)?64:128;o.odswiez=c.odswiez===true;
   o.tytul=(c.tytul==null)?"PDC Q-School – Polacy":String(c.tytul);
   return o;
