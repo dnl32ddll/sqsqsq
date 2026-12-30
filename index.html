@@ -55,7 +55,7 @@ tr.det td{background:#070e1c;padding:3px 10px 6px 22px;border-left:3px solid var
 .tabs.ad{margin:8px 0}.tabs.ad button.on{background:#231c0a;border-color:var(--y);color:var(--y)}.tabs.ad button{padding:4px 12px}
 .aw{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.aw{grid-template-columns:1fr}}
 .awk{background:var(--k);border:1px solid var(--l)}.awh{background:#070e1c;padding:5px 10px;font:600 11px var(--f);letter-spacing:.06em;color:var(--m);border-bottom:1px solid var(--l)}
-.rkb{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.rkn{font-size:12px;color:var(--m,#8fa0bd);padding:2px 2px 8px}.rkt{width:100%;border-collapse:collapse}.rkt td.n{font-size:13px}.rkt tr.rkp td{background:rgba(214,22,63,.14);font-weight:600}.rkf{font-size:11px;padding:6px 2px 0;opacity:.85}.rks{max-height:430px;overflow-y:auto;border:1px solid var(--l);border-top:0;overscroll-behavior:contain}.rks .rkt{border:0}.rks th{position:sticky;top:0;z-index:1}.rka{font:400 11px var(--f);font-style:normal;color:var(--m,#8fa0bd);margin-left:3px}
+.rkb{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.rkn{font-size:12px;color:var(--m,#8fa0bd);padding:2px 2px 8px}.rkt{width:100%;border-collapse:collapse}.rkt td.n{font-size:13px}.rkt tr.rkp td{background:rgba(214,22,63,.26);font-weight:700;color:#fff;border-bottom-color:rgba(214,22,63,.45)}.rkt tr.rkp td:first-child{box-shadow:inset 4px 0 0 #d6163f}.rkt tr.rkp .rka{color:#ffd3dc}.rkf{font-size:11px;padding:6px 2px 0;opacity:.85}.rks{max-height:430px;overflow-y:auto;border:1px solid var(--l);border-top:0;overscroll-behavior:contain}.rks .rkt{border:0}.rks th{position:sticky;top:0;z-index:1}.rka{font:400 11px var(--f);font-style:normal;color:var(--m,#8fa0bd);margin-left:3px}
 .awr{padding:3px 10px;font-size:13px;border-bottom:1px solid #131e33;border-left:3px solid var(--ac)}.awr:last-child{border-bottom:0}
 .rk{float:right;color:var(--m);font-size:11px;font-weight:400}
 .awr.pl2{font-weight:600;background:rgba(214,22,63,.14)}
@@ -202,7 +202,8 @@ function przelicz(){
       (g.mm=g.mm||{})[e.kod]=per[n].filter(function(x){return !x.live}).sort(function(a,b){return tNum(b.r)-tNum(a.r)||(+a.ro||0)-(+b.ro||0)});
     });
   });
-  var RANK={},QN={};
+  var RANK={},QN={},LV={};
+  stan.ev.forEach(function(e){ var f=e.etap||faza(e.el,e.kod), kk=e.strefa+"|"+f; e.live.forEach(function(m){ [m.hc,m.ac].forEach(function(n){ if(n)(LV[kk]=LV[kk]||{})[n]=1 }) }) });
   Object.keys(R).forEach(function(k){
     QN[k]=Object.keys(R[k]).filter(function(n){return R[k][n].q}).length;
     var arr=Object.keys(R[k]).map(function(n){return R[k][n]}).filter(function(o){return !o.q});
@@ -231,7 +232,7 @@ function przelicz(){
       g.adv=adv;g.best=best;g.n=n;return g;
     }).sort(function(a,b){return (b.q?1:0)-(a.q?1:0)||b.pkt-a.pkt||(b.lw-b.ll)-(a.lw-a.ll)||b.lw-a.lw||b.avg-a.avg||b.adv-a.adv||a.best-b.best||a.imie.localeCompare(b.imie,"pl")});
   });});
-  F.RANK=RANK;F.QN=QN;
+  F.RANK=RANK;F.QN=QN;F.LV=LV;
   return F;
 }
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -307,13 +308,13 @@ function rankingHTML(F){
    +'<div class="rkb"><div class="tabs ad">'+zs.map(function(x){return '<button data-rz="'+x+'" class="'+(z===x?"on":"")+'">'+(x==="EU"?"Europa (EU)":"Wielka Brytania (UK)")+'</button>'}).join("")+'</div>'
    +'<div class="tabs ad">'+[[0,"Wszyscy"],[1,"Tylko Polacy"]].map(function(x){return '<button data-rp="'+x[0]+'" class="'+((+pl)===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div></div>';
   var qn=(F.QN||{})[k]||0;
-  h+='<div class="rkn">Z rankingu wyłączono graczy, którzy już '+(f==="s1"?"awansowali do etapu finałowego":"zdobyli kartę PDC")+' ('+qn+'). Ranking liczony tylko z zakończonych meczów, na bieżąco.</div>';
+  h+='<div class="rkn">Z rankingu wyłączono graczy, którzy już '+(f==="s1"?"awansowali do etapu finałowego":"zdobyli kartę PDC")+' ('+qn+'). Ranking liczony tylko z zakończonych meczów, na bieżąco. <span class="pt">●</span> – gra teraz.</div>';
   if(!A.length) return h+'<div class="p">Brak zakończonych meczów w tej strefie.</div>';
   var rows=A.map(function(o){o._pl=jestPol(o.nm,o.c);return o});
   var V=pl?rows.filter(function(o){return o._pl}):rows, S=V.slice(0,lim);
   h+='<div class="rks"><table class="rkt"><thead><tr><th class="c">Poz.</th><th>Zawodnik</th><th class="c">Pkt</th><th class="c">Legi</th></tr></thead><tbody>';
   S.forEach(function(o){ var d=o.lw-o.ll;
-    h+='<tr class="'+(o._pl?"rkp":"")+'"><td class="c"><b>'+o.poz+(o.rem?'=':'')+'</b></td><td class="n">'+flaga(o._pl?"PL":o.c)+esc(o._pl?pokazNazw(o.nm):nazw(o.nm))+(o.avg>0?' <i class="rka">('+av(o.avg)+')</i>':'')+'</td><td class="c"><b>'+o.pkt+'</b></td><td class="c lg">'+o.lw+'–'+o.ll+' <span class="bl">('+(d>0?"+":"")+d+')</span></td></tr>'});
+    h+='<tr class="'+(o._pl?"rkp":"")+'"><td class="c"><b>'+o.poz+(o.rem?'=':'')+'</b></td><td class="n">'+flaga(o._pl?"PL":o.c)+esc(o._pl?pokazNazw(o.nm):nazw(o.nm))+(((F.LV||{})[k]||{})[o.nm]?'<span class="pt" title="Gra teraz">●</span>':'')+(o.avg>0?' <i class="rka">('+av(o.avg)+')</i>':'')+'</td><td class="c"><b>'+o.pkt+'</b></td><td class="c lg">'+o.lw+'–'+o.ll+' <span class="bl">('+(d>0?"+":"")+d+')</span></td></tr>'});
   h+='</tbody></table></div>';
   h+='<div class="rkn rkf">Średnia w nawiasie jest przybliżona (liczona ze średnich z meczów, ważonych liczbą legów) i może się nieznacznie różnić od średniej wyliczanej przez DartConnect.</div>';
   if(!V.length) h+='<div class="p">Brak Polaków w rankingu tej strefy.</div>';
