@@ -1,27 +1,9 @@
 {
   "linki": {
-    "EU1": [
-      "pdceuqs26s1e1",
-      "pdceuqs26s1e2",
-      "pdceuqs26s1e3"
-    ],
-    "EUF": [
-      "pdceuqs26fse1",
-      "pdceuqs26fse2",
-      "pdceuqs26fse3",
-      "pdceuqs26fse4"
-    ],
-    "UK1": [
-      "pdcukqs26s1e1",
-      "pdcukqs26s1e2",
-      "pdcukqs26s1e3"
-    ],
-    "UKF": [
-      "pdcukqs26fse1",
-      "pdcukqs26fse2",
-      "pdcukqs26fse3",
-      "pdcukqs26fse4"
-    ]
+    "EU1": [],
+    "EUF": [],
+    "UK1": [],
+    "UKF": []
   },
   "rundy": {
     "EU": [
@@ -45,7 +27,8 @@
     {
       "n": "Damian Pałaszewski",
       "z": "EU",
-      "a": "Damian Palaszewski"
+      "a": "Damian Palaszewski",
+      "ukryty": true
     },
     {
       "n": "Dawid Herberg",
@@ -55,27 +38,32 @@
     {
       "n": "Dawid Stępień",
       "z": "EU",
-      "a": "Dawid Stepien"
+      "a": "Dawid Stepien",
+      "ukryty": true
     },
     {
       "n": "Filip Bereza",
       "z": "EU",
-      "a": "Filip Bereza"
+      "a": "Filip Bereza",
+      "ukryty": true
     },
     {
       "n": "Jakub Janaszkiewicz",
       "z": "EU",
-      "a": "Jakub Janaszkiewicz"
+      "a": "Jakub Janaszkiewicz",
+      "ukryty": true
     },
     {
       "n": "Kamil Janowicz",
       "z": "EU",
-      "a": "Kamil Janowicz"
+      "a": "Kamil Janowicz",
+      "ukryty": true
     },
     {
       "n": "Krzysztof Gierach",
       "z": "EU",
-      "a": "Krzysztof Gierach"
+      "a": "Krzysztof Gierach",
+      "ukryty": true
     },
     {
       "n": "Krzysztof Kciuk",
@@ -85,34 +73,43 @@
     {
       "n": "Krzysztof Lis",
       "z": "EU",
-      "a": "Krzysztof Lis"
+      "a": "Krzysztof Lis",
+      "ukryty": true
+    },
+    {
+      "n": "Kuba Łokietek",
+      "z": "EU",
+      "a": "Jakub Lokietek"
     },
     {
       "n": "Łukasz Karcz",
       "z": "EU",
-      "a": "Lukasz Karcz"
+      "a": "Lukasz Karcz",
+      "ukryty": true
     },
     {
       "n": "Łukasz Wacławski",
       "z": "EU",
       "a": "Lukasz Waclawski",
-      "ukryty": true,
       "start": "fs"
     },
     {
       "n": "Maciej Łuczak",
       "z": "EU",
-      "a": "Maciej Luczak"
+      "a": "Maciej Luczak",
+      "ukryty": true
     },
     {
       "n": "Marcin Słomski",
       "z": "EU",
-      "a": "Marcin Slomski"
+      "a": "Marcin Slomski",
+      "ukryty": true
     },
     {
       "n": "Mateusz Sawczyn",
       "z": "EU",
-      "a": "Mateusz Sawczyn"
+      "a": "Mateusz Sawczyn",
+      "ukryty": true
     },
     {
       "n": "Mikołaj Kaczmarczyk",
@@ -132,7 +129,8 @@
     {
       "n": "Pawel Styczyński",
       "z": "EU",
-      "a": "Pawel Styczynski"
+      "a": "Pawel Styczynski",
+      "ukryty": true
     },
     {
       "n": "Radek Szagański",
@@ -147,18 +145,24 @@
     {
       "n": "Sławomir Dziewulski",
       "z": "EU",
-      "a": "Slawomir Dziewulski"
+      "a": "Slawomir Dziewulski",
+      "ukryty": true
     },
     {
       "n": "Stanisław Wiszowaty",
       "z": "EU",
-      "a": "Stanislaw Wiszowaty"
+      "a": "Stanislaw Wiszowaty",
+      "ukryty": true
+    },
+    {
+      "n": "Tomasz Pijanowski",
+      "z": "EU",
+      "a": "Tomasz Pijanowski"
     },
     {
       "n": "Tytus Kanik",
       "z": "EU",
       "a": "Tytus Kanik",
-      "ukryty": true,
       "start": "fs"
     },
     {
@@ -167,5 +171,5 @@
       "a": "Wojciech Brulinski"
     }
   ],
-  "zmieniono": "2026-12-30T00:36:32.897Z"
+  "zmieniono": "2026-12-30T00:40:55.410Z"
 }
