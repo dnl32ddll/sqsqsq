@@ -41,5 +41,131 @@
   },
   "odFinal": 128,
   "tytul": "PDC Q-School – Polacy",
-  "zmieniono": "2026-12-29T06:33:16.988Z"
+  "gracze": [
+    {
+      "n": "Damian Pałaszewski",
+      "z": "EU",
+      "a": "Damian Palaszewski"
+    },
+    {
+      "n": "Dawid Herberg",
+      "z": "EU",
+      "a": "Dawid Herberg"
+    },
+    {
+      "n": "Dawid Stępień",
+      "z": "EU",
+      "a": "Dawid Stepien"
+    },
+    {
+      "n": "Filip Bereza",
+      "z": "EU",
+      "a": "Filip Bereza"
+    },
+    {
+      "n": "Jakub Janaszkiewicz",
+      "z": "EU",
+      "a": "Jakub Janaszkiewicz"
+    },
+    {
+      "n": "Kamil Janowicz",
+      "z": "EU",
+      "a": "Kamil Janowicz"
+    },
+    {
+      "n": "Krzysztof Gierach",
+      "z": "EU",
+      "a": "Krzysztof Gierach"
+    },
+    {
+      "n": "Krzysztof Kciuk",
+      "z": "EU",
+      "a": "Krzysztof Kciuk"
+    },
+    {
+      "n": "Krzysztof Lis",
+      "z": "EU",
+      "a": "Krzysztof Lis"
+    },
+    {
+      "n": "Łukasz Karcz",
+      "z": "EU",
+      "a": "Lukasz Karcz"
+    },
+    {
+      "n": "Łukasz Wacławski",
+      "z": "EU",
+      "a": "Lukasz Waclawski",
+      "ukryty": true,
+      "start": "fs"
+    },
+    {
+      "n": "Maciej Łuczak",
+      "z": "EU",
+      "a": "Maciej Luczak"
+    },
+    {
+      "n": "Marcin Słomski",
+      "z": "EU",
+      "a": "Marcin Slomski"
+    },
+    {
+      "n": "Mateusz Sawczyn",
+      "z": "EU",
+      "a": "Mateusz Sawczyn"
+    },
+    {
+      "n": "Mikołaj Kaczmarczyk",
+      "z": "EU",
+      "a": "Mikolaj Kaczmarczyk"
+    },
+    {
+      "n": "Mirosław Grudziecki",
+      "z": "EU",
+      "a": "Miroslaw Grudziecki"
+    },
+    {
+      "n": "Patryk Redlin",
+      "z": "EU",
+      "a": "Patryk Redlin"
+    },
+    {
+      "n": "Pawel Styczyński",
+      "z": "EU",
+      "a": "Pawel Styczynski"
+    },
+    {
+      "n": "Radek Szagański",
+      "z": "EU",
+      "a": "Radek Szaganski"
+    },
+    {
+      "n": "Sebastian Steyer",
+      "z": "EU",
+      "a": "Sebastian Steyer"
+    },
+    {
+      "n": "Sławomir Dziewulski",
+      "z": "EU",
+      "a": "Slawomir Dziewulski"
+    },
+    {
+      "n": "Stanisław Wiszowaty",
+      "z": "EU",
+      "a": "Stanislaw Wiszowaty"
+    },
+    {
+      "n": "Tytus Kanik",
+      "z": "EU",
+      "a": "Tytus Kanik",
+      "ukryty": true,
+      "start": "fs"
+    },
+    {
+      "n": "Wojciech Bruliński",
+      "z": "EU",
+      "a": "Wojciech Brulinski"
+    }
+  ],
+  "zmieniono": "2026-12-30T00:36:32.897Z"
 }
