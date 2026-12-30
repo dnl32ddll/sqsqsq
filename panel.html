@@ -35,7 +35,7 @@ summary{cursor:pointer;font-weight:600;color:var(--m)}
 .dwa b{font-weight:600;display:block;margin-bottom:2px}
 .dwa label{display:block;margin-top:6px}
 .mm{color:var(--m);font-size:12px}
-.pw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}@media(min-width:1250px){.pw{grid-template-columns:minmax(0,1fr) 270px}}.dn-k{position:sticky;top:10px}.dn-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.dn-tabs button{padding:3px 9px;font-size:12px}.dn-tabs button.on{background:var(--a,#e6b422);color:#111;border-color:transparent}.dn-tabs .sep{width:100%;font-size:11px;color:var(--m);margin-top:2px}.dn-z{font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 4px}.dn-c{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 2px 4px 2px;border-bottom:1px solid var(--l);font-size:13px}.dn-c button{padding:0 8px;border-radius:10px;line-height:1.5}.dn-bd{font-size:12px;color:#f0c040;background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.35);border-radius:6px;padding:7px 9px;margin-bottom:8px}.dn-c.bd{color:#f0c040}.dn-c.off{opacity:.55;text-decoration:line-through}
+.pw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}@media(min-width:1250px){.pw{grid-template-columns:minmax(0,1fr) 270px}}.dn-k{position:sticky;top:10px}.dn-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.dn-tabs button{padding:3px 9px;font-size:12px}.dn-tabs button.on{background:var(--a,#e6b422);color:#111;border-color:transparent}.dn-tabs .sep{width:100%;font-size:11px;color:var(--m);margin-top:2px}.dn-z{font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 4px}.dn-c{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 2px 4px 2px;border-bottom:1px solid var(--l);font-size:13px}.dn-c button{padding:0 8px;border-radius:10px;line-height:1.5}.dn-bd{font-size:12px;color:#f0c040;background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.35);border-radius:6px;padding:7px 9px;margin-bottom:8px}.dn-c.bd{color:#f0c040}.dn-bd button{margin-left:6px;padding:1px 9px;font-size:11.5px}.dn-c.off{opacity:.55;text-decoration:line-through}
 .rz{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
 select{appearance:none;-webkit-appearance:none;cursor:pointer;padding:6px 26px 6px 10px;background:#040912 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238ea4c4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center;border-radius:6px}
 select:hover{border-color:#2a4f8f}
@@ -228,7 +228,7 @@ function wyslijPodglad(){var f=$("#pod");try{f.contentWindow.postMessage({lnd:"c
 window.addEventListener("message",function(e){
   var f=$("#pod");if(e.origin!==location.origin||e.source!==f.contentWindow||!e.data)return;
   if(e.data.lnd==="gotowy") wyslijPodglad();
-  if(e.data.lnd==="dni"){ if(e.data.err){DNERR="Błąd widżetu: "+e.data.err} else {DL=e.data.lista||{};DW=e.data.ostrz||{};DNOK=true;DNERR=""} rysujDni() }
+  if(e.data.lnd==="dni"){ if(e.data.err){DNERR="Błąd widżetu: "+e.data.err} else {DL=e.data.lista||{};DW=e.data.ostrz||{};OBC=e.data.obce||[];DNOK=true;DNERR=""} rysujDni() }
   if(e.data.lnd==="wys"&&e.data.h) f.style.height=Math.max(300,e.data.h+4)+"px";
 });
 $("#b-kopiuj").onclick=function(){
@@ -248,7 +248,7 @@ function ustawKodIframe(){
 }
 
 /* ---------- gracze w dniu (lista z widżetu, ✕ = nie gra) ---------- */
-var DN=[], DL={}, DW={}, DNOK=false, DNERR="", DNK="s1|1", DNDATY={s1:["4.01","5.01","6.01"],fs:["7.01","8.01","9.01","10.01"]};
+var DN=[], DL={}, DW={}, OBC=[], DNOK=false, DNERR="", DNK="s1|1", DNDATY={s1:["4.01","5.01","6.01"],fs:["7.01","8.01","9.01","10.01"]};
 function rysujDni(){
   var tb="";["s1","fs"].forEach(function(f){tb+='<span class="sep">'+(f==="s1"?"1. etap":"Etap finałowy")+'</span>';DNDATY[f].forEach(function(t,i){var k=f+"|"+(i+1);tb+='<button data-k="'+k+'" class="'+(k===DNK?"on":"")+'">'+((DW[k]||[]).length?'⚠ ':'')+t+'</button>'})});
   $("#dn-tabs").innerHTML=tb;
@@ -257,10 +257,17 @@ function rysujDni(){
   ["EU","UK"].forEach(function(z){var zz=L.filter(function(x){return x.z===z});if(!zz.length)return;
     h+='<div class="dn-z">'+(z==="EU"?"Strefa europejska":"Strefa brytyjska")+' · '+zz.filter(function(x){return !x.x}).length+'</div>'+zz.map(function(x){var i=L.indexOf(x);
       return '<span class="dn-c'+(x.x?' off':'')+(x.bd?' bd':'')+'">'+(x.bd?'⚠ ':'')+esc(x.n)+'<button data-i="'+i+'" title="'+(x.x?'Przywróć':'Nie gra tego dnia')+'">'+(x.x?'↺':'✕')+'</button></span>'}).join("")});
+  var ob="";
+  if(OBC.length) ob='<div class="dn-bd">'+OBC.map(function(x,i){return '⚠ <b>'+esc(x.n)+'</b>: '+(x.t==="nowy"?'gracz z flagą PL jest w danych z DartConnecta, ale nie ma go w bazie (albo jest zapisany inaczej) – nie pokazuje się w widżecie.':'odznaczony w bazie, a gra w turnieju – nie pokazuje się w widżecie.')+' <button data-ob="'+i+'">'+(x.t==="nowy"?'Dodaj do bazy ('+x.z+')':'Pokaż w widżecie')+'</button>'}).join('<br>')+'</div>';
   var ww=DW[DNK]||[];
   if(ww.length) h='<div class="dn-bd">'+ww.map(function(x){return '⚠ <b>'+esc(x.n)+'</b>: '+(x.t==="nieob"?(x.p==="w"?'nie powinien już grać (awansował lub zdobył kartę wcześniej), a ma w danych mecze':'oznaczony jako nieobecny, a ma w danych mecze')+' – widżet je pokazuje.':(x.done?'turniej zakończony, a w danych nie ma żadnego meczu':'minęła runda, od której powinien mieć już mecz, a w danych go nie ma')+'. Sprawdź pisownię w bazie'+(x.done?'.':' albo kliknij ✕.'))}).join('<br>')+'</div>'+h;
+  h=ob+h;
   $("#dn-spis").innerHTML=h||'<div class="mm">'+(DNERR?esc(DNERR):DNOK?"Brak graczy na ten dzień (nikogo nie ma w bazie ani w danych).":"Ładowanie listy z podglądu…")+'</div>';
-  $("#dn-spis").querySelectorAll("button").forEach(function(b){b.onclick=function(){var x=L[+b.dataset.i],p=DNK.split("|"),e=p[0],d=+p[1],kk=nk(x.n);
+  $("#dn-spis").querySelectorAll("button[data-ob]").forEach(function(b){b.onclick=function(){var x=OBC[+b.dataset.ob];
+    if(x.t==="nowy") G.push({n:x.n,z:x.z,a:"",h:false,s:x.f==="fs"?"fs":"s1"});
+    else G.forEach(function(g){ if(nk(g.n)===nk(x.n)||nk(g.a||"")===nk(x.n)) g.h=false });
+    OBC.splice(+b.dataset.ob,1);sortG();odswiezBaze();zmianaBazy();rysujDni()}});
+  $("#dn-spis").querySelectorAll("button[data-i]").forEach(function(b){b.onclick=function(){var x=L[+b.dataset.i],p=DNK.split("|"),e=p[0],d=+p[1],kk=nk(x.n);
     DN=DN.filter(function(o){return !(o.e===e&&o.d===d&&o.t==="nie"&&nk(o.n)===kk)});
     if(!x.x) DN.push({n:x.n,e:e,d:d,t:"nie",x:""});
     x.x=!x.x;rysujDni();zmianaBazy()}});
