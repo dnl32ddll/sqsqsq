@@ -142,16 +142,17 @@ function nogi(m,cel){
 function rundaDnia(z,d){return ((cfg.rundy[z]||[])[d-1])||"auto"}
 function lab(T){return T===2?"F":T===4?"SF":T===8?"QF":"L"+T}
 // wynik zawodnika w jednym turnieju
+function ktT(){return cfg.karta==="zwyciestwo"?2:4}
 function wynikGracza(ms,fz,maLive){
   ms.sort(function(a,b){return tNum(b.r)-tNum(a.r)||(+a.ro||0)-(+b.ro||0)}); // od najwcześniejszej rundy
   var o=ms[ms.length-1], T=tNum(o.r), w=o.wygral;
-  if(fz==="fs"&&T===2) return {t:"Q",k:"w",r:1,d:"Zdobył kartę"};
+  if(fz==="fs"&&T===2&&ktT()===4) return {t:"Q",k:"w",r:1,d:"Zdobył kartę"};
   if(o.live) return {t:lab(T),k:"l",r:T*-1+0.5-1000,d:"W grze: "+lab(T)};
   if(w===null) return {t:lab(T)+"?",k:"x",r:T,d:"Wynik nieznany"};
   if(!w) return {t:lab(T),k:"o",r:T,d:"Odpadł w rundzie "+lab(T)};
-  if(T===2) return {t:"Q",k:"z",r:0,d:"Zwycięzca finału"};
+  if(T===2) return fz==="fs"?{t:"Q",k:"w",r:1,d:"Zdobył kartę (zwycięstwo w finale)"}:{t:"Q",k:"z",r:0,d:"Zwycięzca finału"};
   if(fz==="s1"&&T===32) return {t:"Q",k:"w",r:1,d:"Awans do etapu finałowego"};
-  if(fz==="fs"&&T===4) return {t:"Q",k:"w",r:1,d:"Zdobył kartę (zwycięstwo w półfinale)"};
+  if(fz==="fs"&&T===4&&ktT()===4) return {t:"Q",k:"w",r:1,d:"Zdobył kartę (zwycięstwo w półfinale)"};
   return {t:lab(T/2),k:"s",r:T/2,d:"Awansował do rundy "+lab(T/2)};
 }
 function przelicz(){
@@ -187,7 +188,7 @@ function przelicz(){
         var o=RR[nm]=RR[nm]||{lw:0,ll:0,pkt:0,q:0,sa:0,sw:0,avg:0,nm:nm,c:m[p[4]]};
         o.lw+=lg[p[2]];o.ll+=lg[1-p[2]];
         var av=+m[p[3]],wg=(+m.hs||0)+(+m.as||0); if(av>0&&wg>0){o.sa+=av*wg;o.sw+=wg;o.avg=o.sa/o.sw}
-        if(w===p[1]){ if(prog&&T<=prog)o.pkt++; if(f==="s1"?T===32:T===4)o.q=1; }
+        if(w===p[1]){ if(prog&&T<=prog)o.pkt++; if(f==="s1"?T===32:T===ktT())o.q=1; }
       });
     });
     Object.keys(per).forEach(function(n){
@@ -259,7 +260,7 @@ function kartyHTML(F){
   var K={EU:[],UK:[]},N={EU:cfg.karty.EU||0,UK:cfg.karty.UK||0};
   stan.ev.forEach(function(e){
     var f=e.etap||faza(e.el,e.kod); if(f!=="fs"||!K[e.strefa]) return; var d=dzien(e.el,e.kod);
-    e.zak.forEach(function(m){ if(tNum(m.r)!==4) return; var w=zwyc(m); if(!w) return;
+    e.zak.forEach(function(m){ if(tNum(m.r)!==ktT()) return; var w=zwyc(m); if(!w) return;
       var h=w==="h"; K[e.strefa].push({n:m[h?"hc":"ac"],c:m[h?"hic":"aic"],d:d,o:+m.ro||0}); });
   });
   var h='<h2>Zdobywcy kart PDC</h2><div class="aw" style="margin-top:8px">';
@@ -267,7 +268,7 @@ function kartyHTML(F){
     var L=K[z].sort(function(a,b){return a.d-b.d||a.o-b.o});
     var rk=((F&&F.RANK||{})[z+"|fs"]||[]).slice(0,N[z]).map(function(o){return {n:o.nm,c:o.c,r:1}});
     L=L.concat(rk);
-    h+='<div class="awk"><div class="awh">'+z+' <span class="mm">'+L.length+'/'+(8+N[z])+'</span></div>';
+    h+='<div class="awk"><div class="awh">'+z+' <span class="mm">'+L.length+'/'+((DATY.fs.length)*(ktT()===4?2:1)+N[z])+'</span></div>';
     if(!L.length) h+='<div class="awr mm">–</div>';
     L.forEach(function(x){var pp=jestPol(x.n,x.c);h+='<div class="awr'+(pp?" pl2":"")+'">'+flaga(pp?"PL":x.c)+esc(pokazNazw(x.n))+(x.r?'<span class="rk">ranking</span>':'')+'</div>'});
     h+='</div>';
@@ -345,6 +346,7 @@ function normCfg(c){
     o.rundy[z]=[0,1,2].map(function(i){var x=String(r[i]||"auto");return /^(auto|512|256|128|64|32)$/.test(x)?x:"auto"});
     o.karty[z]=Math.max(0,Math.min(64,+(c.karty&&c.karty[z])||0))});
   o.gracze=(Array.isArray(c.gracze)?c.gracze:[]).slice(0,400).map(function(x){x=x||{};return {n:String(x.n||"").trim().slice(0,80),z:x.z==="UK"?"UK":"EU",a:String(x.a||"").trim().slice(0,80),h:x.ukryty===true,s:x.start==="fs"?"fs":"s1"}}).filter(function(x){return x.n});
+  o.karta=c.kartaOd==="zwyciestwo"?"zwyciestwo":"final";
   o.odFinal=(+c.odFinal===64)?64:128;o.odswiez=c.odswiez===true;
   o.tytul=(c.tytul==null)?"PDC Q-School – Polacy":String(c.tytul);
   return o;
