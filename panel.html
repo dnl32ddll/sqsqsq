@@ -87,7 +87,6 @@ body.zablokowany>*:not(#brama):not(script){display:none}
   <h1>Panel Q-School</h1>
   <button id="b-baza" class="bialy" title="Mapa nazwisk z DartConnecta na polskie znaki i lista graczy pokazywanych w widżecie">Baza polskich graczy <span id="baza-badge" class="badge" style="display:none"></span></button>
   <button id="b-publikuj" class="glowny" title="Zapisuje ustawienia w pliku na GitHubie – widżet na stronie przełączy się na nie">Aktualizuj stronę</button>
-  <button id="b-wyczysc" class="mniej" title="Usuwa wszystkie linki ze strony (puste tabele)">Wyczyść linki na stronie</button>
 </header>
 <div id="status"></div>
 
@@ -382,7 +381,7 @@ function zapisz(cfg,komunikat){
   if(!U.token) return status("Wklej token GitHub w ustawieniach.","err");
   cfg.zmieniono=new Date().toISOString();
   var tresc=JSON.stringify(cfg,null,2)+"\n";
-  status("Publikuję…","info");$("#b-publikuj").disabled=true;$("#b-wyczysc").disabled=true;
+  status("Publikuję…","info");$("#b-publikuj").disabled=true;
   fetch(urlGH()+"?ref="+encodeURIComponent(U.galaz),{headers:naglGH(),cache:"no-store"})
    .then(function(r){if(r.status===404)return {};if(!r.ok)throw new Error(bladGH(r));return r.json()})
    .then(function(o){
@@ -392,14 +391,9 @@ function zapisz(cfg,komunikat){
    .then(function(r){if(!r.ok)throw new Error(bladGH(r));return r.json()})
    .then(function(){pokazOpublikowany(cfg);status(komunikat+" Odwiedzający zobaczą zmianę po ponownym otwarciu strony (około 1–4 minut od publikacji).","ok")})
    .catch(function(e){status(e.message||"Nie udało się opublikować.","err")})
-   .then(function(){$("#b-publikuj").disabled=false;$("#b-wyczysc").disabled=false});
+   .then(function(){$("#b-publikuj").disabled=false});
 }
 $("#b-publikuj").onclick=function(){zapisz(czytajCfg(),"Opublikowano ustawienia.")};
-$("#b-wyczysc").onclick=function(){
-  if(!confirm("Usunąć wszystkie linki ze strony? Widżet pokaże puste tabele. Pozostałe ustawienia zostaną.")) return;
-  var c=czytajCfg();POLA.forEach(function(k){c.linki[k]=[]});wypelnij(c);wyslijPodglad();
-  zapisz(c,"Wyczyszczono linki na stronie.");
-};
 
 /* ---------- start ---------- */
 function init(){wczytajU();wypelnij({});ustawPodglad();ustawKodIframe();if(repoOk())$("#b-z-github").click()}
