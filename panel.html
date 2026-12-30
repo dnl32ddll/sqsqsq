@@ -2,480 +2,439 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>Q-School – Polacy</title>
+<title>Panel</title>
 <style>
-:root{--bg:#050b17;--k:#0a1325;--k2:#231c0a;--t:#fff;--m:#8ea4c4;--g:#4ddc8c;--r:#ff5a78;--b:#d6163f;--y:#e3b23c;--l:#1a2740;--ac:#2a4f8f;--f:Roboto,system-ui,"Segoe UI",Arial,sans-serif}
+:root{--bg:#050b17;--k:#0a1325;--k2:#231c0a;--t:#fff;--m:#8ea4c4;--g:#4ddc8c;--r:#ff5a78;--b:#d6163f;--y:#e3b23c;--l:#1a2740;--f:Roboto,system-ui,"Segoe UI",Arial,sans-serif}
 *{box-sizing:border-box}
-html{background:transparent}
-body{margin:0;color:var(--t);font:14px/1.4 var(--f);padding:16px;border-radius:12px;border:1px solid #1a2a47;background:radial-gradient(900px 380px at 50% -8%,#0e2a55 0,rgba(14,42,85,0) 70%),linear-gradient(180deg,#0a1530 0,#060d1d 100%)}
-html:has(body.solo){background:#030811}body.solo{margin:10px}
-h1{font-weight:700;font-size:18px;line-height:1.2;margin:2px 0 10px}
-.pan{background:var(--k);border:1px solid var(--l);border-radius:4px;padding:10px;margin-bottom:12px}
-.pan summary{cursor:pointer;color:var(--m);font-size:13px}
-.dwa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.dwa b{font-size:13px;font-weight:500;display:block;margin-bottom:2px}.dwa label{display:block;margin-top:6px}@media(max-width:600px){.dwa{grid-template-columns:1fr}}
-textarea{width:100%;min-height:64px;display:block;background:#040912;color:var(--t);border:1px solid var(--l);border-radius:4px;padding:8px;font:12px/1.4 ui-monospace,Consolas,monospace;margin-top:8px}
-button{background:#0f1b32;color:var(--t);border:1px solid var(--l);border-radius:999px;padding:6px 14px;font:500 13px var(--f);cursor:pointer}
-button:hover{border-color:var(--b)}button:disabled{opacity:.5;cursor:default}
-#zast{background:var(--b);border-color:var(--b);font-weight:600}
-input[type=number]{background:#040912;color:var(--t);border:1px solid var(--l);border-radius:4px;padding:3px 6px;font:13px var(--f)}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
-.rz{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#0a2347 0,#050b17 62%) fixed,var(--bg);color:var(--t);font:14px/1.4 var(--f)}
+header{padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--l)}
+header h1{font-size:18px;margin:0;flex:1}
+button{font:500 13px var(--f);cursor:pointer;border:1px solid var(--l);background:#0f1b32;color:var(--t);border-radius:999px;padding:7px 16px;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--b)}button:disabled{opacity:.5;cursor:wait}
+button.glowny{background:var(--b);border-color:var(--b);font-weight:600}
+button.mniej{background:transparent;color:var(--m)}
+input,select,textarea{font:13px var(--f);background:#040912;color:var(--t);border:1px solid var(--l);border-radius:4px;padding:6px 8px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #e3b23c55;border-color:var(--y)}
+textarea{width:100%;height:84px;font:12px/1.4 ui-monospace,Consolas,monospace;display:block}
+#status{padding:8px 16px;font-weight:500;display:none}
+#status.ok{display:block;background:#0f3320;color:var(--g)}
+#status.err{display:block;background:#3a1220;color:var(--r)}
+#status.info{display:block;background:#10243f;color:#9cc2ff}
+details{border-bottom:1px solid var(--l);padding:8px 16px;background:var(--k)}
+summary{cursor:pointer;font-weight:600;color:var(--m)}
+.ustaw{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 12px;margin-top:10px}
+.ustaw label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--m)}
+.ustaw label.cala{grid-column:1/-1}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:14px 16px;max-width:1500px;margin:0 auto}
+@media(min-width:1100px){.app{grid-template-columns:minmax(0,560px) minmax(0,1fr)}}
+.karta{background:var(--k);border:1px solid var(--l);border-radius:4px;padding:14px}
+.karta h2{margin:0 0 10px;font:600 12px/1 var(--f);text-transform:uppercase;letter-spacing:.06em;color:var(--y);padding:8px 10px;background:var(--k2);border:1px solid #3a2f12;border-left:3px solid var(--y);margin:-14px -14px 12px}
+.dwa{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:700px){.dwa{grid-template-columns:1fr}}
+.dwa b{font-weight:600;display:block;margin-bottom:2px}
+.dwa label{display:block;margin-top:6px}
 .mm{color:var(--m);font-size:12px}
-.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
-.tabs button{flex:none;padding:6px 14px;font:500 13px var(--f)}
-.tabs button.on{background:var(--b);color:#fff;border-color:var(--b)}
-.tabs small{font:400 12px var(--f);opacity:.75;margin-left:6px}
-table{width:100%;border-collapse:collapse;background:var(--k);border:1px solid var(--l);border-top:0}
-th,td{padding:5px 8px;text-align:left;border-bottom:1px solid #131e33}
-tr:last-child td{border-bottom:0}
-th{color:var(--m);font:600 11px var(--f);text-transform:uppercase;letter-spacing:.05em;background:#070e1c}
-th.dg{color:var(--y)}
-tbody td:first-child{border-left:3px solid var(--ac)}
-td.n{font-weight:500;font-size:14px}
-td b{font-weight:600}
-td.c,th.c{text-align:center}
-.b{display:inline-block;min-width:34px;padding:2px 6px;border-radius:3px;font:600 12px var(--f);white-space:nowrap;text-align:center}
-.b.w{background:#16a05a;color:#fff}.b.z{background:#d9a406;color:#1a1400}
-.b.o{background:none;color:#5d7396;font-weight:500}.b.l,.b.s{background:var(--b);color:#fff}
-.b.x{color:var(--m);font-weight:500}
-.pt{color:var(--r);font-size:10px;margin-left:6px}
-.b.full{display:block;width:80%;margin:0 auto;padding:3px 6px}
-h2{font:600 12px/1 var(--f);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 0;padding:8px 10px;color:var(--y);background:var(--k2);border:1px solid #3a2f12;border-left:3px solid var(--y)}
-.pl{cursor:pointer}.pl:hover td{background:rgba(255,255,255,.04)}
-.car{display:inline-block;width:12px;color:var(--m);font-size:10px}
-tr.det td{background:#070e1c;padding:3px 10px 6px 22px;border-left:3px solid var(--ac)}
-.mcw{max-width:520px}.dd{font:600 11px var(--f);color:var(--y);letter-spacing:.04em;margin:8px 0 2px;padding:2px 8px;background:#1d170a;border-left:3px solid var(--y)}.mcw .dd:first-child{margin-top:2px}
-.mc{display:grid;grid-template-columns:32px 205px 44px 205px;gap:5px;justify-content:start;align-items:center;font-size:12px;line-height:20px;padding:0 0 0 6px;border-bottom:1px solid rgba(255,255,255,.06)}
-.mc .p1{text-align:right;font-weight:600}.mc .p2.w{font-weight:600}.mc i{font-style:normal;color:var(--m);font-size:10px;font-weight:400;font-variant-numeric:tabular-nums}.mc .sc{text-align:center;font-weight:600}.mc .sc.g{color:var(--g)}.mc .sc.r{color:var(--r)}
-.mc .rn{background:#16223a;color:#aebfdc;border-radius:3px;font:600 10px/16px var(--f);text-align:center}.mc i{font-style:normal;color:var(--m);font-size:10px;font-weight:400}
-.fl{width:14px;height:10px;object-fit:cover;vertical-align:-1px;margin-right:5px;border-radius:1px}
-.mc .p1,.mc .p2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tabs.ad{margin:8px 0}.tabs.ad button.on{background:#231c0a;border-color:var(--y);color:var(--y)}.tabs.ad button{padding:4px 12px}
-.aw{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.aw{grid-template-columns:1fr}}
-.awk{background:var(--k);border:1px solid var(--l)}.awh{background:#070e1c;padding:5px 10px;font:600 11px var(--f);letter-spacing:.06em;color:var(--m);border-bottom:1px solid var(--l)}
-#tabs{display:flex;gap:0;margin:2px 0 14px;border-bottom:2px solid #2a1620}#tabs button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 8px 10px;font:700 15px var(--f);letter-spacing:.02em;border:0;border-radius:10px 10px 0 0;background:rgba(255,255,255,.03);color:#9fb2d0;margin-bottom:-2px;border-bottom:3px solid transparent;cursor:pointer}#tabs button+button{margin-left:6px}#tabs button small{margin:0;font:400 11.5px var(--f);opacity:.8}#tabs button.on{background:linear-gradient(180deg,rgba(214,22,63,.32),rgba(214,22,63,.12));color:#fff;border-bottom-color:var(--b);box-shadow:0 -2px 14px rgba(214,22,63,.18)}#tabs button:not(.on):hover{background:rgba(255,255,255,.07);color:#fff}
-.sek{height:1px;margin:38px 0 8px;background:linear-gradient(90deg,transparent,rgba(227,178,60,.8) 50%,transparent)}.sek+h2{margin-top:14px}td.pz1{background:rgba(217,165,33,.3)}td.pz1 b{color:#ffe08a}td.pz2{background:rgba(217,165,33,.12)}td.pz2 b{color:#e6c25a}.rkz button{padding:6px 16px!important;font-weight:600}.tabs.ad.rkz button.on{background:var(--ac);border-color:#4a76bd;color:#fff}.rkseg{display:inline-flex;border:1px solid var(--l);border-radius:6px;overflow:hidden;margin:8px 0}.rkseg button{padding:3px 11px;font:500 11.5px var(--f);border:0;border-radius:0;background:transparent;color:var(--m,#8fa0bd)}.rkseg button+button{border-left:1px solid var(--l)}.rkseg button.on{background:#22314f;color:#fff}.rkb{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.rkn{font-size:12px;color:var(--m,#8fa0bd);padding:2px 2px 8px}.rkt{width:100%;border-collapse:collapse}.rkt td.n{font-size:13px}.rkt tr.rkp td{background:rgba(214,22,63,.26);font-weight:700;color:#fff;border-bottom-color:rgba(214,22,63,.45)}.rkt tr.rkp .rka{color:#ffd3dc}.rkf{font-size:11px;padding:6px 2px 0;opacity:.85}.rkk{line-height:1.9}span.kz1,span.kz2{padding:1px 8px;border-radius:9px;font-size:11px;font-weight:600;color:#e6c25a;background:rgba(217,165,33,.16);border:1px solid rgba(217,165,33,.45)}span.kz2{background:rgba(217,165,33,.06);border-style:dashed;font-weight:500}.rkt tr.k1 td{background:rgba(217,165,33,.13)}.rkt tr.k2 td{background:rgba(217,165,33,.07)}.rkt tr.k1 td:first-child b,.rkt tr.k2 td:first-child b{color:#e6c25a}.rkt tr.rkp.k1 td{background:rgba(214,22,63,.26)}.rkt tr.rkp.k2 td{background:rgba(214,22,63,.2)}.rkt tr.k1 td:first-child{border-left-color:#d9a521}.rkt tr.k2 td:first-child{border-left-color:rgba(217,165,33,.55)}.rkt tr.rkp td:first-child{border-left-color:#d6163f}.rkt tr.kcut td{border-bottom:2px solid #d9a521}.rks{max-height:430px;overflow-y:auto;border:1px solid var(--l);border-top:0}@media(max-width:600px){.rks{max-height:none;overflow:visible}.rks th{position:static}.rkm{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px 0 2px;margin-top:20px}.rkm button{padding:10px 16px;font:600 13.5px var(--f);border-radius:8px}.rkm .rk1{background:var(--ac);border:1px solid #4a76bd;color:#fff}.rkm .rk2{background:transparent;color:#cfe0ff}.rkm .rk3{border:0;background:transparent;color:var(--m);font:500 12px var(--f);text-decoration:none;padding:4px}}.rkm{text-align:center;padding:8px}.rks .rkt{border:0}.rks th{position:sticky;top:0;z-index:1}.rka{font:400 11px var(--f);font-style:normal;color:var(--m,#8fa0bd);margin-left:3px}
-.awr{padding:3px 10px;font-size:13px;border-bottom:1px solid #131e33;border-left:3px solid var(--ac)}.awr:last-child{border-bottom:0}
-.rk{float:right;color:var(--m);font-size:11px;font-weight:400}
-.awr.pl2{font-weight:700;color:#fff;background:rgba(214,22,63,.26);border-bottom-color:rgba(214,22,63,.45);border-left-color:#d6163f}
-.p{padding:20px;text-align:center;color:var(--m)}
-.err{color:var(--r);font-size:13px;margin-top:6px}
-@media(max-width:600px){th,td{padding:5px 4px;font-size:13px}.b{font-size:11px;min-width:28px;padding:2px 4px}body{padding:10px}.tabs small{display:none}}
-@media(max-width:600px){.mc{grid-template-columns:28px 104px 30px minmax(0,1fr);gap:5px;padding-left:0;margin-left:4px}.mc .p1{text-align:right}.mcw{max-width:none}tr.det td{padding:3px 6px 6px 8px}.fl{margin-right:3px}}
-td.lg{white-space:nowrap;font-size:12px;color:#c3d0e6}.bl{color:var(--m);font-size:11px}
-.a1{display:none}
-@media(max-width:600px){.z0{display:none}td.n{font-weight:400;font-size:12.5px;line-height:1.25}th{font-size:10px;letter-spacing:.02em}.bl,.tt{display:none}.fn,.a2{display:none}.a1{display:inline}td.lg{font-size:11px}}
+.pw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}@media(min-width:1250px){.pw{grid-template-columns:minmax(0,1fr) 270px}}.dn-k{position:sticky;top:10px}.dn-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.dn-tabs button{padding:3px 9px;font-size:12px}.dn-tabs button.on{background:var(--a,#e6b422);color:#111;border-color:transparent}.dn-tabs .sep{width:100%;font-size:11px;color:var(--m);margin-top:2px}.dn-z{font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 4px}.dn-c{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 2px 4px 2px;border-bottom:1px solid var(--l);font-size:13px}.dn-c button{padding:0 8px;border-radius:10px;line-height:1.5}.dn-bd{font-size:12px;color:#f0c040;background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.35);border-radius:6px;padding:7px 9px;margin-bottom:8px}.dn-c.bd{color:#f0c040}.dn-c.off{opacity:.55;text-decoration:line-through}
+.rz{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+select{appearance:none;-webkit-appearance:none;cursor:pointer;padding:6px 26px 6px 10px;background:#040912 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238ea4c4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center;border-radius:6px}
+select:hover{border-color:#2a4f8f}
+select.sm{padding:4px 22px 4px 8px;font-size:12px;width:74px;background-position:right 7px center}
+input[type=number]{width:54px;text-align:center;appearance:textfield;-moz-appearance:textfield;padding:5px 4px;border-radius:6px}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.opcje{margin-top:14px;border-top:1px solid var(--l)}
+.op{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--l);font-size:13px}
+.op>span:first-child{color:var(--m)}
+.op.kol{flex-direction:column;align-items:stretch;gap:6px}
+.par{display:flex;gap:12px}.par label{display:flex;align-items:center;gap:6px;color:var(--m);font-size:12px}
+.rt{border-collapse:collapse;width:100%;max-width:340px}
+.rt th{font:600 11px var(--f);color:var(--y);text-align:center;padding:2px 4px}
+.rt tbody th{color:var(--m);text-align:left;width:34px}
+.rt td{padding:2px 4px;text-align:center}
+.kop{display:flex;align-items:center;gap:10px;margin-top:8px}
+button.bialy{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.5);color:#fff;position:relative}
+button.bialy:hover{background:rgba(255,255,255,.2);border-color:#fff}
+.badge{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--b);color:#fff;font-size:11px;font-weight:700;text-align:center;margin-left:6px;padding:0 5px}
+.info.warn{background:#2a1c08;border-color:#6b4a12;color:#ffd58a}
+.info.warn button{margin-left:6px;padding:3px 10px;font-size:12px}
+#baza-okno{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;align-items:flex-start;justify-content:center;padding:30px 10px;overflow:auto}
+#baza-okno .okno{background:var(--k);border:1px solid var(--l);border-radius:8px;max-width:720px;width:100%;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.bz-gl{display:flex;align-items:center;gap:10px;margin-bottom:6px}.bz-gl b{flex:1;font-size:15px}
+.bz-row{display:grid;grid-template-columns:24px minmax(0,1.3fr) minmax(0,1fr) 62px 86px 30px;gap:6px;align-items:center;padding:3px 0}
+.bz-row input,.bz-row select{width:100%}
+.bz-row select{padding:5px 22px 5px 8px}
+.bz-nag{font:600 11px var(--f);color:var(--m);text-transform:uppercase;letter-spacing:.05em}
+#baza-lista{max-height:46vh;overflow:auto;border:1px solid var(--l);border-radius:6px;padding:4px 8px;background:#070e1c}
+.bz-ukr input:not(.bz-pok),.bz-ukr select{opacity:.45}
+.bz-pok{width:16px;height:16px;accent-color:#d6163f;cursor:pointer}
+.bz-x{padding:2px 0;width:28px;height:28px;border-radius:50%;color:var(--r);text-align:center}
+.bz-sek{margin-top:12px;padding-top:10px;border-top:1px solid var(--l)}
+.bz-sek h3{margin:0 0 6px;font:600 12px var(--f);color:var(--y);text-transform:uppercase;letter-spacing:.05em}
+.bz-nowy{display:flex;align-items:center;gap:8px;padding:3px 0;flex-wrap:wrap}.bz-nowy span{flex:1;min-width:140px}
+.opis{font-size:12px;color:var(--m);margin:6px 0 0}
+.info{margin-top:10px;padding:8px 10px;border-radius:4px;background:#070e1c;border:1px solid var(--l);font-size:13px}
+iframe{width:100%;border:0;display:block;background:#050b17;border-radius:4px;height:700px}
+code,.kod{font-family:ui-monospace,Consolas,monospace;background:#040912;border-radius:3px;padding:1px 5px}
+#brama{position:fixed;inset:0;z-index:99;background:#fff;display:flex;align-items:center;justify-content:center}
+#brama input{width:140px;border:0;border-bottom:1px solid #e3e3e3;border-radius:0;background:transparent;text-align:center;outline:none;padding:4px;color:#1c2434}
+#brama input:focus{outline:none;border-bottom-color:#cfcfcf}
+body.zablokowany>*:not(#brama):not(script){display:none}
 </style>
 </head>
-<body>
-<h1 id="tyt">PDC Q-School – Polacy</h1>
-<div class="err" id="err"></div>
-<div class="tabs" id="tabs"></div>
-<div id="wyn"><div class="p">Ładowanie…</div></div>
-<script>
-(function(){
-var PROXY=window.LND_PROXY||"https://fragrant-bush-37b9.dnl32ddll.workers.dev/?event=";
-var KLUCZ="lnd_qschool_linki2";
-var POLA=[["lnkEU1","EU","s1"],["lnkEUF","EU","fs"],["lnkUK1","UK","s1"],["lnkUKF","UK","fs"]];
-var $=function(i){return document.getElementById(i)};
-try{if(window.top===window.self)document.body.classList.add("solo")}catch(e){}
-var stan={ev:[],faza:"s1",blad:[],open:{}},tim=null,pob=false;
+<body class="zablokowany">
+<div id="brama"><form id="brama-f" autocomplete="off"><input id="brama-h" type="password" aria-label=" " autofocus></form></div>
+<header>
+  <h1>Panel Q-School</h1>
+  <button id="b-baza" class="bialy" title="Mapa nazwisk z DartConnecta na polskie znaki i lista graczy pokazywanych w widżecie">Baza polskich graczy <span id="baza-badge" class="badge" style="display:none"></span></button>
+  <button id="b-publikuj" class="glowny" title="Zapisuje ustawienia w pliku na GitHubie – widżet na stronie przełączy się na nie">Aktualizuj stronę</button>
+</header>
+<div id="status"></div>
 
-function kodZ(s){
-  s=String(s||"").trim(); if(!s) return null;
-  var m=s.match(/\/event\/([A-Za-z0-9_\-]+)/i); if(m) return m[1].toLowerCase();
-  if(/^[A-Za-z0-9_\-]{3,60}$/.test(s)) return s.toLowerCase();
-  return null;
+<details id="ustawienia">
+  <summary>Ustawienia publikacji</summary>
+  <div class="ustaw">
+    <label>Repozytorium (konto/nazwa)<input id="u-repo" placeholder="dnl32ddll/nazwa-repozytorium"></label>
+    <label>Gałąź<input id="u-galaz" placeholder="main"></label>
+    <label>Ścieżka pliku z ustawieniami<input id="u-sciezka" placeholder="qschool.json"></label>
+    <label>Plik widżetu (do podglądu)<input id="u-widzet" placeholder="index.html"></label>
+    <label class="cala">Adres workera DartConnect (do wykrywania nowych graczy)<input id="u-proxy" placeholder="https://…workers.dev/?event="></label>
+    <label class="cala">Token GitHub (tylko do zapisu; zostaje w tej przeglądarce)
+      <input id="u-token" type="password" placeholder="github_pat_…" autocomplete="off"></label>
+    <label class="cala" style="flex-direction:row;align-items:center;gap:6px"><input id="u-zapam" type="checkbox"> Zapamiętaj token w tej przeglądarce</label>
+  </div>
+  <div style="padding:10px 0 2px"><button id="b-z-github">Wczytaj aktualne ustawienia</button></div>
+</details>
+
+<div class="app">
+  <div>
+    <div class="karta">
+      <h2>Konfiguracja widżetu</h2>
+      <label class="mm">Tytuł nad widżetem (puste = bez tytułu)</label>
+      <input id="tytul" style="width:100%" maxlength="120" placeholder="PDC Q-School – Polacy" autocomplete="off">
+      <p class="opis" style="margin:10px 0 6px">Linki do turniejów z DartConnecta (albo same kody), po jednym w linii.</p>
+      <div class="dwa">
+        <div><b>Strefa europejska (EU)</b>
+          <label class="mm">Pierwszy etap</label><textarea id="l-EU1" placeholder="https://tv.dartconnect.com/event/pdceuqs27s1e1/matches&#10;..."></textarea>
+          <label class="mm">Etap finałowy</label><textarea id="l-EUF" placeholder="https://tv.dartconnect.com/event/pdceuqs27fse1/matches&#10;..."></textarea></div>
+        <div><b>Strefa brytyjska (UK)</b>
+          <label class="mm">Pierwszy etap</label><textarea id="l-UK1" placeholder="https://tv.dartconnect.com/event/pdcukqs27s1e1/matches&#10;..."></textarea>
+          <label class="mm">Etap finałowy</label><textarea id="l-UKF" placeholder="https://tv.dartconnect.com/event/pdcukqs27fse1/matches&#10;..."></textarea></div>
+      </div>
+      <div class="opcje">
+        <div class="op"><span>Punkty w etapie finałowym od</span>
+          <select id="od"><option value="128">Last 128</option><option value="64">Last 64</option></select></div>
+        <div class="op"><span>Karta PDC za <i class="mm">(obie strefy)</i></span>
+          <select id="kartaod" title="Kiedy zawodnik w etapie finałowym dostaje kartę bezpośrednio"><option value="final">awans do finału</option><option value="zwyciestwo">zwycięstwo w finale</option></select></div>
+        <div class="op"><span>Awans do etapu finałowego z rankingu 1. etapu <i class="mm">(liczba miejsc)</i></span>
+          <span class="par"><label>EU<input type="number" id="ar-EU" min="0" max="200" value="0"></label><label>UK<input type="number" id="ar-UK" min="0" max="200" value="0"></label></span></div>
+        <div class="op"><span>Karty PDC z rankingu finałowego <i class="mm">(ogłaszane po zakończeniu etapu)</i></span>
+          <span class="par"><label>EU<input type="number" id="k-EU" min="0" max="64" value="0"></label><label>UK<input type="number" id="k-UK" min="0" max="64" value="0"></label></span></div>
+        <div class="op kol"><span>Pierwsza runda liczona do punktów w pierwszym etapie <i class="mm">(auto = wykrywana sama)</i></span>
+          <table class="rt"><thead><tr><th></th><th>04.01</th><th>05.01</th><th>06.01</th></tr></thead><tbody id="rtab"></tbody></table></div>
+      </div>
+      <div class="info warn" id="nowi-info" style="display:none"></div>
+      <div class="info" id="i-opub">Na stronie: <b>–</b> (kliknij „Wczytaj aktualne ustawienia”).</div>
+    </div>
+    <div class="karta" style="margin-top:14px">
+      <h2>Kod do wstawienia na stronę</h2>
+      <div class="kop" style="margin:0 0 6px"><button id="b-kopiuj" class="glowny" style="padding:5px 14px">Kopiuj kod</button><span id="kop-info" class="mm"></span><span class="mm" style="margin-left:auto;font-size:11px">Wstawiasz raz (blok „Własny HTML”).</span></div>
+      <textarea id="iframe-kod" readonly style="height:56px;font-size:11px"></textarea>
+    </div>
+  </div>
+  <div class="pw">
+  <div class="karta">
+    <h2>Podgląd widżetu</h2>
+    <iframe id="pod" title="Podgląd widżetu"></iframe>
+    <p class="opis" id="pod-info"></p>
+  </div>
+  <div class="karta dn-k">
+    <h2>Gracze w danym dniu</h2>
+    <div class="dn-tabs" id="dn-tabs"></div>
+    <div id="dn-spis"></div>
+    <p class="opis" style="margin:8px 0 0">Lista Polaków, którzy według bieżących danych powinni grać tego dnia. Kliknij ✕, żeby oznaczyć, że ktoś nie gra: w widżecie od razu dostanie „–” (pozostali mają pustą komórkę, dopóki nie pojawią się dane). ↺ przywraca.</p>
+  </div>
+  </div>
+</div>
+
+<div id="baza-okno"><div class="okno">
+  <div class="bz-gl"><b>Baza polskich graczy <span id="baza-licznik" class="mm"></span></b><button id="baza-zamknij">Zamknij</button></div>
+  <p class="opis" style="margin:0 0 8px">W widżecie pokazują się tylko gracze z tej listy, którzy mają zaznaczone „Pokaż” (w swojej strefie), nawet zanim zagrają pierwszy mecz. Odznaczeni zostają w bazie na przyszłość, ale w widżecie ich nie ma. „Start” to etap, od którego gracz jest na liście: „1. etap” (po awansie przechodzi też do finałowego) albo „Finał” (bez 1. etapu). Nazwisko wpisz z polskimi znakami – widżet dopasuje je do pisowni z DartConnecta (bez polskich znaków, w dowolnej kolejności imienia i nazwiska). Kolumna „W DartConnect” jest potrzebna tylko wtedy, gdy nazwa tam wygląda zupełnie inaczej. Przy pustej bazie widżet pokazuje wszystkich graczy z flagą PL. Zmiany trafiają na stronę po „Aktualizuj stronę”.</p>
+  <div class="bz-row"><span class="bz-nag" title="Widoczny w widżecie">Pokaż</span><span class="bz-nag">Imię i nazwisko (widżet)</span><span class="bz-nag">W DartConnect (opcjonalnie)</span><span class="bz-nag">Strefa</span><span class="bz-nag" title="Od którego etapu zawodnik startuje">Start</span><span></span></div>
+  <div class="bz-row" id="bz-dodaj"><span></span><input id="bz-n" placeholder="np. Kuba Łokietek" autocomplete="off"><input id="bz-a" placeholder="np. Jakub Lokietek" autocomplete="off"><select id="bz-z"><option>EU</option><option>UK</option></select><select id="bz-s"><option value="s1">1. etap</option><option value="fs">Finał</option></select><button id="bz-plus" class="glowny" style="padding:4px 0;border-radius:6px" title="Dodaj">+</button></div>
+  <div class="rz" style="margin:6px 0"><input id="baza-szukaj" placeholder="Szukaj w bazie…" style="flex:1" autocomplete="off"><button id="bz-wszyscy" class="mniej">Pokaż wszystkich</button><button id="bz-nikt" class="mniej">Ukryj wszystkich</button></div>
+  <div id="baza-lista"></div>
+  <div class="bz-sek" id="bz-nowi-sek" style="display:none"><h3>Z DartConnecta z flagą PL, a spoza bazy</h3><div id="bz-nowi"></div></div>
+  <div class="bz-sek"><h3>Dodaj wielu naraz</h3>
+    <textarea id="bz-wiele" style="height:70px" placeholder="Jeden gracz w linii: Imię Nazwisko albo Nazwisko, Imię"></textarea>
+    <div class="rz"><span class="mm">Strefa:</span><select id="bz-wz"><option>EU</option><option>UK</option></select><span class="mm">Start:</span><select id="bz-ws"><option value="s1">1. etap</option><option value="fs">Finał</option></select><button id="bz-wiele-dodaj">Dodaj z listy</button><button id="bz-sprawdz" class="mniej" title="Pobiera mecze z linków w konfiguracji i szuka graczy z flagą PL spoza bazy">Sprawdź nowych graczy</button><span id="bz-stan" class="mm"></span></div>
+  </div>
+  <p class="opis" id="baza-info" style="margin-top:10px"></p>
+</div></div>
+<script>
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function status(txt,kl){var s=$("#status");s.className=kl;s.textContent=txt;if(kl==="ok")setTimeout(function(){if(s.textContent===txt)s.className=""},7000)}
+
+/* ---------- pola rund ---------- */
+var OPC='<option value="auto">auto</option><option value="512">L512</option><option value="256">L256</option><option value="128">L128</option><option value="64">L64</option><option value="32">L32</option>';
+["EU","UK"].forEach(function(z){var tr=document.createElement("tr");tr.innerHTML='<th>'+z+'</th>'+[1,2,3].map(function(d){return '<td><select class="sm" id="r-'+z+d+'" title="Pierwsza runda liczona do punktów – '+z+', dzień '+d+'">'+OPC+'</select></td>'}).join("");$("#rtab").appendChild(tr)});
+
+/* ---------- ustawienia publikacji ---------- */
+var LSU="lnd-qschool-panel-v1";
+var U={repo:"",galaz:"main",sciezka:"qschool.json",widzet:"index.html",proxy:"https://fragrant-bush-37b9.dnl32ddll.workers.dev/?event=",token:"",zapam:false};
+function wczytajU(){try{Object.assign(U,JSON.parse(localStorage.getItem(LSU)||"{}"))}catch(e){}
+  $("#u-repo").value=U.repo;$("#u-galaz").value=U.galaz;$("#u-sciezka").value=U.sciezka;$("#u-widzet").value=U.widzet;$("#u-proxy").value=U.proxy;$("#u-token").value=U.token;$("#u-zapam").checked=U.zapam}
+function czytajU(){
+  U.repo=$("#u-repo").value.trim();U.galaz=$("#u-galaz").value.trim()||"main";U.sciezka=$("#u-sciezka").value.trim()||"qschool.json";
+  U.widzet=$("#u-widzet").value.trim()||"index.html";U.proxy=$("#u-proxy").value.trim()||"https://fragrant-bush-37b9.dnl32ddll.workers.dev/?event=";U.token=$("#u-token").value.trim();U.zapam=$("#u-zapam").checked;
+  var kop=Object.assign({},U); if(!U.zapam) kop.token="";
+  try{localStorage.setItem(LSU,JSON.stringify(kop))}catch(e){}
 }
-function kody(txt){
-  var out=[],seen={};
-  String(txt||"").split(/[\s,;]+/).forEach(function(x){var k=kodZ(x); if(k&&!seen[k]){seen[k]=1;out.push(k)}});
-  return out;
+document.querySelectorAll(".ustaw input").forEach(function(i){i.addEventListener("change",function(){czytajU();ustawPodglad();ustawKodIframe()})});
+function repoOk(){return /^[^/\s]+\/[^/\s]+$/.test(U.repo)}
+
+/* ---------- konfiguracja z formularza ---------- */
+function kodZ(t){t=String(t||"").trim();if(!t)return "";var m=/\/event\/([^\/?#\s]+)/i.exec(t);if(m)t=m[1];return /^[A-Za-z0-9_\-]{3,64}$/.test(t)?t.toLowerCase():""}
+function kody(txt){var o=[],s={};String(txt||"").split(/[\s,;]+/).forEach(function(x){var k=kodZ(x);if(k&&!s[k]){s[k]=1;o.push(k)}});return o}
+var POLA=["EU1","EUF","UK1","UKF"];
+function czytajCfg(){
+  var c={linki:{},rundy:{EU:[],UK:[]},karty:{},odFinal:+$("#od").value||128,kartaOd:$("#kartaod").value,awansRank:{EU:Math.max(0,Math.min(200,+$("#ar-EU").value||0)),UK:Math.max(0,Math.min(200,+$("#ar-UK").value||0))},dni:DN.map(function(x){var o={n:x.n,e:x.e,d:x.d,t:x.t};if(x.x)o.x=x.x;return o}),tytul:$("#tytul").value.trim(),gracze:G.map(function(x){var o={n:x.n,z:x.z};if(x.a)o.a=x.a;if(x.h)o.ukryty=true;if(x.s==="fs")o.start="fs";return o}).filter(function(x){return x.n})};
+  POLA.forEach(function(k){c.linki[k]=kody($("#l-"+k).value)});
+  ["EU","UK"].forEach(function(z){[1,2,3].forEach(function(d){c.rundy[z].push($("#r-"+z+d).value)});c.karty[z]=Math.max(0,Math.min(64,+$("#k-"+z).value||0))});
+  return c;
 }
-function lista(x){return !x?[]:Array.isArray(x)?x:(x.data||[])}
-function mecze(j){
-  var s=(j&&j.states)||j||{};
-  return {zak:lista(s.matches_completed),live:lista(s.matches_live)};
+function wypelnij(c){
+  c=c||{};var L=c.linki||{};
+  POLA.forEach(function(k){$("#l-"+k).value=(L[k]||[]).join("\n")});
+  ["EU","UK"].forEach(function(z){[0,1,2].forEach(function(i){var v=String(((c.rundy||{})[z]||[])[i]||"auto");var el=$("#r-"+z+(i+1));el.value=el.querySelector('option[value="'+v+'"]')?v:"auto"});
+    $("#k-"+z).value=+((c.karty||{})[z])||0});
+  G=(Array.isArray(c.gracze)?c.gracze:[]).map(function(x){return {n:String(x&&x.n||""),z:x&&x.z==="UK"?"UK":"EU",a:String(x&&x.a||""),h:!!(x&&x.ukryty),s:(x&&x.start==="fs")?"fs":"s1"}}).filter(function(x){return x.n});odswiezBaze();
+  $("#od").value=(+c.odFinal===64)?"64":"128";$("#kartaod").value=c.kartaOd==="zwyciestwo"?"zwyciestwo":"final";
+  $("#ar-EU").value=+((c.awansRank||{}).EU)||0;$("#ar-UK").value=+((c.awansRank||{}).UK)||0;
+  DN=(Array.isArray(c.dni)?c.dni:[]).map(function(x){x=x||{};return {n:String(x.n||""),e:x.e==="fs"?"fs":"s1",d:Math.max(1,Math.min(4,+x.d||1)),t:/^(nie|o|s|w)$/.test(x.t)?x.t:"nie",x:String(x.x||"")}}).filter(function(x){return x.n});rysujDni();
+  $("#tytul").value=(c.tytul==null)?"PDC Q-School – Polacy":String(c.tytul);
 }
-function nazw(s){ // "Nazwisko, Imię" -> "Imię Nazwisko"
-  s=String(s||"").trim(); var i=s.indexOf(",");
-  return i<0?s:(s.slice(i+1).trim()+" "+s.slice(0,i).trim()).trim();
+var tm=null;
+function zmiana(){clearTimeout(tm);tm=setTimeout(wyslijPodglad,600)}
+document.querySelectorAll(".app textarea:not(#iframe-kod), .app select, .app input").forEach(function(e){e.addEventListener("input",zmiana);e.addEventListener("change",zmiana)});
+
+/* ---------- podgląd i kod iframe ---------- */
+function ustawPodglad(){
+  var f=$("#pod"),u=U.widzet+"?podglad=1";
+  if(f.dataset.base!==u){ f.dataset.base=u; DNOK=false; rysujDni(); f.setAttribute("src",u+"&_="+Date.now()); clearTimeout(window.dnT); window.dnT=setTimeout(function(){ if(!DNOK&&!DNERR){ DNERR="Podgląd nie przysłał listy – to stara wersja index.html (cache). Odśwież panel (Ctrl+F5)." ; rysujDni() } },6000) }
+  $("#pod-info").textContent="Podgląd pokazuje bieżące ustawienia z formularza (plik „"+U.widzet+"” z tego samego folderu co panel). Na stronie zmienią się dopiero po „Aktualizuj stronę”.";
 }
-/* baza polskich graczy (z panelu): klucz nazwiska = małe litery bez polskich znaków, słowa posortowane (kolejność imienia i nazwiska bez znaczenia) */
+function wyslijPodglad(){var f=$("#pod");try{f.contentWindow.postMessage({lnd:"cfg",cfg:czytajCfg()},location.origin)}catch(e){}}
+window.addEventListener("message",function(e){
+  var f=$("#pod");if(e.origin!==location.origin||e.source!==f.contentWindow||!e.data)return;
+  if(e.data.lnd==="gotowy") wyslijPodglad();
+  if(e.data.lnd==="dni"){ if(e.data.err){DNERR="Błąd widżetu: "+e.data.err} else {DL=e.data.lista||{};DNOK=true;DNERR=""} rysujDni() }
+  if(e.data.lnd==="wys"&&e.data.h) f.style.height=Math.max(300,e.data.h+4)+"px";
+});
+$("#b-kopiuj").onclick=function(){
+  var t=$("#iframe-kod"),inf=$("#kop-info");
+  function ok(){inf.textContent="Skopiowano ✓";setTimeout(function(){inf.textContent=""},3000)}
+  function awaryjnie(){t.focus();t.select();try{document.execCommand("copy")?ok():inf.textContent="Zaznacz kod i skopiuj (Ctrl+C)."}catch(e){inf.textContent="Zaznacz kod i skopiuj (Ctrl+C)."}}
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(ok,awaryjnie); else awaryjnie();
+};
+function ustawKodIframe(){
+  var p=U.repo.split("/"),url="";
+  if(p.length===2&&p[0]&&p[1]){
+    var host=p[0].toLowerCase()+".github.io",rep=p[1];
+    url="https://"+host+"/"+(rep.toLowerCase()===host?"":rep+"/")+(U.widzet==="index.html"?"":U.widzet);
+  }
+  var host2=url?url.replace(/^(https:\/\/[^\/]+).*$/,"$1"):"";
+  $("#iframe-kod").value=url?'<iframe id="lnd-wyniki" src="'+url+'" style="width:100%;height:900px;border:0" title="Q-School – Polacy"></iframe>\n<script>(function(){var o="'+host2+'",f=document.getElementById("lnd-wyniki");if(!f)return;function p(){try{f.contentWindow.postMessage({lnd:"pytaj"},o)}catch(e){}}window.addEventListener("message",function(e){var d=e.data;if(e.origin!==o||!d||d.lnd!=="wys"||e.source!==f.contentWindow)return;if(d.h)f.style.height=d.h+"px"});f.addEventListener("load",p);p()})();<\/script>':"Uzupełnij repozytorium w ustawieniach.";
+}
+
+/* ---------- gracze w dniu (lista z widżetu, ✕ = nie gra) ---------- */
+var DN=[], DL={}, DNOK=false, DNERR="", DNK="s1|1", DNDATY={s1:["4.01","5.01","6.01"],fs:["7.01","8.01","9.01","10.01"]};
+function rysujDni(){
+  var tb="";["s1","fs"].forEach(function(f){tb+='<span class="sep">'+(f==="s1"?"1. etap":"Etap finałowy")+'</span>';DNDATY[f].forEach(function(t,i){var k=f+"|"+(i+1);tb+='<button data-k="'+k+'" class="'+(k===DNK?"on":"")+'">'+t+'</button>'})});
+  $("#dn-tabs").innerHTML=tb;
+  $("#dn-tabs").querySelectorAll("button").forEach(function(b){b.onclick=function(){DNK=b.dataset.k;rysujDni()}});
+  var L=DL[DNK]||[], h="";
+  ["EU","UK"].forEach(function(z){var zz=L.filter(function(x){return x.z===z});if(!zz.length)return;
+    h+='<div class="dn-z">'+(z==="EU"?"Strefa europejska":"Strefa brytyjska")+' · '+zz.filter(function(x){return !x.x}).length+'</div>'+zz.map(function(x){var i=L.indexOf(x);
+      return '<span class="dn-c'+(x.x?' off':'')+'">'+esc(x.n)+'<button data-i="'+i+'" title="'+(x.x?'Przywróć':'Nie gra tego dnia')+'">'+(x.x?'↺':'✕')+'</button></span>'}).join("")});
+  $("#dn-spis").innerHTML=h||'<div class="mm">'+(DNERR?esc(DNERR):DNOK?"Brak graczy na ten dzień (nikogo nie ma w bazie ani w danych).":"Ładowanie listy z podglądu…")+'</div>';
+  $("#dn-spis").querySelectorAll("button").forEach(function(b){b.onclick=function(){var x=L[+b.dataset.i],p=DNK.split("|"),e=p[0],d=+p[1],kk=nk(x.n);
+    DN=DN.filter(function(o){return !(o.e===e&&o.d===d&&o.t==="nie"&&nk(o.n)===kk)});
+    if(!x.x) DN.push({n:x.n,e:e,d:d,t:"nie",x:""});
+    x.x=!x.x;rysujDni();zmianaBazy()}});
+}
+function dniInit(){rysujDni()}
+/* ---------- baza polskich graczy ---------- */
+var G=[], wykryci=[], licznikSpr=0;
 function nk(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l").replace(/[^a-z0-9]+/g," ").split(" ").filter(Boolean).sort().join(" ")}
-var PLM={},PLN=0;
-function budujPLM(){PLM={};PLN=0;(cfg.gracze||[]).forEach(function(p){var o={n:p.n,z:p.z,h:!!p.h};PLN++;PLM[nk(p.n)]=o;if(p.a)PLM[nk(p.a)]=o})}
-function jestPol(nazwa,kraj){if(!PLN)return kraj==="PL";var o=PLM[nk(nazwa)];return !!o&&!o.h}
-function pokazNazw(raw){var o=PLM[nk(raw)];return o?o.n:nazw(raw)}
-function tNum(r){var m=/^T(\d+)$/.exec(String(r||""));return m?+m[1]:0}
-function faza(el,kod){
-  if(/final/i.test(el||"")) return "fs";
-  if(/stage\s*1|first|pierwsz/i.test(el||"")) return "s1";
-  if(/fse\d/i.test(kod)) return "fs";
-  return "s1";
+function nazw(s){s=String(s||"").trim();var i=s.indexOf(",");return i<0?s:(s.slice(i+1).trim()+" "+s.slice(0,i).trim()).trim()}
+function sortG(){G.sort(function(a,b){return a.n.localeCompare(b.n,"pl")})}
+function znane(){var z={};G.forEach(function(p){z[nk(p.n)]=1;if(p.a)z[nk(p.a)]=1});return z}
+function nowiLista(){var z=znane();return wykryci.filter(function(x){return !z[nk(x.raw)]})}
+function odswiezBaze(){ /* licznik, plakietka, ostrzeżenie w karcie */
+  var n=nowiLista().length, b=$("#baza-badge"), w=$("#nowi-info");
+  b.style.display=n?"":"none"; b.textContent=n;
+  if(n){ w.style.display="block"; w.innerHTML='⚠ W danych z DartConnecta jest <b>'+n+'</b> '+(n===1?'gracz':'graczy')+' z flagą PL spoza bazy (nie pokazują się w widżecie): '+nowiLista().slice(0,6).map(function(x){return esc(x.n)}).join(", ")+(n>6?" …":"")+' <button id="nowi-otworz">Otwórz bazę</button>'; $("#nowi-otworz").onclick=otworzBaze }
+  else w.style.display="none";
+  $("#baza-licznik").textContent="(widocznych "+G.filter(function(x){return !x.h}).length+" z "+G.length+")";
+  if($("#baza-okno").style.display==="flex") rysujBaze();
 }
-function dzien(el,kod){
-  var m=/event\s*(\d+)/i.exec(el||"")||/e(\d+)$/i.exec(kod||"");
-  return m?+m[1]:0;
+function rysujBaze(zachowajFokus){
+  var f=nk($("#baza-szukaj").value), h="", ile=0;
+  G.forEach(function(p,i){ if(f&&nk(p.n+" "+p.a).indexOf(f)<0) return; ile++;
+    h+='<div class="bz-row'+(p.h?' bz-ukr':'')+'"><input type="checkbox" class="bz-pok" data-i="'+i+'" data-f="h"'+(p.h?'':' checked')+' title="Pokazuj w widżecie"><input data-i="'+i+'" data-f="n" value="'+esc(p.n)+'" autocomplete="off"><input data-i="'+i+'" data-f="a" value="'+esc(p.a||"")+'" placeholder="–" autocomplete="off"><select data-i="'+i+'" data-f="z"><option'+(p.z==="EU"?" selected":"")+'>EU</option><option'+(p.z==="UK"?" selected":"")+'>UK</option></select><select data-i="'+i+'" data-f="s"><option value="s1"'+(p.s==="fs"?"":" selected")+'>1. etap</option><option value="fs"'+(p.s==="fs"?" selected":"")+'>Finał</option></select><button class="bz-x" data-x="'+i+'" title="Usuń z bazy">✕</button></div>'});
+  $("#baza-lista").innerHTML=h||'<div class="pusto" style="padding:14px;text-align:center;color:var(--m)">'+(G.length?"Nic nie znaleziono.":"Baza jest pusta – widżet pokazuje wszystkich graczy z flagą PL.")+'</div>';
+  var nw=nowiLista();
+  $("#bz-nowi-sek").style.display=nw.length?"":"none";
+  $("#bz-nowi").innerHTML=nw.map(function(x,i){return '<div class="bz-nowy"><span><b>'+esc(x.n)+'</b> <i class="mm">('+x.z+')</i></span><button data-dod="'+i+'">Dodaj ('+x.z+')</button></div>'}).join("");
+  var n=Object.keys(znane()).length; $("#baza-info").textContent="Graczy w bazie: "+G.length+".";
 }
-function miejsce(kod){return /uk/i.test(kod.replace(/^pdc/,"").slice(0,2))?"UK":/eu/i.test(kod.replace(/^pdc/,"").slice(0,2))?"EU":""}
-// zwycięzca: strona bez litery F/D w wyniku (walkover), inaczej wyższy wynik
-function zwyc(m){
-  var ms=String(m.ms||"").split("-");
-  if(ms.length===2 && (/[A-Za-z]/.test(ms[0])||/[A-Za-z]/.test(ms[1]))){
-    var lf=function(x){return /^\s*[FD]\s*$/i.test(x)},lw=function(x){return /^\s*W\s*$/i.test(x)};
-    if(lf(ms[0])&&!lf(ms[1])) return "a";
-    if(lf(ms[1])&&!lf(ms[0])) return "h";
-    if(lw(ms[0])) return "h"; if(lw(ms[1])) return "a";
-    return null;
-  }
-  var h=+m.hs,a=+m.as; if(isNaN(h)||isNaN(a)||h===a) return null;
-  return h>a?"h":"a";
-}
-function nogi(m,cel){
-  var ms=String(m.ms||"").split("-");
-  if(ms.length===2&&(/[A-Za-z]/.test(ms[0])||/[A-Za-z]/.test(ms[1]))){
-    var w=zwyc(m); if(w==="h")return [cel,0]; if(w==="a")return [0,cel]; return [0,0];
-  }
-  return [+m.hs||0,+m.as||0];
-}
-function rundaDnia(z,d){return ((cfg.rundy[z]||[])[d-1])||"auto"}
-function lab(T){return T===2?"F":T===4?"SF":T===8?"QF":"L"+T}
-// wynik zawodnika w jednym turnieju
-function ktT(){return cfg.karta==="zwyciestwo"?2:4}
-function wynikGracza(ms,fz,maLive){
-  ms.sort(function(a,b){return tNum(b.r)-tNum(a.r)||(+a.ro||0)-(+b.ro||0)}); // od najwcześniejszej rundy
-  var o=ms[ms.length-1], T=tNum(o.r), w=o.wygral;
-  if(fz==="fs"&&T===2&&ktT()===4) return {t:"Q",k:"w",r:1,d:"Zdobył kartę"};
-  if(o.live) return {t:lab(T),k:"l",r:T*-1+0.5-1000,d:"W grze: "+lab(T)};
-  if(w===null) return {t:lab(T)+"?",k:"x",r:T,d:"Wynik nieznany"};
-  if(!w) return {t:lab(T),k:"o",r:T,d:"Odpadł w rundzie "+lab(T)};
-  if(T===2) return fz==="fs"?{t:"Q",k:"w",r:1,d:"Zdobył kartę (zwycięstwo w finale)"}:{t:"Q",k:"z",r:0,d:"Zwycięzca finału"};
-  if(fz==="s1"&&T===32) return {t:"Q",k:"w",r:1,d:"Awans do etapu finałowego"};
-  if(fz==="fs"&&T===4&&ktT()===4) return {t:"Q",k:"w",r:1,d:"Zdobył kartę (zwycięstwo w półfinale)"};
-  return {t:lab(T/2),k:"s",r:T/2,d:"Awansował do rundy "+lab(T/2)};
-}
-function przelicz(){
-  var F={s1:{},fs:{}},R={};
-  stan.ev.forEach(function(e){
-    var all=e.zak.concat(e.live.map(function(m){m=Object.assign({},m);m._live=1;return m}));
-    var f=e.etap||faza(e.el,e.kod), d=dzien(e.el,e.kod), kol={kod:e.kod,dzien:d,m:e.strefa};
-    /* dzień jest „zamknięty” (brak meczu = „–”), gdy nic nie jest w grze i rozegrano mecze kończące turniej; wcześniej komórka zostaje pusta (gracz może jeszcze zagrać) */
-    var TK=f==="s1"?32:ktT(), potrz=f==="s1"?16:(ktT()===4?2:1);
-    kol.n=all.length; kol.done=!e.live.length&&e.zak.filter(function(m){return tNum(m.r)===TK&&zwyc(m)}).length>=potrz;
-    var X=F[f][e.strefa]=F[f][e.strefa]||{kol:[],gr:{}};
-    X.kol.push(kol);
-    if(e.zak.filter(function(m){return tNum(m.r)===POZ_OD}).length>=POZ_OD/2)X.pokaz=true;
-    var per={};
-    all.forEach(function(m){
-      var w=m._live?null:zwyc(m);
-      [["hc","hic","h"],["ac","aic","a"]].forEach(function(p){
-        if(!m[p[0]]||!jestPol(m[p[0]],m[p[1]])) return;
-        var key=m[p[0]];
-        var lg=nogi(m,f==="fs"?6:5),ja=p[2]==="h"?0:1;
-        var ho=p[2]==="h";
-        (per[key]=per[key]||[]).push({r:m.r,ro:m.ro,live:!!m._live,wygral:m._live?null:(w===null?null:w===p[2]),lf:lg[ja],la:lg[1-ja],
-          opp:pokazNazw(m[ho?"ac":"hc"]),oc:(PLN&&jestPol(m[ho?"ac":"hc"],""))?"PL":m[ho?"aic":"hic"],ma:+m[ho?"hp5":"ap5"]||0,oa:+m[ho?"ap5":"hp5"]||0,wo:/[A-Za-z]/.test(String(m.ms||""))});
-      });
-    });
-    var prog=0;
-    if(f==="fs") prog=+cfg.odFinal||128;
-    else if(/^\d+$/.test(rundaDnia(e.strefa,d))) prog=+rundaDnia(e.strefa,d);
-    else{var cn={};all.forEach(function(m){var t=tNum(m.r);if(t)cn[t]=(cn[t]||0)+1});
-      Object.keys(cn).map(Number).sort(function(a,b){return b-a}).some(function(t){if(cn[t]>=t/2){prog=t;return true}});}
-    var cel=f==="fs"?6:5, rk=kol.m+"|"+f, RR=R[rk]=R[rk]||{};
-    all.forEach(function(m){
-      if(m._live) return; var w=zwyc(m), lg=nogi(m,cel), T=tNum(m.r);
-      [["hc","h",0,"hp5","hic"],["ac","a",1,"ap5","aic"]].forEach(function(p){
-        var nm=m[p[0]]; if(!nm) return;
-        var o=RR[nm]=RR[nm]||{lw:0,ll:0,pkt:0,q:0,sa:0,sw:0,avg:0,nm:nm,c:m[p[4]]};
-        o.lw+=lg[p[2]];o.ll+=lg[1-p[2]];
-        var av=+m[p[3]],wg=(+m.hs||0)+(+m.as||0); if(av>0&&wg>0){o.sa+=av*wg;o.sw+=wg;o.avg=o.sa/o.sw}
-        if(w===p[1]){ if(prog&&T<=prog)o.pkt++; if(f==="s1"?T===32:T===ktT())o.q=1; }
-      });
-    });
-    Object.keys(per).forEach(function(n){
-      var g=X.gr[n]=X.gr[n]||{imie:pokazNazw(n),w:{},pkt:0,lw:0,ll:0,key:n};g.rk=rk;
-      per[n].forEach(function(x){ if(x.live) return; g.lw+=x.lf;g.ll+=x.la; if(x.wygral&&prog&&tNum(x.r)<=prog)g.pkt++; });
-      g.w[e.kod]=wynikGracza(per[n].slice(),f,e.live.length>0);
-      (g.mm=g.mm||{})[e.kod]=per[n].filter(function(x){return !x.live}).sort(function(a,b){return tNum(b.r)-tNum(a.r)||(+a.ro||0)-(+b.ro||0)});
-    });
+function zmianaBazy(){ zmiana(); ustawStanPubl() }
+function ustawStanPubl(){}
+function dodajG(n,z,a,st){n=String(n||"").trim();if(!n)return false;var k=nk(n);for(var i=0;i<G.length;i++){if(nk(G[i].n)===k){return false}}G.push({n:n,z:z==="UK"?"UK":"EU",a:String(a||"").trim(),h:false,s:st==="fs"?"fs":"s1"});return true}
+function otworzBaze(){ $("#baza-okno").style.display="flex"; sortG(); rysujBaze(); sprawdzNowych() }
+$("#b-baza").onclick=otworzBaze;
+dniInit();
+$("#baza-zamknij").onclick=function(){$("#baza-okno").style.display="none"};
+$("#baza-okno").addEventListener("mousedown",function(e){ if(e.target===this) $("#baza-okno").style.display="none" });
+$("#baza-szukaj").addEventListener("input",function(){rysujBaze()});
+$("#bz-plus").onclick=function(){
+  var n=$("#bz-n").value; if(!n.trim()) return status("Wpisz imię i nazwisko.","err");
+  if(!dodajG(n,$("#bz-z").value,$("#bz-a").value,$("#bz-s").value)) return status("Taki gracz jest już w bazie.","info");
+  $("#bz-n").value="";$("#bz-a").value="";$("#baza-szukaj").value="";sortG();odswiezBaze();zmiana();$("#bz-n").focus();
+};
+$("#bz-n").addEventListener("keydown",function(e){if(e.key==="Enter")$("#bz-plus").click()});
+$("#bz-wiele-dodaj").onclick=function(){
+  var z=$("#bz-wz").value,n=0;
+  $("#bz-wiele").value.split(/\n+/).forEach(function(l){l=l.trim();if(!l)return;if(dodajG(nazw(l),z,"",$("#bz-ws").value))n++});
+  $("#bz-wiele").value="";sortG();odswiezBaze();zmiana();$("#bz-stan").textContent="Dodano: "+n;
+};
+$("#baza-lista").addEventListener("input",function(e){
+  var el=e.target,i=el.dataset&&el.dataset.i; if(i===undefined) return;
+  if(el.dataset.f==="n") G[i].n=el.value; else if(el.dataset.f==="a") G[i].a=el.value;
+  zmiana();
+});
+$("#baza-lista").addEventListener("change",function(e){
+  var el=e.target,i=el.dataset&&el.dataset.i; if(i===undefined) return;
+  if(el.dataset.f==="z"){G[i].z=el.value;zmiana()} else if(el.dataset.f==="s"){G[i].s=el.value;zmiana()} else if(el.dataset.f==="h"){G[i].h=!el.checked;el.closest(".bz-row").classList.toggle("bz-ukr",G[i].h);odswiezBaze();zmiana()} else {odswiezBaze()}
+});
+$("#baza-lista").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-x]"); if(!b) return; var p=G[+b.dataset.x];
+  if(!confirm("Usunąć z bazy: "+p.n+"?")) return; G.splice(+b.dataset.x,1); odswiezBaze(); zmiana();
+});
+$("#bz-nowi").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-dod]"); if(!b) return; var x=nowiLista()[+b.dataset.dod]; if(!x) return;
+  dodajG(x.n,x.z,""); sortG(); odswiezBaze(); zmiana();
+  status("Dodano „"+x.n+"”. Popraw pisownię (polskie znaki) w bazie i kliknij „Aktualizuj stronę”.","ok");
+});
+$("#bz-wszyscy").onclick=function(){G.forEach(function(x){x.h=false});odswiezBaze();zmiana()};
+$("#bz-nikt").onclick=function(){if(!confirm("Ukryć wszystkich graczy w widżecie? (Zostaną w bazie.)"))return;G.forEach(function(x){x.h=true});odswiezBaze();zmiana()};
+$("#bz-sprawdz").onclick=function(){sprawdzNowych(true)};
+/* wykrywanie graczy z flagą PL spoza bazy: mecze pobierane przez worker z linków w konfiguracji */
+function wyciagnijMecze(j){var s=(j&&j.states)||j||{};function L(x){return !x?[]:Array.isArray(x)?x:(x.data||[])}return L(s.matches_completed).concat(L(s.matches_live))}
+function sprawdzNowych(pokaz){
+  var c=czytajCfg(),zad=[],moj=++licznikSpr; czytajU();
+  ["EU1","EUF","UK1","UKF"].forEach(function(k){(c.linki[k]||[]).forEach(function(kod){zad.push({kod:kod,z:k.slice(0,2)})})});
+  if(!zad.length){wykryci=[];odswiezBaze();if(pokaz)$("#bz-stan").textContent="Brak linków w konfiguracji.";return}
+  if(pokaz)$("#bz-stan").textContent="Sprawdzam "+zad.length+" turniejów…";
+  Promise.all(zad.map(function(x){return fetch(U.proxy+encodeURIComponent(x.kod),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){return {z:x.z,m:wyciagnijMecze(j)}}).catch(function(){return null})})).then(function(res){
+    if(moj!==licznikSpr) return; var out={},bl=0;
+    res.forEach(function(r){ if(!r){bl++;return} r.m.forEach(function(m){[["hc","hic"],["ac","aic"]].forEach(function(p){var nm=m[p[0]];if(nm&&m[p[1]]==="PL"){var k=nk(nm);if(!out[k])out[k]={raw:nm,n:nazw(nm),z:r.z}}})})});
+    wykryci=Object.keys(out).map(function(k){return out[k]}).sort(function(a,b){return a.n.localeCompare(b.n,"pl")});
+    odswiezBaze();
+    if(pokaz||bl)$("#bz-stan").textContent=(bl?"Nie pobrano "+bl+" z "+zad.length+" turniejów. ":"")+"Wykryto graczy z flagą PL: "+wykryci.length+", spoza bazy: "+nowiLista().length+".";
   });
-  var RANK={},QN={},LV={};
-  stan.ev.forEach(function(e){ var f=e.etap||faza(e.el,e.kod), kk=e.strefa+"|"+f; e.live.forEach(function(m){ [m.hc,m.ac].forEach(function(n){ if(n)(LV[kk]=LV[kk]||{})[n]=1 }) }) });
-  Object.keys(R).forEach(function(k){
-    QN[k]=Object.keys(R[k]).filter(function(n){return R[k][n].q}).length;
-    var arr=Object.keys(R[k]).map(function(n){return R[k][n]}).filter(function(o){return !o.q});
-    arr.sort(function(a,b){return b.pkt-a.pkt||(b.lw-b.ll)-(a.lw-a.ll)||b.lw-a.lw||b.avg-a.avg});
-    var tot=arr.length;RANK[k]=arr;
-    arr.forEach(function(o,i){ if(i&&arr[i-1].pkt===o.pkt&&arr[i-1].lw-arr[i-1].ll===o.lw-o.ll&&arr[i-1].lw===o.lw&&Math.abs(arr[i-1].avg-o.avg)<1e-9){o.poz=arr[i-1].poz;o.rem=true;arr[i-1].rem=true}else o.poz=i+1; o.tot=tot;});
-  });
-  /* gracze z bazy (zaznaczeni „Pokaż”) są na liście etapu, od którego startują, w swojej strefie – także bez żadnego meczu; po awansie z 1. etapu trafiają też do finałowego */
-  if(PLN) ["s1","fs"].forEach(function(f){ var maja={}; ["EU","UK"].forEach(function(z){ if(F[f][z]) Object.keys(F[f][z].gr).forEach(function(n){maja[nk(n)]=1}) });
-    (cfg.gracze||[]).forEach(function(p){ if(p.h||p.s!==f) return; var kk=nk(p.n); if(maja[kk]||(p.a&&maja[nk(p.a)])) return; maja[kk]=1;
-      var X=F[f][p.z]=F[f][p.z]||{kol:[],gr:{}}; X.gr["\u0001"+kk]={imie:p.n,w:{},pkt:0,lw:0,ll:0,key:"\u0001"+kk,rk:p.z+"|"+f,pre:1}; }); });
-  ["s1","fs"].forEach(function(f){
-    if(f==="fs"&&PLN){ /* awansowali z 1. etapu -> od razu na liście finałowego */
-      var mf={}; ["EU","UK"].forEach(function(z){ if(F.fs[z]) Object.keys(F.fs[z].gr).forEach(function(n){mf[nk(n)]=1}) });
-      (cfg.gracze||[]).forEach(function(p){ if(p.h||p.s==="fs") return; var kk=nk(p.n); if(mf[kk]||(p.a&&mf[nk(p.a)])) return;
-        ["EU","UK"].forEach(function(z){ if(!F.s1[z]||mf[kk]) return;
-          Object.keys(F.s1[z].gr).forEach(function(n){ var g=F.s1[z].gr[n]; if(!g.q||mf[kk]) return; if(nk(g.imie)===kk||(p.a&&nk(g.imie)===nk(p.a))||nk(n)===kk){
-            mf[kk]=1; var X=F.fs[z]=F.fs[z]||{kol:[],gr:{}}; X.gr["\u0001"+kk]={imie:p.n,w:{},pkt:0,lw:0,ll:0,key:"\u0001"+kk,rk:z+"|fs",pre:1} } }) }) });
+}
+document.querySelectorAll("#l-EU1,#l-EUF,#l-UK1,#l-UKF").forEach(function(e){e.addEventListener("change",function(){sprawdzNowych()})});
+
+/* ---------- GitHub ---------- */
+function b64dec(t){return decodeURIComponent(escape(atob(t.replace(/\n/g,""))))}
+function b64enc(t){return btoa(unescape(encodeURIComponent(t)))}
+function naglGH(){var h={"Accept":"application/vnd.github+json"};if(U.token)h["Authorization"]="Bearer "+U.token;return h}
+function urlGH(){return "https://api.github.com/repos/"+U.repo+"/contents/"+U.sciezka.split("/").map(encodeURIComponent).join("/")}
+function bladGH(r){
+  if(r.status===401||r.status===403) return "GitHub odrzucił dostęp (kod "+r.status+"). Sprawdź token i jego uprawnienia (Contents: Read and write) oraz to, czy token dotyczy tego repozytorium.";
+  if(r.status===404) return "Nie znaleziono repozytorium lub pliku (404). Sprawdź nazwę repozytorium, gałąź i ścieżkę.";
+  if(r.status===409||r.status===422) return "GitHub odrzucił zapis ("+r.status+"). Wczytaj aktualne ustawienia i spróbuj ponownie.";
+  return "Błąd GitHuba: "+r.status;
+}
+function pokazOpublikowany(c){
+  if(!c){$("#i-opub").innerHTML='Na stronie: <b>brak pliku ustawień</b> (powstanie przy pierwszym „Aktualizuj stronę”).';return}
+  var n=0;POLA.forEach(function(k){n+=((c.linki||{})[k]||[]).length});
+  $("#i-opub").innerHTML='Na stronie: <b>'+n+'</b> linków'+' · <b>'+((c.gracze||[]).length)+'</b> graczy w bazie'+(c.zmieniono?' <span class="mm">(ustawiono '+esc(new Date(c.zmieniono).toLocaleString("pl-PL"))+')</span>':"");
+}
+$("#b-z-github").onclick=function(){
+  czytajU();if(!repoOk()) return status("Wpisz repozytorium w ustawieniach, np. konto/nazwa.","err");
+  status("Wczytuję z GitHuba…","info");
+  fetch(urlGH()+"?ref="+encodeURIComponent(U.galaz),{headers:naglGH(),cache:"no-store"})
+   .then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error(bladGH(r));return r.json()})
+   .then(function(o){
+     if(!o){pokazOpublikowany(null);return status("Na GitHubie nie ma jeszcze pliku „"+U.sciezka+"” – powstanie przy pierwszym „Aktualizuj stronę”.","info")}
+     var c={};try{c=JSON.parse(b64dec(o.content))}catch(e){}
+     wypelnij(c);pokazOpublikowany(c);wyslijPodglad();sprawdzNowych();status("Wczytano aktualne ustawienia ze strony.","ok");
+   })
+   .catch(function(e){status(e.message||"Nie udało się wczytać.","err")});
+};
+function zapisz(cfg,komunikat){
+  czytajU();
+  if(!repoOk()) return status("Wpisz repozytorium w ustawieniach, np. konto/nazwa.","err");
+  if(!U.token) return status("Wklej token GitHub w ustawieniach.","err");
+  cfg.zmieniono=new Date().toISOString();
+  var tresc=JSON.stringify(cfg,null,2)+"\n";
+  status("Publikuję…","info");$("#b-publikuj").disabled=true;
+  fetch(urlGH()+"?ref="+encodeURIComponent(U.galaz),{headers:naglGH(),cache:"no-store"})
+   .then(function(r){if(r.status===404)return {};if(!r.ok)throw new Error(bladGH(r));return r.json()})
+   .then(function(o){
+     var body={message:"Ustawienia Q-School (panel)",content:b64enc(tresc),branch:U.galaz};if(o.sha)body.sha=o.sha;
+     return fetch(urlGH(),{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},naglGH()),body:JSON.stringify(body)});
+   })
+   .then(function(r){if(!r.ok)throw new Error(bladGH(r));return r.json()})
+   .then(function(){pokazOpublikowany(cfg);status(komunikat+" Odwiedzający zobaczą zmianę po ponownym otwarciu strony (około 1–4 minut od publikacji).","ok")})
+   .catch(function(e){status(e.message||"Nie udało się opublikować.","err")})
+   .then(function(){$("#b-publikuj").disabled=false});
+}
+$("#b-publikuj").onclick=function(){zapisz(czytajCfg(),"Opublikowano ustawienia.")};
+
+/* ---------- start ---------- */
+function init(){wczytajU();wypelnij({});ustawPodglad();ustawKodIframe();if(repoOk())$("#b-z-github").click()}
+
+/* ---------- hasło wejściowe ----------
+   Uwaga: to tylko zasłona. Strona jest publiczna, więc ktoś bardzo zdeterminowany może
+   ją obejść. Prawdziwą ochroną zapisu jest token GitHub (bez niego nic nie opublikuje).
+   Hasło nie jest zapisane jawnie – tylko jego skrót SHA-256. */
+var HASH_HASLA="e912e7dea864231d234d8be663a0a4f5ffa396c2c607615aeb8f0c3b6a487db0",SOL="lnd-panel:",LSH="lnd-panel-dostep-v1";
+function sha256(a){
+  function rr(x,n){return (x>>>n)|(x<<(32-n))}
+  var mp=Math.pow,mw=mp(2,32),i,j,r="",w=[],al=a.length*8,hs=[],k=[],pc=0,ic={};
+  for(var c=2;pc<64;c++) if(!ic[c]){for(i=0;i<313;i+=c)ic[i]=c; hs[pc]=(mp(c,.5)*mw)|0; k[pc++]=(mp(c,1/3)*mw)|0}
+  a+="\x80"; while(a.length%64-56)a+="\x00";
+  for(i=0;i<a.length;i++){j=a.charCodeAt(i); w[i>>2]|=j<<((3-i)%4)*8}
+  w[w.length]=((al/mw)|0); w[w.length]=al;
+  for(j=0;j<w.length;){
+    var x=w.slice(j,j+=16), old=hs; hs=hs.slice(0,8);
+    for(i=0;i<64;i++){
+      var w15=x[i-15],w2=x[i-2],A=hs[0],E=hs[4];
+      var t1=hs[7]+(rr(E,6)^rr(E,11)^rr(E,25))+((E&hs[5])^(~E&hs[6]))+k[i]
+        +(x[i]=(i<16)?x[i]:(x[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+x[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10))|0));
+      var t2=(rr(A,2)^rr(A,13)^rr(A,22))+((A&hs[1])^(A&hs[2])^(hs[1]&hs[2]));
+      hs=[(t1+t2)|0].concat(hs); hs[4]=(hs[4]+t1)|0;
     }
-    Object.keys(F[f]).forEach(function(z){ var X=F[f][z];
-    Object.keys(X.gr).forEach(function(n){var g=X.gr[n],o=(R[g.rk]||{})[g.key]; if(!o){g.q=0;g.avg=0;return} g.q=o.q;g.poz=o.poz;g.tot=o.tot;g.rem=o.rem;g.avg=o.avg;});
-    X.kol.forEach(function(k){ if(!k.done&&X.kol.some(function(o){return o.dzien>k.dzien&&o.n>0})) k.done=true });
-    X.kol.sort(function(a,b){return a.dzien-b.dzien});
-    X.lista=Object.keys(X.gr).map(function(n){return X.gr[n]}).map(function(g){
-      var best=1e9,adv=0,n=0; Object.keys(g.w).forEach(function(k){var x=g.w[k]; n++; if(x.k==="w"||x.k==="z")adv++; if(x.r<best)best=x.r;});
-      g.adv=adv;g.best=best;g.n=n;return g;
-    }).sort(function(a,b){return (b.q?1:0)-(a.q?1:0)||b.pkt-a.pkt||(b.lw-b.ll)-(a.lw-a.ll)||b.lw-a.lw||b.avg-a.avg||b.adv-a.adv||a.best-b.best||a.imie.localeCompare(b.imie,"pl")});
-  });});
-  F.RANK=RANK;F.QN=QN;F.LV=LV;
-  return F;
-}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-// daty dni turniejowych (zmień tutaj, jeśli harmonogram się zmieni)
-// pozycja w rankingu pokazuje się dopiero po zamknięciu tej rundy (Last 128)
-var POZ_OD=128;
-var DATY={s1:["04.01","05.01","06.01"],fs:["07.01","08.01","09.01","10.01"]};
-function etDnia(f,d){var x=DATY[f]&&DATY[f][d-1];return x?x.replace(/^0/,'<span class="z0">0</span>'):("Dzień "+(d||"?"))}
-function awansHTML(){
-  var AW={};
-  stan.ev.forEach(function(e){
-    var f=e.etap||faza(e.el,e.kod); if(f!=="s1") return;
-    var d=dzien(e.el,e.kod),z=e.strefa,L=((AW[d]=AW[d]||{})[z]=AW[d][z]||[]);
-    e.zak.forEach(function(m){ if(tNum(m.r)!==32) return; var w=zwyc(m); if(!w) return;
-      var h=w==="h"; L.push({n:m[h?"hc":"ac"],c:m[h?"hic":"aic"]}); });
-  });
-  var nd=(DATY.s1||[]).length||3;
-  if(!stan.ad){stan.ad=1;for(var i=1;i<=nd;i++){if(AW[i]){stan.ad=i;break}}}
-  var h='<h2>Awans do etapu finałowego</h2><div class="tabs ad">';
-  for(var d=1;d<=nd;d++) h+='<button data-ad="'+d+'" class="'+(stan.ad===d?"on":"")+'">'+etDnia("s1",d)+'</button>';
-  h+='</div><div class="aw">';
-  ["EU","UK"].forEach(function(z){
-    var L=((AW[stan.ad]||{})[z]||[]).slice().sort(function(a,b){return String(a.n).localeCompare(String(b.n),"pl")});
-    h+='<div class="awk"><div class="awh">'+z+' <span class="mm">'+L.length+'/16</span></div>';
-    if(!L.length) h+='<div class="awr mm">–</div>';
-    L.forEach(function(x){var pp=jestPol(x.n,x.c);h+='<div class="awr'+(pp?" pl2":"")+'">'+flaga(pp?"PL":x.c)+esc(pokazNazw(x.n))+'</div>'});
-    h+='</div>';
-  });
-  return h+'</div>';
-}
-/* etap finałowy w strefie jest zakończony: ostatni dzień ma rozegrane mecze decydujące o kartach (2 półfinały albo finał) i nic nie jest w grze */
-function etapFinalKoniec(z){
-  var ost=DATY.fs.length, KT=ktT(), ok=false, live=false;
-  stan.ev.forEach(function(e){
-    var f=e.etap||faza(e.el,e.kod); if(f!=="fs"||e.strefa!==z) return;
-    if(e.live.length) live=true;
-    if(dzien(e.el,e.kod)===ost && e.zak.filter(function(m){return tNum(m.r)===KT&&zwyc(m)}).length>=(KT===4?2:1)) ok=true;
-  });
-  return ok&&!live;
-}
-function kartyHTML(F){
-  var K={EU:[],UK:[]},N={EU:cfg.karty.EU||0,UK:cfg.karty.UK||0};
-  stan.ev.forEach(function(e){
-    var f=e.etap||faza(e.el,e.kod); if(f!=="fs"||!K[e.strefa]) return; var d=dzien(e.el,e.kod);
-    e.zak.forEach(function(m){ if(tNum(m.r)!==ktT()) return; var w=zwyc(m); if(!w) return;
-      var h=w==="h"; K[e.strefa].push({n:m[h?"hc":"ac"],c:m[h?"hic":"aic"],d:d,o:+m.ro||0}); });
-  });
-  var h='<h2>Zdobywcy kart PDC</h2><div class="aw" style="margin-top:8px">';
-  ["EU","UK"].forEach(function(z){
-    var L=K[z].sort(function(a,b){return a.d-b.d||a.o-b.o});
-    var rkOk=etapFinalKoniec(z);
-    var rk=rkOk?((F&&F.RANK||{})[z+"|fs"]||[]).slice(0,N[z]).map(function(o){return {n:o.nm,c:o.c,r:1}}):[];
-    var DT=DATY.fs.length*(ktT()===4?2:1), pust=Math.max(0,DT-L.length), nd=L.length;
-    L=L.concat(rk);
-    h+='<div class="awk"><div class="awh">'+z+' <span class="mm">'+L.length+'/'+((DATY.fs.length)*(ktT()===4?2:1)+N[z])+'</span></div>';
-    L.forEach(function(x,i){ if(i===nd) for(var j=0;j<pust;j++) h+='<div class="awr mm">–</div>';
-      var pp=jestPol(x.n,x.c);h+='<div class="awr'+(pp?" pl2":"")+'">'+flaga(pp?"PL":x.c)+esc(pokazNazw(x.n))+(x.r?'<span class="rk">ranking</span>':'')+'</div>'});
-    if(L.length<=nd) for(var j=0;j<pust;j++) h+='<div class="awr mm">–</div>';
-    if(N[z]&&!rkOk) h+='<div class="awr mm">+'+N[z]+' z rankingu – po zakończeniu etapu</div>';
-    h+='</div>';
-  });
-  return h+'</div>';
-}
-var ZN={EU:"Strefa europejska (EU)",UK:"Strefa brytyjska (UK)"};
-var FLG={ZE:"gb-eng",ZS:"gb-sct",WL:"gb-wls",ZU:"gb-nir",GB:"gb"};
-function flaga(c){c=String(c||"").toUpperCase();var k=FLG[c]||(/^[A-Z]{2}$/.test(c)?c.toLowerCase():"");
-  return k?'<img class="fl" src="https://flagcdn.com/w20/'+k+'.png" alt="" loading="lazy" onerror="this.style.display=\'none\'">':''}
-function av(v){var f=v.toFixed(2).replace(".",",");return '<span class="a2">'+f+'</span><span class="a1">'+v.toFixed(1).replace(".",",")+'</span>'}
-function nm(n){n=String(n||"");var i=n.indexOf(" ");if(i<1)return esc(n);return '<span class="fn">'+esc(n.slice(0,i+1))+'</span>'+esc(n.slice(i+1))}
-var LF=null;
-function strefaKart(F,z,f){ var qn=((F&&F.QN)||{})[z+"|"+f]||0;
-  if(f==="fs") return {NK:cfg.karty[z]||0,RD:Math.max(0,DATY.fs.length*(ktT()===4?2:1)-qn)};
-  return {NK:(cfg.awansRank||{})[z]||0,RD:Math.max(0,16*DATY.s1.length-qn)};
-}
-function rankingHTML(F){
-  var f=stan.faza, zs=["EU","UK"];
-  if(!stan.rz) stan.rz=(F.RANK["EU|"+f]||!F.RANK["UK|"+f])?"EU":"UK";
-  var z=stan.rz, k=z+"|"+f, A=F.RANK[k]||[], tel=window.matchMedia&&matchMedia("(max-width:600px)").matches, lim=tel?((stan.rn||{})[k]||20):1e9;
-  var maPl=A.some(function(o){return jestPol(o.nm,o.c)}), pl=!!stan.rp&&maPl;
-  var h='<h2>Ranking – '+(f==="s1"?"pierwszy etap":"etap finałowy")+'</h2>'
-   +'<div class="rkb"><div class="tabs ad rkz">'+zs.map(function(x){return '<button data-rz="'+x+'" class="'+(z===x?"on":"")+'">'+(x==="EU"?"Europa (EU)":"Wielka Brytania (UK)")+'</button>'}).join("")+'</div>'
-   +(maPl?'<div class="rkseg">'+[[0,"Wszyscy"],[1,"Tylko Polacy"]].map(function(x){return '<button data-rp="'+x[0]+'" class="'+((+pl)===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>':'')+'</div>';
-  var qn=(F.QN||{})[k]||0;
-  h+='<div class="rkn">Z rankingu wyłączono graczy, którzy już '+(f==="s1"?"bezpośrednio awansowali do etapu finałowego":"zdobyli kartę bezpośrednio")+'.</div>';
-  if(!A.length) return h+'<div class="p">Brak zakończonych meczów w tej strefie.</div>';
-  var SK=strefaKart(F,z,f), NK=SK.NK, RD=SK.RD;
-  var leg='';
-  if(NK) leg='<div class="rkn rkk"><span class="kz1">'+(f==="fs"?"karta":"awans")+'</span> pierwsze '+NK+' miejsc z rankingu premiowane '+(f==="fs"?"kartą":"awansem")+(RD?' · <span class="kz2">szansa</span> miejsca '+(NK+1)+'–'+(NK+RD)+': do rozdania '+(f==="fs"?"są jeszcze karty bezpośrednie":"są jeszcze awanse bezpośrednie")+' ('+RD+'), więc ranking się przesunie':'')+'.</div>';
-  h+=leg;
-  var rows=A.map(function(o){o._pl=jestPol(o.nm,o.c);return o});
-  var V=pl?rows.filter(function(o){return o._pl}):rows, S=V.slice(0,lim);
-  h+='<div class="rks"><table class="rkt"><thead><tr><th class="c">Poz.</th><th>Zawodnik</th><th class="c">Pkt</th><th class="c">Legi</th></tr></thead><tbody>';
-  S.forEach(function(o,ix){ var d=o.lw-o.ll, nx=S[ix+1], zk=NK&&o.poz<=NK?1:(NK&&RD&&o.poz<=NK+RD?2:0), cut=zk===1&&(!nx||nx.poz>NK);
-    h+='<tr class="'+(o._pl?"rkp":"")+(cut?" kcut":"")+(zk?" k"+zk:"")+'"><td class="c" title="'+(zk===1?"Miejsce premiowane kartą":zk===2?"Może jeszcze wejść na miejsce z kartą":"")+'"><b>'+o.poz+'</b></td><td class="n">'+flaga(o._pl?"PL":o.c)+esc(o._pl?pokazNazw(o.nm):nazw(o.nm))+(((F.LV||{})[k]||{})[o.nm]?'<span class="pt" title="Gra teraz">●</span>':'')+(o.avg>0?' <i class="rka">('+av(o.avg)+')</i>':'')+'</td><td class="c"><b>'+o.pkt+'</b></td><td class="c lg">'+o.lw+'–'+o.ll+' <span class="bl">('+(d>0?"+":"")+d+')</span></td></tr>'});
-  h+='</tbody></table></div>';
-  h+='<div class="rkn rkf"><span class="pt">●</span> – gra teraz. Średnia w nawiasie jest przybliżona (liczona ze średnich z meczów, ważonych liczbą legów) i może się nieznacznie różnić od średniej wyliczanej przez DartConnect.</div>';
-  if(tel){ var rest=V.length-S.length, bt='';
-    if(rest>0) bt+='<button class="rk1" data-rn="'+k+'" data-akc="wiecej">Pokaż kolejne '+Math.min(50,rest)+'</button>';
-    if(S.length>20) bt+='<button class="rk2" data-rn="'+k+'" data-akc="top">Tylko TOP 20</button>';
-    if(rest>50) bt+='<button class="rk3" data-rn="'+k+'" data-akc="all">Pokaż cały ranking</button>';
-    if(bt) h+='<div class="rkm">'+bt+'</div>'; }
-  if(!V.length) h+='<div class="p">Brak Polaków w rankingu tej strefy.</div>';
-  return h;
-}
-function szczegoly(g,dni,f){
-  var h='<div class="mcw">',jest=false;
-  dni.slice().reverse().forEach(function(dd){
-    var L=dd.k&&g.mm&&g.mm[dd.k.kod]; if(!L||!L.length) return; jest=true;
-    h+='<div class="dd">'+etDnia(f,dd.d)+'</div>';
-    L.slice().reverse().forEach(function(x){
-      var w=x.wygral;
-      h+='<div class="mc"><span class="rn">'+lab(tNum(x.r))+'</span>'
-       +'<span class="p1'+(w?" w":"")+'">'+'<span class="pn">'+flaga("PL")+nm(g.imie)+'</span>'+(x.ma?' <i>('+av(x.ma)+')</i>':' <i style="visibility:hidden">(00,00)</i>')+'</span>'
-       +'<span class="sc '+(w?"g":w===false?"r":"")+'">'+(x.wo?"w/o":x.lf+" – "+x.la)+'</span>'
-       +'<span class="p2'+(w===false?" w":"")+'">'+flaga(x.oc)+nm(x.opp)+(x.oa?' <i>('+av(x.oa)+')</i>':'')+'</span></div>';
-    });
-  });
-  if(!jest) h+='<div class="mm">Brak zakończonych meczów.</div>';
-  return h+'</div>';
-}
-function recz(imie,f,d){ /* ręczna poprawka dnia z panelu */
-  var kk=nk(imie), r=null;
-  (cfg.dni||[]).forEach(function(x){ if(x.e===f&&x.d===d&&nk(x.n)===kk) r=x });
-  if(!r) return null;
-  if(r.t==="nie") return {k:"x",t:"–",d:"Nie gra tego dnia"};
-  if(r.t==="w") return {k:"w",t:r.x||"Q",d:"Wpisane ręcznie"};
-  return {k:r.t,t:r.x||"?",d:"Wpisane ręcznie"+(r.t==="o"?": odpadł":": awansował")};
-}
-function recz_wyjscie(g,X,f,d){ /* czy gracz po awansie/karcie z wcześniejszego dnia już nie gra */
-  for(var i=0;i<X.kol.length;i++){ var k=X.kol[i]; if(k.dzien>=d) continue; var x=g.w[k.kod]; if(x&&(x.k==="w"||x.k==="z")) return true }
-  var kk=nk(g.imie), r=false;
-  (cfg.dni||[]).forEach(function(o){ if(o.e===f&&o.d<d&&o.t==="w"&&nk(o.n)===kk) r=true });
+    for(i=0;i<8;i++) hs[i]=(hs[i]+old[i])|0;
+  }
+  for(i=0;i<8;i++) for(j=3;j+1;j--){var b=(hs[i]>>(j*8))&255; r+=((b<16)?"0":"")+b.toString(16)}
   return r;
 }
-function pzK(X,z,f,g){ /* kolor pozycji: awans/karta (1), szansa (2); dopiero po zakończeniu 1. dnia etapu */
-  if(!X.pokaz||!g.poz||g.q) return "";
-  if(!X.kol.some(function(k){return k.dzien===1&&k.done})) return "";
-  var K=strefaKart(LF,z,f); if(!K.NK) return "";
-  return g.poz<=K.NK?" pz1":(K.RD&&g.poz<=K.NK+K.RD?" pz2":"");
-}
-function tabela(X,z,f,pusta){
-  if(!X.lista.length&&!pusta) return '<div class="p">Brak Polaków w danych tej strefy (jeszcze).</div>';
-  var nd=(DATY[f]||[]).length,dni=[];X.kol.forEach(function(k){if(k.dzien>nd)nd=k.dzien});
-  for(var di=1;di<=nd;di++){dni.push({d:di,k:X.kol.filter(function(k){return k.dzien===di})[0]})}
-  var h='<table><thead><tr><th>Zawodnik</th>'+dni.map(function(x){return '<th class="c dg">'+etDnia(f,x.d)+'</th>'}).join("")+'<th class="c">Pkt</th><th class="c">Legi</th><th class="c" title="Miejsce w rankingu etapu w tej strefie (bez zawodników, którzy już awansowali)">Poz.</th></tr></thead><tbody>';
-  X.lista.forEach(function(g){
-    var kk=f+"|"+z+"|"+g.key, otw=!!stan.open[kk];
-    h+='<tr class="pl" data-k="'+encodeURIComponent(kk)+'"><td class="n"><span class="car">'+(otw?"▾":"▸")+'</span>'+esc(g.imie)+(Object.keys(g.w).some(function(k){return g.w[k].k==="l"||g.w[k].k==="s"})?'<span class="pt" title="W grze">●</span>':'')+'</td>'+dni.map(function(dd){
-      var rc=recz(g.imie,f,dd.d); if(rc) return '<td class="c"><span class="b '+rc.k+'" title="'+esc(rc.d)+'">'+esc(rc.t)+'</span></td>';
-      var k=dd.k; if(!k) return '<td class="c">'+(recz_wyjscie(g,X,f,dd.d)?'<span class="b x">–</span>':'')+'</td>'; var x=g.w[k.kod]; return '<td class="c">'+(x?'<span class="b '+x.k+'" title="'+esc(x.d||"")+'">'+esc(x.t)+'</span>':((k.done||recz_wyjscie(g,X,f,dd.d))?'<span class="b x">–</span>':''))+'</td>';
-    }).join("")+(g.q?'<td class="c" colspan="3"><span class="b w full">'+(f==="fs"?"karta PDC":"awans")+'</span></td>':'<td class="c"><b>'+g.pkt+'</b></td><td class="c lg">'+g.lw+'–'+g.ll+' <span class="bl">('+(g.lw-g.ll>0?"+":"")+(g.lw-g.ll)+')</span></td>'+'<td class="c'+pzK(X,z,f,g)+'">'+(X.pokaz&&g.poz?'<b>'+g.poz+'</b> <span class="mm tt">/'+g.tot+'</span>':'<span class="mm">–</span>')+'</td>')+'</tr>';
-    if(otw) h+='<tr class="det"><td colspan="'+(dni.length+4)+'">'+szczegoly(g,dni,f)+'</td></tr>';
+
+function skrot(h){return sha256(unescape(encodeURIComponent(SOL+h)))}
+function odblokuj(){document.title="Panel";document.body.classList.remove("zablokowany");$("#brama").style.display="none";init()}
+(function(){
+  var ok=false;try{ok=localStorage.getItem(LSH)===HASH_HASLA}catch(e){}
+  if(ok) return odblokuj();
+  $("#brama-f").addEventListener("submit",function(e){
+    e.preventDefault();
+    if(skrot($("#brama-h").value)===HASH_HASLA){try{localStorage.setItem(LSH,HASH_HASLA)}catch(x){}odblokuj()}
+    else{$("#brama-h").value="";$("#brama-h").focus()}
   });
-  return h+'</tbody></table>';
-}
-function rysuj(){
-  var F=przelicz(), tabs=$("tabs"); LF=F;
-  var nazwy={s1:"Pierwszy etap",fs:"Etap finałowy"};
-  tabs.innerHTML=["s1","fs"].map(function(f){
-    var lp={},nt={}; Object.keys(F[f]).forEach(function(z){F[f][z].lista.forEach(function(g){lp[g.imie]=1});F[f][z].kol.forEach(function(k){nt[k.dzien||k.kod]=1})}); lp=Object.keys(lp).length; nt=Object.keys(nt).length;
-    return '<button data-f="'+f+'" class="'+(stan.faza===f?"on":"")+'">'+nazwy[f]+'<small>'+nt+' turn. · '+lp+' Polaków</small></button>';
-  }).join("");
-  Array.prototype.forEach.call(tabs.querySelectorAll("button"),function(b){b.onclick=function(){stan.faza=b.getAttribute("data-f");rysuj()}});
-  var zs=["EU","UK"].filter(function(z){return F[stan.faza][z]&&F[stan.faza][z].lista.length}), h="";
-  if(!zs.length){var jest=["EU","UK"].some(function(z){return F[stan.faza][z]&&F[stan.faza][z].kol.length});
-    if(jest) h='<div class="p">Brak Polaków w danych tego etapu (jeszcze).</div>';
-    else ["EU","UK"].forEach(function(z){h+='<h2>'+ZN[z]+'</h2>'+tabela({kol:[],lista:[]},z,stan.faza,true)});}
-  zs.forEach(function(z){ h+='<h2>'+ZN[z]+'</h2>'+tabela(F[stan.faza][z],z,stan.faza); });
-  var SEP='<div class="sek"></div>';
-  if(stan.faza==="s1") h+=SEP+awansHTML();
-  if(stan.faza==="fs") h+=SEP+kartyHTML(F);
-  h+=SEP+rankingHTML(F);
-  $("wyn").innerHTML=h;
-  postWys();
-  if(PODGLAD) try{ var DL={}; ["s1","fs"].forEach(function(f){ (DATY[f]||[]).forEach(function(t,i){ var d=i+1, L=[];
-      ["EU","UK"].forEach(function(z){ var X=F[f][z]; if(!X) return; X.lista.forEach(function(g){ if(recz_wyjscie(g,X,f,d)) return;
-        var kk=nk(g.imie), nie=(cfg.dni||[]).some(function(o){return o.e===f&&o.d===d&&o.t==="nie"&&nk(o.n)===kk});
-        L.push({n:g.imie,z:z,x:nie}) }) });
-      DL[f+"|"+d]=L }) });
-    parent.postMessage({lnd:"dni",lista:DL},location.origin) }catch(e){ try{parent.postMessage({lnd:"dni",err:String(e&&e.message||e)},location.origin)}catch(e2){} }
-}
-function postWys(){try{var b=document.body,cs=getComputedStyle(b),h=Math.ceil(b.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0));parent.postMessage({lnd:"wys",h:h},"*")}catch(e){}}
-function pobierz(kod){
-  return fetch(PROXY+encodeURIComponent(kod),{cache:"no-store"}).then(function(r){
-    if(!r.ok) throw new Error("HTTP "+r.status);return r.json();
-  }).then(function(j){
-    var m=mecze(j), a=m.zak.concat(m.live);
-    return {kod:kod,zak:m.zak,live:m.live,el:(a[0]&&a[0].el)||""};
-  });
-}
-var cfg=null,cfgJs="",ost=0;
-function normCfg(c){
-  c=c||{};var L=c.linki||{},o={linki:{},rundy:{},karty:{}};
-  ["EU1","EUF","UK1","UKF"].forEach(function(k){o.linki[k]=kody(Array.isArray(L[k])?L[k].join("\n"):String(L[k]||""))});
-  ["EU","UK"].forEach(function(z){var r=(c.rundy&&c.rundy[z])||[];
-    o.rundy[z]=[0,1,2].map(function(i){var x=String(r[i]||"auto");return /^(auto|512|256|128|64|32)$/.test(x)?x:"auto"});
-    o.karty[z]=Math.max(0,Math.min(64,+(c.karty&&c.karty[z])||0))});
-  o.gracze=(Array.isArray(c.gracze)?c.gracze:[]).slice(0,400).map(function(x){x=x||{};return {n:String(x.n||"").trim().slice(0,80),z:x.z==="UK"?"UK":"EU",a:String(x.a||"").trim().slice(0,80),h:x.ukryty===true,s:x.start==="fs"?"fs":"s1"}}).filter(function(x){return x.n});
-  o.dni=(Array.isArray(c.dni)?c.dni:[]).slice(0,600).map(function(x){x=x||{};return {n:String(x.n||'').trim().slice(0,80),e:x.e==='fs'?'fs':'s1',d:Math.max(1,Math.min(4,+x.d||1)),t:/^(nie|o|s|w)$/.test(x.t)?x.t:'nie',x:String(x.x||'').trim().slice(0,8)}}).filter(function(x){return x.n});
-  o.awansRank={EU:Math.max(0,Math.min(200,+(c.awansRank&&c.awansRank.EU)||0)),UK:Math.max(0,Math.min(200,+(c.awansRank&&c.awansRank.UK)||0))};
-  o.karta=c.kartaOd==="zwyciestwo"?"zwyciestwo":"final"; o.kartyRanking=c.kartyRanking==="teraz"?"teraz":"auto";
-  o.odFinal=(+c.odFinal===64)?64:128;o.odswiez=c.odswiez===true;
-  o.tytul=(c.tytul==null)?"PDC Q-School – Polacy":String(c.tytul);
-  return o;
-}
-cfg=normCfg({});budujPLM();
-var ZAD=[["EU1","EU","s1"],["EUF","EU","fs"],["UK1","UK","s1"],["UKF","UK","fs"]];
-function zadania(){var zad=[],widz={};ZAD.forEach(function(P){(cfg.linki[P[0]]||[]).forEach(function(c){if(!widz[c]){widz[c]=1;zad.push({kod:c,strefa:P[1],etap:P[2]})}})});return zad}
-function wczytaj(){
-  if(pob) return; var zad=zadania();
-  if(!zad.length){$("err").textContent="";stan.ev=[];rysuj();return}
-  pob=true;ost=Date.now();$("err").textContent="";
-  var bl=[];
-  Promise.all(zad.map(function(x){return pobierz(x.kod).then(function(r){r.strefa=x.strefa;r.etap=x.etap;return r}).catch(function(e){bl.push(x.kod+": "+e.message);return null})})).then(function(r){
-    stan.ev=r.filter(Boolean); stan.blad=bl;
-    if(bl.length) $("err").textContent="Nie pobrano: "+bl.join("; ");
-    rysuj();
-  }).then(function(){pob=false});
-}
-function zastosujCfg(c){
-  var n=normCfg(c),js=JSON.stringify(n),zm=js!==cfgJs;
-  cfg=n;cfgJs=js;budujPLM();
-  var t=$("tyt");t.textContent=cfg.tytul;t.style.display=cfg.tytul?"":"none";
-  if(zm){ if(pob){setTimeout(function(){zastosujCfg(c)},500);cfgJs="";return} wczytaj() }
-}
-function pobierzCfg(){
-  return fetch((window.LND_CFG||"qschool.json")+"?t="+Date.now(),{cache:"no-store"})
-    .then(function(r){return r.ok?r.json():{}}).catch(function(){return null});
-}
-$("wyn").onclick=function(e){var bt=e.target.closest&&e.target.closest("[data-ad]");if(bt){stan.ad=+bt.getAttribute("data-ad");rysuj();return}var b2=e.target.closest&&e.target.closest("[data-rz],[data-rp],[data-rn]");if(b2){if(b2.hasAttribute("data-rz"))stan.rz=b2.getAttribute("data-rz");else if(b2.hasAttribute("data-rp"))stan.rp=+b2.getAttribute("data-rp");else{var kk=b2.getAttribute("data-rn");stan.rn=stan.rn||{};var ak=b2.getAttribute("data-akc");stan.rn[kk]=ak==="top"?20:ak==="all"?1e9:(stan.rn[kk]||20)+50}rysuj();return}var tr=e.target.closest&&e.target.closest("tr.pl");if(!tr)return;var k=decodeURIComponent(tr.getAttribute("data-k"));stan.open[k]=!stan.open[k];rysuj()};
-var PODGLAD=/[?&]podglad=1/.test(location.search);
-if(PODGLAD){
-  window.addEventListener("message",function(e){if(e.origin===location.origin&&e.data&&e.data.lnd==="cfg")zastosujCfg(e.data.cfg)});
-  try{parent.postMessage({lnd:"gotowy"},location.origin)}catch(e){}
-}else{
-  pobierzCfg().then(function(c){zastosujCfg(c||{})});
-  setInterval(function(){if(!document.hidden)pobierzCfg().then(function(c){if(c)zastosujCfg(c)})},120000);
-}
-if(!stan.ev.length&&!pob)rysuj();
-window.addEventListener("message",function(e){if(e.data&&e.data.lnd==="pytaj")postWys()});
-if(window.ResizeObserver)new ResizeObserver(postWys).observe(document.body);
-window.__qs={przelicz:przelicz,stan:stan,kody:kody,zwyc:zwyc};
 })();
 </script>
 </body>
