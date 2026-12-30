@@ -148,7 +148,8 @@
     {
       "n": "Radek Szagański",
       "z": "EU",
-      "a": "Radek Szaganski"
+      "a": "Radek Szaganski",
+      "start": "fs"
     },
     {
       "n": "Sebastian Steyer",
@@ -184,5 +185,5 @@
       "a": "Wojciech Brulinski"
     }
   ],
-  "zmieniono": "2026-12-30T02:00:36.640Z"
+  "zmieniono": "2026-12-30T02:00:51.999Z"
 }
