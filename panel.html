@@ -11,7 +11,7 @@
 body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#0a2347 0,#050b17 62%) fixed,var(--bg);color:var(--t);font:14px/1.4 var(--f)}
 header{padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--l)}
 header h1{font-size:18px;margin:0;flex:1}
-button{font:500 13px var(--f);cursor:pointer;border:1px solid var(--l);background:#0f1b32;color:var(--t);border-radius:999px;padding:7px 14px}
+button{font:500 13px var(--f);cursor:pointer;border:1px solid var(--l);background:#0f1b32;color:var(--t);border-radius:999px;padding:7px 16px;transition:background .15s,border-color .15s}
 button:hover{border-color:var(--b)}button:disabled{opacity:.5;cursor:wait}
 button.glowny{background:var(--b);border-color:var(--b);font-weight:600}
 button.mniej{background:transparent;color:var(--m)}
@@ -36,6 +36,38 @@ summary{cursor:pointer;font-weight:600;color:var(--m)}
 .dwa label{display:block;margin-top:6px}
 .mm{color:var(--m);font-size:12px}
 .rz{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+select{appearance:none;-webkit-appearance:none;cursor:pointer;padding:6px 26px 6px 10px;background:#040912 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238ea4c4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center;border-radius:6px}
+select:hover{border-color:#2a4f8f}
+select.sm{padding:4px 22px 4px 8px;font-size:12px;width:74px;background-position:right 7px center}
+input[type=number]{width:54px;text-align:center;appearance:textfield;-moz-appearance:textfield;padding:5px 4px;border-radius:6px}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.opcje{margin-top:14px;border-top:1px solid var(--l)}
+.op{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--l);font-size:13px}
+.op>span:first-child{color:var(--m)}
+.op.kol{flex-direction:column;align-items:stretch;gap:6px}
+.par{display:flex;gap:12px}.par label{display:flex;align-items:center;gap:6px;color:var(--m);font-size:12px}
+.rt{border-collapse:collapse;width:100%;max-width:340px}
+.rt th{font:600 11px var(--f);color:var(--y);text-align:center;padding:2px 4px}
+.rt tbody th{color:var(--m);text-align:left;width:34px}
+.rt td{padding:2px 4px;text-align:center}
+.kop{display:flex;align-items:center;gap:10px;margin-top:8px}
+button.bialy{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.5);color:#fff;position:relative}
+button.bialy:hover{background:rgba(255,255,255,.2);border-color:#fff}
+.badge{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--b);color:#fff;font-size:11px;font-weight:700;text-align:center;margin-left:6px;padding:0 5px}
+.info.warn{background:#2a1c08;border-color:#6b4a12;color:#ffd58a}
+.info.warn button{margin-left:6px;padding:3px 10px;font-size:12px}
+#baza-okno{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;align-items:flex-start;justify-content:center;padding:30px 10px;overflow:auto}
+#baza-okno .okno{background:var(--k);border:1px solid var(--l);border-radius:8px;max-width:720px;width:100%;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.bz-gl{display:flex;align-items:center;gap:10px;margin-bottom:6px}.bz-gl b{flex:1;font-size:15px}
+.bz-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 70px 30px;gap:6px;align-items:center;padding:3px 0}
+.bz-row input,.bz-row select{width:100%}
+.bz-row select{padding:5px 22px 5px 8px}
+.bz-nag{font:600 11px var(--f);color:var(--m);text-transform:uppercase;letter-spacing:.05em}
+#baza-lista{max-height:46vh;overflow:auto;border:1px solid var(--l);border-radius:6px;padding:4px 8px;background:#070e1c}
+.bz-x{padding:2px 0;width:28px;height:28px;border-radius:50%;color:var(--r);text-align:center}
+.bz-sek{margin-top:12px;padding-top:10px;border-top:1px solid var(--l)}
+.bz-sek h3{margin:0 0 6px;font:600 12px var(--f);color:var(--y);text-transform:uppercase;letter-spacing:.05em}
+.bz-nowy{display:flex;align-items:center;gap:8px;padding:3px 0;flex-wrap:wrap}.bz-nowy span{flex:1;min-width:140px}
 .opis{font-size:12px;color:var(--m);margin:6px 0 0}
 .info{margin-top:10px;padding:8px 10px;border-radius:4px;background:#070e1c;border:1px solid var(--l);font-size:13px}
 iframe{width:100%;border:0;display:block;background:#050b17;border-radius:4px;height:700px}
@@ -50,6 +82,7 @@ body.zablokowany>*:not(#brama):not(script){display:none}
 <div id="brama"><form id="brama-f" autocomplete="off"><input id="brama-h" type="password" aria-label=" " autofocus></form></div>
 <header>
   <h1>Panel Q-School</h1>
+  <button id="b-baza" class="bialy" title="Mapa nazwisk z DartConnecta na polskie znaki i lista graczy pokazywanych w widżecie">Baza polskich graczy <span id="baza-badge" class="badge" style="display:none"></span></button>
   <button id="b-publikuj" class="glowny" title="Zapisuje ustawienia w pliku na GitHubie – widżet na stronie przełączy się na nie">Aktualizuj stronę</button>
   <button id="b-wyczysc" class="mniej" title="Usuwa wszystkie linki ze strony (puste tabele)">Wyczyść linki na stronie</button>
 </header>
@@ -62,6 +95,7 @@ body.zablokowany>*:not(#brama):not(script){display:none}
     <label>Gałąź<input id="u-galaz" placeholder="main"></label>
     <label>Ścieżka pliku z ustawieniami<input id="u-sciezka" placeholder="qschool.json"></label>
     <label>Plik widżetu (do podglądu)<input id="u-widzet" placeholder="index.html"></label>
+    <label class="cala">Adres workera DartConnect (do wykrywania nowych graczy)<input id="u-proxy" placeholder="https://…workers.dev/?event="></label>
     <label class="cala">Token GitHub (tylko do zapisu; zostaje w tej przeglądarce)
       <input id="u-token" type="password" placeholder="github_pat_…" autocomplete="off"></label>
     <label class="cala" style="flex-direction:row;align-items:center;gap:6px"><input id="u-zapam" type="checkbox"> Zapamiętaj token w tej przeglądarce</label>
@@ -84,19 +118,22 @@ body.zablokowany>*:not(#brama):not(script){display:none}
           <label class="mm">Pierwszy etap</label><textarea id="l-UK1" placeholder="https://tv.dartconnect.com/event/pdcukqs27s1e1/matches&#10;..."></textarea>
           <label class="mm">Etap finałowy</label><textarea id="l-UKF" placeholder="https://tv.dartconnect.com/event/pdcukqs27fse1/matches&#10;..."></textarea></div>
       </div>
-      <div class="rz"><span class="mm">Punkty w etapie finałowym od:</span>
-        <select id="od"><option value="128">Last 128</option><option value="64">Last 64</option></select></div>
-      <div class="rz" id="r-EU"><span class="mm">Pierwsza runda liczona do punktów, pierwszy etap, EU:</span></div>
-      <div class="rz" id="r-UK"><span class="mm">Pierwsza runda liczona do punktów, pierwszy etap, UK:</span></div>
-      <div class="rz"><span class="mm">Karty PDC z rankingu etapu finałowego:</span>
-        <label class="mm">EU <input type="number" id="k-EU" min="0" max="64" value="0" style="width:60px"></label>
-        <label class="mm">UK <input type="number" id="k-UK" min="0" max="64" value="0" style="width:60px"></label></div>
+      <div class="opcje">
+        <div class="op"><span>Punkty w etapie finałowym od</span>
+          <select id="od"><option value="128">Last 128</option><option value="64">Last 64</option></select></div>
+        <div class="op"><span>Karty PDC z rankingu finałowego</span>
+          <span class="par"><label>EU<input type="number" id="k-EU" min="0" max="64" value="0"></label><label>UK<input type="number" id="k-UK" min="0" max="64" value="0"></label></span></div>
+        <div class="op kol"><span>Pierwsza runda liczona do punktów w pierwszym etapie <i class="mm">(auto = wykrywana sama)</i></span>
+          <table class="rt"><thead><tr><th></th><th>04.01</th><th>05.01</th><th>06.01</th></tr></thead><tbody id="rtab"></tbody></table></div>
+      </div>
+      <div class="info warn" id="nowi-info" style="display:none"></div>
       <div class="info" id="i-opub">Na stronie: <b>–</b> (kliknij „Wczytaj aktualne ustawienia”).</div>
     </div>
     <div class="karta" style="margin-top:14px">
       <h2>Kod do wstawienia na stronę</h2>
       <p class="opis" style="margin-top:0">Wstawiasz go raz (blok „Własny HTML”). Skrypt pod ramką dopasowuje wysokość ramki do wyników. Zmiany w panelu nie wymagają zmiany tego kodu.</p>
-      <textarea id="iframe-kod" readonly style="height:190px;margin-top:6px"></textarea>
+      <textarea id="iframe-kod" readonly style="height:150px;margin-top:6px"></textarea>
+      <div class="kop"><button id="b-kopiuj" class="glowny">Kopiuj kod</button><span id="kop-info" class="mm"></span></div>
     </div>
   </div>
   <div class="karta">
@@ -106,24 +143,37 @@ body.zablokowany>*:not(#brama):not(script){display:none}
   </div>
 </div>
 
+<div id="baza-okno"><div class="okno">
+  <div class="bz-gl"><b>Baza polskich graczy <span id="baza-licznik" class="mm"></span></b><button id="baza-zamknij">Zamknij</button></div>
+  <p class="opis" style="margin:0 0 8px">W widżecie pokazują się tylko gracze z tej listy (w swojej strefie), nawet zanim zagrają pierwszy mecz. Nazwisko wpisz z polskimi znakami – widżet dopasuje je do pisowni z DartConnecta (bez polskich znaków, w dowolnej kolejności imienia i nazwiska). Kolumna „W DartConnect” jest potrzebna tylko wtedy, gdy nazwa tam wygląda zupełnie inaczej. Przy pustej bazie widżet pokazuje wszystkich graczy z flagą PL. Zmiany trafiają na stronę po „Aktualizuj stronę”.</p>
+  <div class="bz-row"><span class="bz-nag">Imię i nazwisko (widżet)</span><span class="bz-nag">W DartConnect (opcjonalnie)</span><span class="bz-nag">Strefa</span><span></span></div>
+  <div class="bz-row" id="bz-dodaj"><input id="bz-n" placeholder="np. Kuba Łokietek" autocomplete="off"><input id="bz-a" placeholder="np. Jakub Lokietek" autocomplete="off"><select id="bz-z"><option>EU</option><option>UK</option></select><button id="bz-plus" class="glowny" style="padding:4px 0;border-radius:6px" title="Dodaj">+</button></div>
+  <input id="baza-szukaj" placeholder="Szukaj w bazie…" style="width:100%;margin:6px 0" autocomplete="off">
+  <div id="baza-lista"></div>
+  <div class="bz-sek" id="bz-nowi-sek" style="display:none"><h3>Z DartConnecta z flagą PL, a spoza bazy</h3><div id="bz-nowi"></div></div>
+  <div class="bz-sek"><h3>Dodaj wielu naraz</h3>
+    <textarea id="bz-wiele" style="height:70px" placeholder="Jeden gracz w linii: Imię Nazwisko albo Nazwisko, Imię"></textarea>
+    <div class="rz"><span class="mm">Strefa:</span><select id="bz-wz"><option>EU</option><option>UK</option></select><button id="bz-wiele-dodaj">Dodaj z listy</button><button id="bz-sprawdz" class="mniej" title="Pobiera mecze z linków w konfiguracji i szuka graczy z flagą PL spoza bazy">Sprawdź nowych graczy</button><span id="bz-stan" class="mm"></span></div>
+  </div>
+  <p class="opis" id="baza-info" style="margin-top:10px"></p>
+</div></div>
 <script>
 var $=function(s){return document.querySelector(s)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function status(txt,kl){var s=$("#status");s.className=kl;s.textContent=txt;if(kl==="ok")setTimeout(function(){if(s.textContent===txt)s.className=""},7000)}
 
 /* ---------- pola rund ---------- */
-var OPC='<option value="auto">auto</option><option value="512">Last 512</option><option value="256">Last 256</option><option value="128">Last 128</option><option value="64">Last 64</option><option value="32">Last 32</option>';
-["EU","UK"].forEach(function(z){[1,2,3].forEach(function(d){
-  var l=document.createElement("label");l.className="mm";l.innerHTML="dzień "+d+' <select id="r-'+z+d+'">'+OPC+'</select>';$("#r-"+z).appendChild(l)})});
+var OPC='<option value="auto">auto</option><option value="512">L512</option><option value="256">L256</option><option value="128">L128</option><option value="64">L64</option><option value="32">L32</option>';
+["EU","UK"].forEach(function(z){var tr=document.createElement("tr");tr.innerHTML='<th>'+z+'</th>'+[1,2,3].map(function(d){return '<td><select class="sm" id="r-'+z+d+'" title="Pierwsza runda liczona do punktów – '+z+', dzień '+d+'">'+OPC+'</select></td>'}).join("");$("#rtab").appendChild(tr)});
 
 /* ---------- ustawienia publikacji ---------- */
 var LSU="lnd-qschool-panel-v1";
-var U={repo:"",galaz:"main",sciezka:"qschool.json",widzet:"index.html",token:"",zapam:false};
+var U={repo:"",galaz:"main",sciezka:"qschool.json",widzet:"index.html",proxy:"https://fragrant-bush-37b9.dnl32ddll.workers.dev/?event=",token:"",zapam:false};
 function wczytajU(){try{Object.assign(U,JSON.parse(localStorage.getItem(LSU)||"{}"))}catch(e){}
-  $("#u-repo").value=U.repo;$("#u-galaz").value=U.galaz;$("#u-sciezka").value=U.sciezka;$("#u-widzet").value=U.widzet;$("#u-token").value=U.token;$("#u-zapam").checked=U.zapam}
+  $("#u-repo").value=U.repo;$("#u-galaz").value=U.galaz;$("#u-sciezka").value=U.sciezka;$("#u-widzet").value=U.widzet;$("#u-proxy").value=U.proxy;$("#u-token").value=U.token;$("#u-zapam").checked=U.zapam}
 function czytajU(){
   U.repo=$("#u-repo").value.trim();U.galaz=$("#u-galaz").value.trim()||"main";U.sciezka=$("#u-sciezka").value.trim()||"qschool.json";
-  U.widzet=$("#u-widzet").value.trim()||"index.html";U.token=$("#u-token").value.trim();U.zapam=$("#u-zapam").checked;
+  U.widzet=$("#u-widzet").value.trim()||"index.html";U.proxy=$("#u-proxy").value.trim()||"https://fragrant-bush-37b9.dnl32ddll.workers.dev/?event=";U.token=$("#u-token").value.trim();U.zapam=$("#u-zapam").checked;
   var kop=Object.assign({},U); if(!U.zapam) kop.token="";
   try{localStorage.setItem(LSU,JSON.stringify(kop))}catch(e){}
 }
@@ -135,7 +185,7 @@ function kodZ(t){t=String(t||"").trim();if(!t)return "";var m=/\/event\/([^\/?#\
 function kody(txt){var o=[],s={};String(txt||"").split(/[\s,;]+/).forEach(function(x){var k=kodZ(x);if(k&&!s[k]){s[k]=1;o.push(k)}});return o}
 var POLA=["EU1","EUF","UK1","UKF"];
 function czytajCfg(){
-  var c={linki:{},rundy:{EU:[],UK:[]},karty:{},odFinal:+$("#od").value||128,tytul:$("#tytul").value.trim()};
+  var c={linki:{},rundy:{EU:[],UK:[]},karty:{},odFinal:+$("#od").value||128,tytul:$("#tytul").value.trim(),gracze:G.map(function(x){var o={n:x.n,z:x.z};if(x.a)o.a=x.a;return o}).filter(function(x){return x.n})};
   POLA.forEach(function(k){c.linki[k]=kody($("#l-"+k).value)});
   ["EU","UK"].forEach(function(z){[1,2,3].forEach(function(d){c.rundy[z].push($("#r-"+z+d).value)});c.karty[z]=Math.max(0,Math.min(64,+$("#k-"+z).value||0))});
   return c;
@@ -145,6 +195,7 @@ function wypelnij(c){
   POLA.forEach(function(k){$("#l-"+k).value=(L[k]||[]).join("\n")});
   ["EU","UK"].forEach(function(z){[0,1,2].forEach(function(i){var v=String(((c.rundy||{})[z]||[])[i]||"auto");var el=$("#r-"+z+(i+1));el.value=el.querySelector('option[value="'+v+'"]')?v:"auto"});
     $("#k-"+z).value=+((c.karty||{})[z])||0});
+  G=(Array.isArray(c.gracze)?c.gracze:[]).map(function(x){return {n:String(x&&x.n||""),z:x&&x.z==="UK"?"UK":"EU",a:String(x&&x.a||"")}}).filter(function(x){return x.n});odswiezBaze();
   $("#od").value=(+c.odFinal===64)?"64":"128";
   $("#tytul").value=(c.tytul==null)?"PDC Q-School – Polacy":String(c.tytul);
 }
@@ -164,6 +215,12 @@ window.addEventListener("message",function(e){
   if(e.data.lnd==="gotowy") wyslijPodglad();
   if(e.data.lnd==="wys"&&e.data.h) f.style.height=Math.max(300,e.data.h+4)+"px";
 });
+$("#b-kopiuj").onclick=function(){
+  var t=$("#iframe-kod"),inf=$("#kop-info");
+  function ok(){inf.textContent="Skopiowano ✓";setTimeout(function(){inf.textContent=""},3000)}
+  function awaryjnie(){t.focus();t.select();try{document.execCommand("copy")?ok():inf.textContent="Zaznacz kod i skopiuj (Ctrl+C)."}catch(e){inf.textContent="Zaznacz kod i skopiuj (Ctrl+C)."}}
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(ok,awaryjnie); else awaryjnie();
+};
 function ustawKodIframe(){
   var p=U.repo.split("/"),url="";
   if(p.length===2&&p[0]&&p[1]){
@@ -173,6 +230,86 @@ function ustawKodIframe(){
   var host2=url?url.replace(/^(https:\/\/[^\/]+).*$/,"$1"):"";
   $("#iframe-kod").value=url?'<iframe id="lnd-wyniki" src="'+url+'" style="width:100%;height:900px;border:0" title="Q-School – Polacy"></iframe>\n<script>(function(){var o="'+host2+'",f=document.getElementById("lnd-wyniki");if(!f)return;function p(){try{f.contentWindow.postMessage({lnd:"pytaj"},o)}catch(e){}}window.addEventListener("message",function(e){var d=e.data;if(e.origin!==o||!d||d.lnd!=="wys"||e.source!==f.contentWindow)return;if(d.h)f.style.height=d.h+"px"});f.addEventListener("load",p);p()})();<\/script>':"Uzupełnij repozytorium w ustawieniach.";
 }
+
+/* ---------- baza polskich graczy ---------- */
+var G=[], wykryci=[], licznikSpr=0;
+function nk(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l").replace(/[^a-z0-9]+/g," ").split(" ").filter(Boolean).sort().join(" ")}
+function nazw(s){s=String(s||"").trim();var i=s.indexOf(",");return i<0?s:(s.slice(i+1).trim()+" "+s.slice(0,i).trim()).trim()}
+function sortG(){G.sort(function(a,b){return a.n.localeCompare(b.n,"pl")})}
+function znane(){var z={};G.forEach(function(p){z[nk(p.n)]=1;if(p.a)z[nk(p.a)]=1});return z}
+function nowiLista(){var z=znane();return wykryci.filter(function(x){return !z[nk(x.raw)]})}
+function odswiezBaze(){ /* licznik, plakietka, ostrzeżenie w karcie */
+  var n=nowiLista().length, b=$("#baza-badge"), w=$("#nowi-info");
+  b.style.display=n?"":"none"; b.textContent=n;
+  if(n){ w.style.display="block"; w.innerHTML='⚠ W danych z DartConnecta jest <b>'+n+'</b> '+(n===1?'gracz':'graczy')+' z flagą PL spoza bazy (nie pokazują się w widżecie): '+nowiLista().slice(0,6).map(function(x){return esc(x.n)}).join(", ")+(n>6?" …":"")+' <button id="nowi-otworz">Otwórz bazę</button>'; $("#nowi-otworz").onclick=otworzBaze }
+  else w.style.display="none";
+  $("#baza-licznik").textContent="("+G.length+")";
+  if($("#baza-okno").style.display==="flex") rysujBaze();
+}
+function rysujBaze(zachowajFokus){
+  var f=nk($("#baza-szukaj").value), h="", ile=0;
+  G.forEach(function(p,i){ if(f&&nk(p.n+" "+p.a).indexOf(f)<0) return; ile++;
+    h+='<div class="bz-row"><input data-i="'+i+'" data-f="n" value="'+esc(p.n)+'" autocomplete="off"><input data-i="'+i+'" data-f="a" value="'+esc(p.a||"")+'" placeholder="–" autocomplete="off"><select data-i="'+i+'" data-f="z"><option'+(p.z==="EU"?" selected":"")+'>EU</option><option'+(p.z==="UK"?" selected":"")+'>UK</option></select><button class="bz-x" data-x="'+i+'" title="Usuń z bazy">✕</button></div>'});
+  $("#baza-lista").innerHTML=h||'<div class="pusto" style="padding:14px;text-align:center;color:var(--m)">'+(G.length?"Nic nie znaleziono.":"Baza jest pusta – widżet pokazuje wszystkich graczy z flagą PL.")+'</div>';
+  var nw=nowiLista();
+  $("#bz-nowi-sek").style.display=nw.length?"":"none";
+  $("#bz-nowi").innerHTML=nw.map(function(x,i){return '<div class="bz-nowy"><span><b>'+esc(x.n)+'</b> <i class="mm">('+x.z+')</i></span><button data-dod="'+i+'">Dodaj ('+x.z+')</button></div>'}).join("");
+  var n=Object.keys(znane()).length; $("#baza-info").textContent="Graczy w bazie: "+G.length+".";
+}
+function zmianaBazy(){ zmiana(); ustawStanPubl() }
+function ustawStanPubl(){}
+function dodajG(n,z,a){n=String(n||"").trim();if(!n)return false;var k=nk(n);for(var i=0;i<G.length;i++){if(nk(G[i].n)===k){return false}}G.push({n:n,z:z==="UK"?"UK":"EU",a:String(a||"").trim()});return true}
+function otworzBaze(){ $("#baza-okno").style.display="flex"; sortG(); rysujBaze(); sprawdzNowych() }
+$("#b-baza").onclick=otworzBaze;
+$("#baza-zamknij").onclick=function(){$("#baza-okno").style.display="none"};
+$("#baza-okno").addEventListener("mousedown",function(e){ if(e.target===this) $("#baza-okno").style.display="none" });
+$("#baza-szukaj").addEventListener("input",function(){rysujBaze()});
+$("#bz-plus").onclick=function(){
+  var n=$("#bz-n").value; if(!n.trim()) return status("Wpisz imię i nazwisko.","err");
+  if(!dodajG(n,$("#bz-z").value,$("#bz-a").value)) return status("Taki gracz jest już w bazie.","info");
+  $("#bz-n").value="";$("#bz-a").value="";$("#baza-szukaj").value="";sortG();odswiezBaze();zmiana();$("#bz-n").focus();
+};
+$("#bz-n").addEventListener("keydown",function(e){if(e.key==="Enter")$("#bz-plus").click()});
+$("#bz-wiele-dodaj").onclick=function(){
+  var z=$("#bz-wz").value,n=0;
+  $("#bz-wiele").value.split(/\n+/).forEach(function(l){l=l.trim();if(!l)return;if(dodajG(nazw(l),z,""))n++});
+  $("#bz-wiele").value="";sortG();odswiezBaze();zmiana();$("#bz-stan").textContent="Dodano: "+n;
+};
+$("#baza-lista").addEventListener("input",function(e){
+  var el=e.target,i=el.dataset&&el.dataset.i; if(i===undefined) return;
+  if(el.dataset.f==="n") G[i].n=el.value; else if(el.dataset.f==="a") G[i].a=el.value;
+  zmiana(); $("#baza-licznik").textContent="("+G.length+")";
+});
+$("#baza-lista").addEventListener("change",function(e){
+  var el=e.target,i=el.dataset&&el.dataset.i; if(i===undefined) return;
+  if(el.dataset.f==="z"){G[i].z=el.value;zmiana()} else {odswiezBaze()}
+});
+$("#baza-lista").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-x]"); if(!b) return; var p=G[+b.dataset.x];
+  if(!confirm("Usunąć z bazy: "+p.n+"?")) return; G.splice(+b.dataset.x,1); odswiezBaze(); zmiana();
+});
+$("#bz-nowi").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-dod]"); if(!b) return; var x=nowiLista()[+b.dataset.dod]; if(!x) return;
+  dodajG(x.n,x.z,""); sortG(); odswiezBaze(); zmiana();
+  status("Dodano „"+x.n+"”. Popraw pisownię (polskie znaki) w bazie i kliknij „Aktualizuj stronę”.","ok");
+});
+$("#bz-sprawdz").onclick=function(){sprawdzNowych(true)};
+/* wykrywanie graczy z flagą PL spoza bazy: mecze pobierane przez worker z linków w konfiguracji */
+function wyciagnijMecze(j){var s=(j&&j.states)||j||{};function L(x){return !x?[]:Array.isArray(x)?x:(x.data||[])}return L(s.matches_completed).concat(L(s.matches_live))}
+function sprawdzNowych(pokaz){
+  var c=czytajCfg(),zad=[],moj=++licznikSpr; czytajU();
+  ["EU1","EUF","UK1","UKF"].forEach(function(k){(c.linki[k]||[]).forEach(function(kod){zad.push({kod:kod,z:k.slice(0,2)})})});
+  if(!zad.length){wykryci=[];odswiezBaze();if(pokaz)$("#bz-stan").textContent="Brak linków w konfiguracji.";return}
+  if(pokaz)$("#bz-stan").textContent="Sprawdzam "+zad.length+" turniejów…";
+  Promise.all(zad.map(function(x){return fetch(U.proxy+encodeURIComponent(x.kod),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){return {z:x.z,m:wyciagnijMecze(j)}}).catch(function(){return null})})).then(function(res){
+    if(moj!==licznikSpr) return; var out={},bl=0;
+    res.forEach(function(r){ if(!r){bl++;return} r.m.forEach(function(m){[["hc","hic"],["ac","aic"]].forEach(function(p){var nm=m[p[0]];if(nm&&m[p[1]]==="PL"){var k=nk(nm);if(!out[k])out[k]={raw:nm,n:nazw(nm),z:r.z}}})})});
+    wykryci=Object.keys(out).map(function(k){return out[k]}).sort(function(a,b){return a.n.localeCompare(b.n,"pl")});
+    odswiezBaze();
+    if(pokaz||bl)$("#bz-stan").textContent=(bl?"Nie pobrano "+bl+" z "+zad.length+" turniejów. ":"")+"Wykryto graczy z flagą PL: "+wykryci.length+", spoza bazy: "+nowiLista().length+".";
+  });
+}
+document.querySelectorAll("#l-EU1,#l-EUF,#l-UK1,#l-UKF").forEach(function(e){e.addEventListener("change",function(){sprawdzNowych()})});
 
 /* ---------- GitHub ---------- */
 function b64dec(t){return decodeURIComponent(escape(atob(t.replace(/\n/g,""))))}
@@ -188,7 +325,7 @@ function bladGH(r){
 function pokazOpublikowany(c){
   if(!c){$("#i-opub").innerHTML='Na stronie: <b>brak pliku ustawień</b> (powstanie przy pierwszym „Aktualizuj stronę”).';return}
   var n=0;POLA.forEach(function(k){n+=((c.linki||{})[k]||[]).length});
-  $("#i-opub").innerHTML='Na stronie: <b>'+n+'</b> linków'+(c.zmieniono?' <span class="mm">(ustawiono '+esc(new Date(c.zmieniono).toLocaleString("pl-PL"))+')</span>':"");
+  $("#i-opub").innerHTML='Na stronie: <b>'+n+'</b> linków'+' · <b>'+((c.gracze||[]).length)+'</b> graczy w bazie'+(c.zmieniono?' <span class="mm">(ustawiono '+esc(new Date(c.zmieniono).toLocaleString("pl-PL"))+')</span>':"");
 }
 $("#b-z-github").onclick=function(){
   czytajU();if(!repoOk()) return status("Wpisz repozytorium w ustawieniach, np. konto/nazwa.","err");
@@ -198,7 +335,7 @@ $("#b-z-github").onclick=function(){
    .then(function(o){
      if(!o){pokazOpublikowany(null);return status("Na GitHubie nie ma jeszcze pliku „"+U.sciezka+"” – powstanie przy pierwszym „Aktualizuj stronę”.","info")}
      var c={};try{c=JSON.parse(b64dec(o.content))}catch(e){}
-     wypelnij(c);pokazOpublikowany(c);wyslijPodglad();status("Wczytano aktualne ustawienia ze strony.","ok");
+     wypelnij(c);pokazOpublikowany(c);wyslijPodglad();sprawdzNowych();status("Wczytano aktualne ustawienia ze strony.","ok");
    })
    .catch(function(e){status(e.message||"Nie udało się wczytać.","err")});
 };
