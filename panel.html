@@ -123,6 +123,8 @@ body.zablokowany>*:not(#brama):not(script){display:none}
       <div class="opcje">
         <div class="op"><span>Punkty w etapie finałowym od</span>
           <select id="od"><option value="128">Last 128</option><option value="64">Last 64</option></select></div>
+        <div class="op"><span>Karta PDC za <i class="mm">(obie strefy)</i></span>
+          <select id="kartaod" title="Kiedy zawodnik w etapie finałowym dostaje kartę bezpośrednio"><option value="final">awans do finału</option><option value="zwyciestwo">zwycięstwo w finale</option></select></div>
         <div class="op"><span>Karty PDC z rankingu finałowego</span>
           <span class="par"><label>EU<input type="number" id="k-EU" min="0" max="64" value="0"></label><label>UK<input type="number" id="k-UK" min="0" max="64" value="0"></label></span></div>
         <div class="op kol"><span>Pierwsza runda liczona do punktów w pierwszym etapie <i class="mm">(auto = wykrywana sama)</i></span>
@@ -133,9 +135,8 @@ body.zablokowany>*:not(#brama):not(script){display:none}
     </div>
     <div class="karta" style="margin-top:14px">
       <h2>Kod do wstawienia na stronę</h2>
-      <p class="opis" style="margin-top:0">Wstawiasz go raz (blok „Własny HTML”). Skrypt pod ramką dopasowuje wysokość ramki do wyników. Zmiany w panelu nie wymagają zmiany tego kodu.</p>
-      <textarea id="iframe-kod" readonly style="height:150px;margin-top:6px"></textarea>
-      <div class="kop"><button id="b-kopiuj" class="glowny">Kopiuj kod</button><span id="kop-info" class="mm"></span></div>
+      <div class="kop" style="margin:0 0 6px"><button id="b-kopiuj" class="glowny" style="padding:5px 14px">Kopiuj kod</button><span id="kop-info" class="mm"></span><span class="mm" style="margin-left:auto;font-size:11px">Wstawiasz raz (blok „Własny HTML”).</span></div>
+      <textarea id="iframe-kod" readonly style="height:56px;font-size:11px"></textarea>
     </div>
   </div>
   <div class="karta">
@@ -187,7 +188,7 @@ function kodZ(t){t=String(t||"").trim();if(!t)return "";var m=/\/event\/([^\/?#\
 function kody(txt){var o=[],s={};String(txt||"").split(/[\s,;]+/).forEach(function(x){var k=kodZ(x);if(k&&!s[k]){s[k]=1;o.push(k)}});return o}
 var POLA=["EU1","EUF","UK1","UKF"];
 function czytajCfg(){
-  var c={linki:{},rundy:{EU:[],UK:[]},karty:{},odFinal:+$("#od").value||128,tytul:$("#tytul").value.trim(),gracze:G.map(function(x){var o={n:x.n,z:x.z};if(x.a)o.a=x.a;if(x.h)o.ukryty=true;if(x.s==="fs")o.start="fs";return o}).filter(function(x){return x.n})};
+  var c={linki:{},rundy:{EU:[],UK:[]},karty:{},odFinal:+$("#od").value||128,kartaOd:$("#kartaod").value,tytul:$("#tytul").value.trim(),gracze:G.map(function(x){var o={n:x.n,z:x.z};if(x.a)o.a=x.a;if(x.h)o.ukryty=true;if(x.s==="fs")o.start="fs";return o}).filter(function(x){return x.n})};
   POLA.forEach(function(k){c.linki[k]=kody($("#l-"+k).value)});
   ["EU","UK"].forEach(function(z){[1,2,3].forEach(function(d){c.rundy[z].push($("#r-"+z+d).value)});c.karty[z]=Math.max(0,Math.min(64,+$("#k-"+z).value||0))});
   return c;
@@ -198,7 +199,7 @@ function wypelnij(c){
   ["EU","UK"].forEach(function(z){[0,1,2].forEach(function(i){var v=String(((c.rundy||{})[z]||[])[i]||"auto");var el=$("#r-"+z+(i+1));el.value=el.querySelector('option[value="'+v+'"]')?v:"auto"});
     $("#k-"+z).value=+((c.karty||{})[z])||0});
   G=(Array.isArray(c.gracze)?c.gracze:[]).map(function(x){return {n:String(x&&x.n||""),z:x&&x.z==="UK"?"UK":"EU",a:String(x&&x.a||""),h:!!(x&&x.ukryty),s:(x&&x.start==="fs")?"fs":"s1"}}).filter(function(x){return x.n});odswiezBaze();
-  $("#od").value=(+c.odFinal===64)?"64":"128";
+  $("#od").value=(+c.odFinal===64)?"64":"128";$("#kartaod").value=c.kartaOd==="zwyciestwo"?"zwyciestwo":"final";
   $("#tytul").value=(c.tytul==null)?"PDC Q-School – Polacy":String(c.tytul);
 }
 var tm=null;
