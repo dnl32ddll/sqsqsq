@@ -159,6 +159,7 @@ function wynikGracza(ms,fz,maLive){
   return {t:lab(T/2),k:"s",r:T/2,d:"Awansował do rundy "+lab(T/2)};
 }
 function przelicz(){
+  ZRC={};
   var F={s1:{},fs:{}},R={};
   stan.ev.forEach(function(e){
     var all=e.zak.concat(e.live.map(function(m){m=Object.assign({},m);m._live=1;return m}));
@@ -215,6 +216,7 @@ function przelicz(){
     var tot=arr.length;RANK[k]=arr;
     arr.forEach(function(o,i){ if(i&&arr[i-1].pkt===o.pkt&&arr[i-1].lw-arr[i-1].ll===o.lw-o.ll&&arr[i-1].lw===o.lw&&Math.abs(arr[i-1].avg-o.avg)<1e-9){o.poz=arr[i-1].poz;o.rem=true;arr[i-1].rem=true}else o.poz=i+1; o.tot=tot;});
   });
+  F.RANK=RANK;F.QN=QN;F.LV=LV;F.WQ=WQ;
   /* gracze z bazy (zaznaczeni „Pokaż”) są na liście etapu, od którego startują, w swojej strefie – także bez żadnego meczu; po awansie z 1. etapu trafiają też do finałowego */
   if(PLN) ["s1","fs"].forEach(function(f){ var maja={}; ["EU","UK"].forEach(function(z){ if(F[f][z]) Object.keys(F[f][z].gr).forEach(function(n){maja[nk(n)]=1}) });
     (cfg.gracze||[]).forEach(function(p){ if(p.h||p.s!==f) return; var kk=nk(p.n); if(maja[kk]||(p.a&&maja[nk(p.a)])) return; maja[kk]=1;
@@ -224,7 +226,7 @@ function przelicz(){
       var mf={}; ["EU","UK"].forEach(function(z){ if(F.fs[z]) Object.keys(F.fs[z].gr).forEach(function(n){mf[nk(n)]=1}) });
       (cfg.gracze||[]).forEach(function(p){ if(p.h||p.s==="fs") return; var kk=nk(p.n); if(mf[kk]||(p.a&&mf[nk(p.a)])) return;
         ["EU","UK"].forEach(function(z){ if(!F.s1[z]||mf[kk]) return;
-          Object.keys(F.s1[z].gr).forEach(function(n){ var g=F.s1[z].gr[n]; if(!g.q||mf[kk]||wyc(g.imie)) return; if(nk(g.imie)===kk||(p.a&&nk(g.imie)===nk(p.a))||nk(n)===kk){
+          Object.keys(F.s1[z].gr).forEach(function(n){ var g=F.s1[z].gr[n]; if(mf[kk]||wyc(g.imie)) return; if(!g.q&&!(s1Koniec(F,z)&&strefyRank(F,z,"s1").zk[n]===1)) return; if(nk(g.imie)===kk||(p.a&&nk(g.imie)===nk(p.a))||nk(n)===kk){
             mf[kk]=1; var X=F.fs[z]=F.fs[z]||{kol:[],gr:{}}; X.gr["\u0001"+kk]={imie:p.n,w:{},pkt:0,lw:0,ll:0,key:"\u0001"+kk,rk:z+"|fs",pre:1} } }) }) });
     }
     Object.keys(F[f]).forEach(function(z){ var X=F[f][z];
@@ -310,6 +312,11 @@ function flaga(c){c=String(c||"").toUpperCase();var k=FLG[c]||(/^[A-Z]{2}$/.test
 function av(v){var f=v.toFixed(2).replace(".",",");return '<span class="a2">'+f+'</span><span class="a1">'+v.toFixed(1).replace(".",",")+'</span>'}
 function nm(n){n=String(n||"");var i=n.indexOf(" ");if(i<1)return esc(n);return '<span class="fn">'+esc(n.slice(0,i+1))+'</span>'+esc(n.slice(i+1))}
 var LF=null, ZRC={};
+function s1Koniec(F,z){ /* wszystkie dni 1. etapu w strefie rozegrane i nic nie jest w grze */
+  var X=F.s1[z]; if(!X||X.kol.length<DATY.s1.length) return false;
+  if(!X.kol.every(function(k){return k.done})) return false;
+  return !stan.ev.some(function(e){return e.strefa===z&&(e.etap||faza(e.el,e.kod))==="s1"&&e.live.length});
+}
 function strefyRank(F,z,f){ /* strefa premiowana dla każdego wiersza rankingu, z uwzględnieniem wycofanych: ich miejsca przejmują kolejni */
   var k=z+"|"+f; if(ZRC[k]) return ZRC[k];
   var A=F.RANK[k]||[], SK=strefaKart(F,z,f), wq=((F.WQ||{})[k]||0), NK=SK.NK?SK.NK+wq:0, RD=SK.RD, w={}, nw=0;
