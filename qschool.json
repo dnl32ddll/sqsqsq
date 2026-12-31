@@ -1,26 +1,26 @@
 {
   "linki": {
     "EU1": [
-      "pdceuqs25s1e1",
-      "pdceuqs25s1e2",
-      "pdceuqs25s1e3"
+      "pdceuqs26s1e1",
+      "pdceuqs26s1e2",
+      "pdceuqs26s1e3"
     ],
     "EUF": [
-      "pdceuqs25fse1",
-      "pdceuqs25fse2",
-      "pdceuqs25fse3",
-      "pdceuqs25fse4"
+      "pdceuqs26fse1",
+      "pdceuqs26fse2",
+      "pdceuqs26fse3",
+      "pdceuqs26fse4"
     ],
     "UK1": [
-      "pdcukqs25s1e1",
-      "pdcukqs25s1e2",
-      "pdcukqs25s1e3"
+      "pdcukqs26s1e1",
+      "pdcukqs26s1e2",
+      "pdcukqs26s1e3"
     ],
     "UKF": [
-      "pdcukqs25fse1",
-      "pdcukqs25fse2",
-      "pdcukqs25fse3",
-      "pdcukqs25fse4"
+      "pdcukqs26fse1",
+      "pdcukqs26fse2",
+      "pdcukqs26fse3",
+      "pdcukqs26fse4"
     ]
   },
   "rundy": {
@@ -36,36 +36,25 @@
     ]
   },
   "karty": {
-    "EU": 12,
-    "UK": 10
+    "EU": 8,
+    "UK": 5
   },
-  "odFinal": 64,
-  "kartaOd": "zwyciestwo",
+  "odFinal": 128,
+  "kartaOd": "final",
+  "awansOd": "L16",
   "wycofani": [],
   "pewni": [],
   "pewneKarty": [],
   "rezerwa": [],
   "awansRank": {
-    "EU": 82,
-    "UK": 79
+    "EU": 54,
+    "UK": 47
   },
   "dni": [
     {
       "n": "Sebastian Steyer",
       "e": "fs",
       "d": 1,
-      "t": "nie"
-    },
-    {
-      "n": "Sebastian Steyer",
-      "e": "fs",
-      "d": 2,
-      "t": "nie"
-    },
-    {
-      "n": "Sebastian Steyer",
-      "e": "fs",
-      "d": 3,
       "t": "nie"
     }
   ],
@@ -74,7 +63,8 @@
     {
       "n": "Aleksander Zalewski",
       "z": "UK",
-      "a": "Aleksander Zalewski"
+      "a": "Aleksander Zalewski",
+      "ukryty": true
     },
     {
       "n": "August Żeromiński",
@@ -85,14 +75,12 @@
     {
       "n": "Damian Pałaszewski",
       "z": "EU",
-      "a": "Damian Palaszewski",
-      "ukryty": true
+      "a": "Damian Palaszewski"
     },
     {
       "n": "Dawid Herberg",
       "z": "EU",
-      "a": "Dawid Herberg",
-      "ukryty": true
+      "a": "Dawid Herberg"
     },
     {
       "n": "Dawid Kowalski",
@@ -103,8 +91,7 @@
     {
       "n": "Dawid Stępień",
       "z": "EU",
-      "a": "Dawid Stepien",
-      "ukryty": true
+      "a": "Dawid Stepien"
     },
     {
       "n": "Filip Bereza",
@@ -114,13 +101,13 @@
     {
       "n": "Jakub Janaszkiewicz",
       "z": "EU",
-      "a": "Jakub Janaszkiewicz",
-      "ukryty": true
+      "a": "Jakub Janaszkiewicz"
     },
     {
       "n": "Jerzy Kobylarz",
       "z": "EU",
-      "a": "Jerzy Kobylarz"
+      "a": "Jerzy Kobylarz",
+      "ukryty": true
     },
     {
       "n": "Kamil Janowicz",
@@ -136,8 +123,7 @@
     {
       "n": "Krzysztof Gierach",
       "z": "EU",
-      "a": "Krzysztof Gierach",
-      "ukryty": true
+      "a": "Krzysztof Gierach"
     },
     {
       "n": "Krzysztof Kciuk",
@@ -147,8 +133,7 @@
     {
       "n": "Krzysztof Lis",
       "z": "EU",
-      "a": "Krzysztof Lis",
-      "ukryty": true
+      "a": "Krzysztof Lis"
     },
     {
       "n": "Kuba Łokietek",
@@ -164,31 +149,28 @@
     {
       "n": "Łukasz Wacławski",
       "z": "EU",
-      "a": "Lukasz Waclawski"
+      "a": "Lukasz Waclawski",
+      "ukryty": true
     },
     {
       "n": "Maciej Łuczak",
       "z": "EU",
-      "a": "Maciej Luczak",
-      "ukryty": true
+      "a": "Maciej Luczak"
     },
     {
       "n": "Marcin Słomski",
       "z": "EU",
-      "a": "Marcin Slomski",
-      "ukryty": true
+      "a": "Marcin Slomski"
     },
     {
       "n": "Mateusz Sawczyn",
       "z": "EU",
-      "a": "Mateusz Sawczyn",
-      "ukryty": true
+      "a": "Mateusz Sawczyn"
     },
     {
       "n": "Mikołaj Kaczmarczyk",
       "z": "EU",
-      "a": "Mikolaj Kaczmarczyk",
-      "ukryty": true
+      "a": "Mikolaj Kaczmarczyk"
     },
     {
       "n": "Mirosław Grudziecki",
@@ -204,31 +186,30 @@
     {
       "n": "Patryk Redlin",
       "z": "EU",
-      "a": "Patryk Redlin",
-      "ukryty": true
+      "a": "Patryk Redlin"
     },
     {
       "n": "Pawel Styczyński",
       "z": "EU",
-      "a": "Pawel Styczynski",
-      "ukryty": true
+      "a": "Pawel Styczynski"
     },
     {
       "n": "Przemysław Wilanowski",
       "z": "UK",
-      "a": "Przemyslaw Wilanowski"
+      "a": "Przemyslaw Wilanowski",
+      "ukryty": true
     },
     {
       "n": "Radek Szagański",
       "z": "EU",
       "a": "Radek Szaganski",
-      "ukryty": true,
       "start": "fs"
     },
     {
       "n": "Roman Tomczak",
       "z": "EU",
-      "a": "Roman Tomczak"
+      "a": "Roman Tomczak",
+      "ukryty": true
     },
     {
       "n": "Sebastian Steyer",
@@ -238,19 +219,18 @@
     {
       "n": "Sławomir Dziewulski",
       "z": "EU",
-      "a": "Slawomir Dziewulski",
-      "ukryty": true
+      "a": "Slawomir Dziewulski"
     },
     {
       "n": "Stanisław Wiszowaty",
       "z": "EU",
-      "a": "Stanislaw Wiszowaty",
-      "ukryty": true
+      "a": "Stanislaw Wiszowaty"
     },
     {
       "n": "Sylwester Karbowiak",
       "z": "EU",
-      "a": "Sylwester Karbowiak"
+      "a": "Sylwester Karbowiak",
+      "ukryty": true
     },
     {
       "n": "Tomasz Pijanowski",
@@ -261,19 +241,20 @@
     {
       "n": "Tytus Kanik",
       "z": "EU",
-      "a": "Tytus Kanik"
+      "a": "Tytus Kanik",
+      "ukryty": true
     },
     {
       "n": "Witold Lewandowski",
       "z": "EU",
-      "a": "Witold Lewandowski"
+      "a": "Witold Lewandowski",
+      "ukryty": true
     },
     {
       "n": "Wojciech Bruliński",
       "z": "EU",
-      "a": "Wojciech Brulinski",
-      "ukryty": true
+      "a": "Wojciech Brulinski"
     }
   ],
-  "zmieniono": "2026-12-31T00:44:22.427Z"
+  "zmieniono": "2026-12-31T01:26:21.396Z"
 }
