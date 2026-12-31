@@ -478,7 +478,7 @@ function postWys(){try{var b=document.body,cs=getComputedStyle(b),h=Math.ceil(b.
 /* Dane meczów: na stronie publicznej z pliku dane.json (zbieranego co kilka minut przez GitHub Actions), a w podglądzie panelu i awaryjnie (gdy pliku nie ma) z Workera */
 var DJ=null,DJP=null,DJT="";
 /* Adres Workera z danymi (Cloudflare). Puste = dane tylko z dane.json na GitHubie. Gdy ustawiony: widżet bierze dane z Workera, a jeśli ten nie odpowiada albo ostatnie sprawdzenie jest starsze niż 15 minut, przechodzi na dane.json z GitHuba. */
-var DANE_CF="";
+var DANE_CF="https://dane.dnl32ddll.workers.dev/";
 function pobierzDane(){
   var gh=function(){return fetch("dane.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()})};
   if(!DANE_CF) return gh();
