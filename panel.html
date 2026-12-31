@@ -36,6 +36,7 @@ summary{cursor:pointer;font-weight:600;color:var(--m)}
 .dwa label{display:block;margin-top:6px}
 .mm{color:var(--m);font-size:12px}
 .dn-col{display:flex;flex-direction:column;gap:14px;min-width:0}.uc-l{max-height:300px;overflow:auto;border:1px solid #22304f;border-radius:5px;background:#091226;margin-top:6px}.uc-w{display:flex;align-items:center;gap:6px;padding:1px 8px;font-size:12px;line-height:1.5;border-bottom:1px solid #121c33}.uc-w:last-child{border-bottom:0}.uc-w img{width:16px;height:12px;object-fit:cover;border-radius:2px;flex:none}.uc-w .ucc{width:24px;color:#8ea3c7;font-size:10px;text-transform:uppercase;flex:none}.uc-w .ucn{flex:1}.uc-w.pl{background:#13261a}
+.zak{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}.zak-w{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:2px 0;cursor:pointer}.zak-w span{flex:1}.zak-w em{font-style:normal;font-size:11px;color:#8ea3c7}.zak-w em.ok{color:#4ade80}
 .pw-h{margin:16px 0 8px;padding-top:16px;border-top:1px dashed #2a3a5a;font-size:13px;color:#cfd8ea;font-weight:700}.pw-h:first-of-type{margin-top:0;padding-top:0;border-top:0}.pw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}@media(min-width:1250px){.pw{grid-template-columns:minmax(0,1fr) 270px}}.pw-r{display:flex;flex-direction:column;gap:14px}@media(min-width:1750px){.app{max-width:1860px}.pw{grid-template-columns:minmax(0,1fr) 270px 270px}.pw-r{display:contents}}.wd-col{display:flex;flex-direction:column;gap:14px}.wd-f{display:flex;gap:6px;margin-bottom:6px}.wd-f input{flex:1;min-width:0}.wd-w{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 0;border-bottom:1px solid var(--l);font-size:13px}.wd-w button{padding:0 8px;border-radius:10px;line-height:1.5}.wd-w .mm{font-size:11px}.wd-w img{width:14px;height:10px;object-fit:cover;margin-right:6px;vertical-align:-1px}.dn-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.dn-tabs button{padding:3px 9px;font-size:12px}.dn-tabs button.on{background:var(--a,#e6b422);color:#111;border-color:transparent}.dn-tabs .sep{width:100%;font-size:11px;color:var(--m);margin-top:2px}.dn-z{font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 4px}.dn-c{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 2px 4px 2px;border-bottom:1px solid var(--l);font-size:13px}.dn-c button{padding:0 8px;border-radius:10px;line-height:1.5}.dn-bd{font-size:12px;color:#f0c040;background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.35);border-radius:6px;padding:7px 9px;margin-bottom:8px}.dn-c.bd{color:#f0c040}.dn-bd button{margin-left:6px;padding:1px 9px;font-size:11.5px}.dn-c.off{opacity:.55;text-decoration:line-through}
 .rz{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
 select{appearance:none;-webkit-appearance:none;cursor:pointer;padding:6px 26px 6px 10px;background:#040912 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238ea4c4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center;border-radius:6px}
@@ -121,6 +122,9 @@ body.zablokowany>*:not(#brama):not(script){display:none}
           <label class="mm">Pierwszy etap</label><textarea id="l-UK1" placeholder="https://tv.dartconnect.com/event/pdcukqs27s1e1/matches&#10;..."></textarea>
           <label class="mm">Etap finałowy</label><textarea id="l-UKF" placeholder="https://tv.dartconnect.com/event/pdcukqs27fse1/matches&#10;..."></textarea></div>
       </div>
+      <p class="opis" style="margin:12px 0 4px">Zakończone turnieje <i class="mm">(dane zamrożone, nie są już pobierane)</i></p>
+      <p class="mm" style="margin:0 0 6px;font-size:11.5px">Zaznacz, gdy turniej na pewno się skończył – dopiero wtedy przestanie być pobierany. Bez zaznaczenia jest pobierany cały czas. Podpis „wykryto koniec” to tylko podpowiedź.</p>
+      <div id="zak-lista" class="zak"></div>
       <div class="opcje">
         <div class="op"><span>Punkty w etapie finałowym od</span>
           <select id="od"><option value="128">Last 128</option><option value="64">Last 64</option></select></div>
@@ -246,6 +250,7 @@ var POLA=["EU1","EUF","UK1","UKF"];
 function czytajCfg(){
   var c={linki:{},rundy:{EU:[],UK:[]},karty:{},odFinal:+$("#od").value||128,kartaOd:$("#kartaod").value,awansOd:$("#awod").value,wycofani:WY.map(function(x){return {n:x.n,z:x.z,e:x.e}}),pewni:PW.map(function(x){return {n:x.n,z:x.z}}),pewneKarty:PK.map(function(x){return {n:x.n,z:x.z}}),rezerwa:RZ.map(function(x){return {n:x.n,z:x.z}}),awansRank:{EU:Math.max(0,Math.min(200,+$("#ar-EU").value||0)),UK:Math.max(0,Math.min(200,+$("#ar-UK").value||0))},dni:DN.map(function(x){var o={n:x.n,e:x.e,d:x.d,t:x.t};if(x.x)o.x=x.x;return o}),tytul:$("#tytul").value.trim(),gracze:G.map(function(x){var o={n:x.n,z:x.z};if(x.a)o.a=x.a;if(x.h)o.ukryty=true;if(x.s==="fs")o.start="fs";return o}).filter(function(x){return x.n})};
   POLA.forEach(function(k){c.linki[k]=kody($("#l-"+k).value)});
+  var WSZ=[];POLA.forEach(function(k){c.linki[k].forEach(function(x){WSZ.push(x)})});c.zakonczone=ZK.filter(function(x){return WSZ.indexOf(x)>=0});
   ["EU","UK"].forEach(function(z){[1,2,3].forEach(function(d){c.rundy[z].push($("#r-"+z+d).value)});c.karty[z]=Math.max(0,Math.min(64,+$("#k-"+z).value||0))});
   return c;
 }
@@ -254,7 +259,7 @@ function wypelnij(c){
   PK=(Array.isArray(c.pewneKarty)?c.pewneKarty:[]).map(function(x){return {n:String(x&&x.n||""),z:x&&x.z==="UK"?"UK":"EU"}}).filter(function(x){return x.n});
   PW=(Array.isArray(c.pewni)?c.pewni:[]).map(function(x){return {n:String(x&&x.n||""),z:x&&x.z==="UK"?"UK":"EU"}}).filter(function(x){return x.n});setTimeout(function(){if(window.rysujPw){rysujPw();rysujPk();rysujRz()}},0);
   c=c||{};var L=c.linki||{};
-  POLA.forEach(function(k){$("#l-"+k).value=(L[k]||[]).join("\n")});try{rysujUc()}catch(e){}
+  POLA.forEach(function(k){$("#l-"+k).value=(L[k]||[]).join("\n")});ZK=(Array.isArray(c&&c.zakonczone)?c.zakonczone:[]).map(kodZ).filter(Boolean);try{rysujZak()}catch(e){}try{rysujUc()}catch(e){}
   ["EU","UK"].forEach(function(z){[0,1,2].forEach(function(i){var v=String(((c.rundy||{})[z]||[])[i]||"auto");var el=$("#r-"+z+(i+1));el.value=el.querySelector('option[value="'+v+'"]')?v:"auto"});
     $("#k-"+z).value=+((c.karty||{})[z])||0});
   G=(Array.isArray(c.gracze)?c.gracze:[]).map(function(x){return {n:String(x&&x.n||""),z:x&&x.z==="UK"?"UK":"EU",a:String(x&&x.a||""),h:!!(x&&x.ukryty),s:(x&&x.start==="fs")?"fs":"s1"}}).filter(function(x){return x.n});odswiezBaze();
@@ -558,6 +563,21 @@ function pobierzUc(kod){
   }).catch(function(e){UCC[kod]={err:"Nie udało się pobrać listy: "+e.message,length:0}}).then(function(){if(UCK===kod)rysujUc()})}
 document.querySelectorAll("#l-EU1,#l-EUF,#l-UK1,#l-UKF").forEach(function(e){e.addEventListener("input",function(){rysujUc()})});
 rysujUc();
+
+/* ---------- zakończone turnieje (zamrożone dane) ---------- */
+var ZK=[], DJZ=null;
+function zakAuto(kod){var x=DJZ&&DJZ.ev&&DJZ.ev[kod];if(!x)return DJZ?"brak danych":"";if(!(x.zak||[]).length&&!(x.live||[]).length)return "brak meczów";
+  return ((x.live||[]).length===0&&(x.zak||[]).some(function(m){return /^T2$/.test(String(m.r||""))}))?"wykryto koniec":"w toku"}
+function rysujZak(){
+  var h="";[["EU1","EU · 1. etap"],["EUF","EU · finał"],["UK1","UK · 1. etap"],["UKF","UK · finał"]].forEach(function(g){
+    kody($("#l-"+g[0]).value).forEach(function(k,i){var a=zakAuto(k);
+      h+='<label class="zak-w"><input type="checkbox" data-k="'+esc(k)+'"'+(ZK.indexOf(k)>=0?" checked":"")+'><span>'+g[1]+' · dz. '+(i+1)+' <i class="mm">'+esc(k)+'</i></span>'+(a?'<em class="'+(a==="wykryto koniec"?"ok":"")+'">'+a+'</em>':'')+'</label>'})});
+  $("#zak-lista").innerHTML=h||'<div class="mm">Wpisz najpierw linki turniejów.</div>';
+  $("#zak-lista").querySelectorAll("input").forEach(function(b){b.onchange=function(){var k=b.dataset.k,i=ZK.indexOf(k);if(b.checked&&i<0)ZK.push(k);if(!b.checked&&i>=0)ZK.splice(i,1)}});
+}
+function wczytajDJ(){fetch("dane.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){DJZ=j;rysujZak()}).catch(function(){})}
+document.querySelectorAll("#l-EU1,#l-EUF,#l-UK1,#l-UKF").forEach(function(e){e.addEventListener("input",rysujZak)});
+rysujZak();wczytajDJ();
 </script>
 </body>
 </html>
