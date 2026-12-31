@@ -412,10 +412,9 @@ function recz_wyjscie(g,X,f,d){ /* czy gracz po awansie/karcie z wcześniejszego
   (cfg.dni||[]).forEach(function(o){ if(o.e===f&&o.d<d&&o.t==="w"&&nk(o.n)===kk) r=true });
   return r;
 }
-function pzK(X,z,f,g){ /* kolor pozycji: awans/karta (1), szansa (2); dopiero po zakończeniu 1. dnia etapu */
+function pzK(X,z,f,g){ /* kolor pozycji: awans/karta (1), szansa (2); od chwili, gdy pozycja jest widoczna */
   if(!X.pokaz||!g.poz||g.q) return "";
   if(f==="s1"&&!wyc(g.imie,f)&&wSet(REZ,g.imie)) return " pzr";
-  if(!X.kol.some(function(k){return k.dzien===1&&k.done})) return "";
   var K=strefaKart(LF,z,f); if(!K.NK) return "";
   var R=strefyRank(LF,z,f), v=R.zk[g.key]; if(v==null) v=R.zk[CN(g.key)]; if(v==null) return "";
   return v===1?" pz1":v===2?" pz2":"";
