@@ -20,6 +20,10 @@ textarea{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Consolas,monospac
 #czas{font-weight:700;color:var(--y);min-width:230px}
 #ram{width:100%;border:1px solid var(--l);border-radius:6px;background:#070d1c;min-height:300px}
 label{color:var(--m);font-size:13px}
+#mecze .kol{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){#mecze .kol{grid-template-columns:1fr}}
+#mecze h3{margin:0 0 6px;font-size:13px;color:var(--y)}#mecze h4{margin:8px 0 3px;font-size:12px;color:var(--m);text-transform:uppercase}
+.mc{display:flex;gap:8px;padding:3px 0;border-bottom:1px solid #16213b;font-size:12.5px}.mc .rn{width:38px;color:var(--m)}.mc .nm{flex:1}.mc .sc{font-weight:700;white-space:nowrap}
+.mc.pl{background:#1a2a14}.mc.lv .sc{color:#ff6b81}.mc.lv .rn:after{content:" ●";color:#ff6b81}
 .dni{display:flex;gap:6px;flex-wrap:wrap}
 .dni button{padding:5px 9px;font-size:12.5px}
 </style></head><body><div class="wrap">
@@ -52,6 +56,7 @@ label{color:var(--m);font-size:13px}
   <div class="row" style="margin-top:8px"><button id="b-zast">Zastosuj konfigurację</button><span id="cs" class="mm"></span><span class="mm" id="plst"></span></div>
 </div>
 
+<div class="karta" id="mecze" style="display:none"></div>
 <iframe id="ram" title="Widżet"></iframe>
 </div>
 <script>
@@ -118,10 +123,24 @@ function odsw(){
   var w=$("ram").contentWindow;if(!w||!w.LND_API)return;
   clearTimeout(odsw.tm);odsw.tm=setTimeout(function(){ if(w.LND_API.zajety()){odsw();return} w.LND_API.wczytaj() },90);
 }
+function nz(m,a){return m[a+"cf"]||m[a+"c"]||"?"}
+function wierszM(m,live){var h=nz(m,"h"),a=nz(m,"a"),pl=String(m.hic||"").toUpperCase()==="PL"||String(m.aic||"").toUpperCase()==="PL";
+  return '<div class="mc'+(live?' lv':'')+(pl?' pl':'')+'"><span class="rn">'+(m.r||"")+'</span><span class="nm">'+esc(h)+' – '+esc(a)+'</span><span class="sc">'+(m.hs==null?"":m.hs+":"+m.as)+'</span></div>'}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function panelMeczy(d){
+  var h="";[["EU","pdceuqs26"],["UK","pdcukqs26"]].forEach(function(S){
+    var kod=Object.keys(SLOT).filter(function(k){return SLOT[k]===d&&k.indexOf(S[1])===0})[0];if(!kod)return;
+    var o=SYM.dane(kod),Z=o.matches_completed,L=o.matches_live,N=RAW[kod].length;
+    var rd={};Z.forEach(function(m){rd[m.r]=(rd[m.r]||0)+1});
+    h+='<div><h3>'+S[0]+' · '+kod+' · rozegrane '+Z.length+'/'+N+(L.length?', w grze '+L.length:'')+'</h3>'
+      +'<h4>W grze teraz</h4>'+(L.length?L.map(function(m){return wierszM(m,1)}).join(""):'<div class="mm">brak</div>')
+      +'<h4>Ostatnio zakończone (do 12)</h4>'+(Z.length?Z.slice(-12).reverse().map(function(m){return wierszM(m)}).join(""):'<div class="mm">jeszcze nic</div>')
+      +'<div class="mm" style="margin-top:6px">Wg rund: '+(Object.keys(rd).map(function(k){return k+": "+rd[k]}).join(" · ")||"–")+'</div></div>'});
+  var el=$("mecze");el.style.display="";el.innerHTML='<div class="mm" style="margin-bottom:8px">Mecze z Polakami są podświetlone. Pokazany jest bieżący dzień z suwaka.</div><div class="kol">'+h+'</div>'}
 function ustaw(v){
   t=Math.max(0,Math.min(7,v));$("sl").value=t;
   var d=Math.min(6,Math.floor(t)),fr=Math.round((t-d)*100);if(t>=7){d=6;fr=100}
-  $("czas").textContent=NAZ[d]+" · "+fr+"%";
+  $("czas").textContent=NAZ[d]+" · "+fr+"%";panelMeczy(d);
   [].forEach.call(document.querySelectorAll("#dni button"),function(b,i){b.style.borderColor=i===d?"#e0143c":""});
   odsw();
 }
