@@ -500,11 +500,11 @@ function pobierz(kod){
   });
 }
 var ENT={};
-/* trwający dzień: w każdej strefie i etapie najpóźniejszy turniej z meczami, o ile nie rozegrano w nim finału (T2) */
+/* trwający dzień: w każdej strefie i etapie najpóźniejszy turniej z meczami, o ile nie rozegrano w nim ostatniej rundy dnia (1. etap: runda awansu, finał: runda karty) */
 function aktEv(){
   var P={};
   stan.ev.forEach(function(e){ if(!e.live.length&&!e.zak.length) return; var kk=e.strefa+"|"+(e.etap||faza(e.el,e.kod)), d=dzien(e.el,e.kod); if(!P[kk]||d>P[kk].d) P[kk]={d:d,e:e} });
-  return Object.keys(P).map(function(k){return P[k].e}).filter(function(e){ return e.live.length>0||!e.zak.some(function(m){return tNum(m.r)===2}) });
+  return Object.keys(P).map(function(k){return P[k].e}).filter(function(e){ if(e.live.length>0) return true; var R=(e.etap||faza(e.el,e.kod))==="s1"?s1Q():ktT(); return e.zak.filter(function(m){return tNum(m.r)===R}).length<R/2 });
 }
 function entUrl(){return PROXY.replace(/event=$/,"entries=")}
 function ladujEnt(){
