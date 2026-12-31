@@ -4,7 +4,7 @@
 <style>
 :root{--k:#0f1830;--l:#22304f;--t:#dbe5f7;--m:#8ea3c7;--y:#e3b23c;--r:#e0143c}
 *{box-sizing:border-box}body{margin:0;background:#070d1c;color:var(--t);font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.wrap{max-width:1500px;margin:0 auto;padding:16px}
 h1{font-size:18px;margin:0 0 12px;color:var(--y)}
 .karta{background:var(--k);border:1px solid var(--l);border-radius:6px;padding:12px;margin-bottom:12px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -18,9 +18,9 @@ textarea{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Consolas,monospac
 .mm{color:var(--m);font-size:12.5px}
 #stat{font-size:13px;color:var(--m)}
 #czas{font-weight:700;color:var(--y);min-width:230px}
-#ram{width:100%;border:1px solid var(--l);border-radius:6px;background:#070d1c;min-height:300px}
+#ram{border:1px solid var(--l);border-radius:6px;background:#070d1c;min-height:300px}
 label{color:var(--m);font-size:13px}
-#mecze .kol{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){#mecze .kol{grid-template-columns:1fr}}
+.uk{display:flex;gap:12px;align-items:flex-start}.uk #ram{flex:1;min-width:0}#mecze{width:360px;flex:none;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;margin:0}#mecze .kol>div+div{margin-top:14px;padding-top:10px;border-top:1px dashed #2a3a5a}@media(max-width:1000px){.uk{flex-direction:column}.uk #ram{width:100%}#mecze{width:100%;position:static;max-height:none}}
 #mecze h3{margin:0 0 6px;font-size:13px;color:var(--y)}#mecze h4{margin:8px 0 3px;font-size:12px;color:var(--m);text-transform:uppercase}
 .mc{display:flex;gap:8px;padding:3px 0;border-bottom:1px solid #16213b;font-size:12.5px}.mc .rn{width:38px;color:var(--m)}.mc .nm{flex:1}.mc .sc{font-weight:700;white-space:nowrap}
 .mc.pl{background:#1a2a14}.mc.lv .sc{color:#ff6b81}.mc.lv .rn:after{content:" ●";color:#ff6b81}
@@ -56,8 +56,8 @@ label{color:var(--m);font-size:13px}
   <div class="row" style="margin-top:8px"><button id="b-zast">Zastosuj konfigurację</button><span id="cs" class="mm"></span><span class="mm" id="plst"></span></div>
 </div>
 
-<div class="karta" id="mecze" style="display:none"></div>
-<iframe id="ram" title="Widżet"></iframe>
+<div class="uk"><iframe id="ram" title="Widżet"></iframe>
+<aside class="karta" id="mecze" style="display:none"></aside></div>
 </div>
 <script>
 var PROXY="https://fragrant-bush-37b9.dnl32ddll.workers.dev/?event=";
