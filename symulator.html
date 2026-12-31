@@ -31,13 +31,9 @@ label.plik{background:#1a2a4d;border:1px solid #2c3f6b;border-radius:5px;padding
 <h1>Symulator Q-School – odtwarzanie turnieju 2026</h1>
 
 <div class="karta">
-  <div class="row"><b style="color:var(--y)">1. Konfiguracja</b>
-    <button id="z-panel">Z panelu (niepublikowana)</button><button id="z-repo">Z qschool.json (opublikowana)</button>
-    <label class="plik">Z pliku JSON… <input type="file" id="z-plik" accept=".json,application/json" style="display:none"></label>
-    <span id="cinfo" class="mm"></span></div>
-  <div class="row" style="margin-top:10px"><label><input type="checkbox" id="o-gr" checked> graczy z konfiguracji</label><label><input type="checkbox" id="o-pl" checked> dodaj Polaków z flagą PL z danych</label></div>
-  <div class="row" style="margin-top:10px"><b style="color:var(--y)">2. Dane</b><button id="b-pobierz" class="g" disabled>Pobierz dane turniejów z konfiguracji</button><span id="stat">Najpierw wczytaj konfigurację.</span></div>
-  <p class="mm" style="margin:8px 0 0">Turnieje, strefy, liczba dni, karty, awans, pewniaki, wycofani itd. są brane z konfiguracji (w panelu przycisk „Symuluj” wysyła tu bieżący formularz bez publikowania). Dane meczów idą przez Twojego Workera. Suwak odtwarza turniej po kolei, niczego nie zapisuje na GitHub ani na stronie.</p>
+  <div class="row"><button id="b-pobierz" class="g" disabled>Pobierz dane ponownie</button><span id="cinfo" class="mm"></span></div>
+  <div class="row" style="margin-top:6px"><span id="stat">Wczytuję konfigurację…</span></div>
+  <p class="mm" style="margin:8px 0 0">Wszystkie ustawienia (turnieje, strefy, liczba dni, karty, awans, pewniaki, wycofani itd.) pochodzą z opublikowanego <code>qschool.json</code>, czyli z tego, co zapisujesz w panelu. Dane meczów idą przez Twojego Workera. Suwak odtwarza turniej po kolei, niczego nie zapisuje.</p>
 </div>
 
 <div class="karta" id="ster" style="display:none">
@@ -76,18 +72,12 @@ function wczytajCfg(c,opis){
   NAZ=[];for(var i=0;i<NS1;i++)NAZ.push("1. etap – dzień "+(i+1));for(i=0;i<NFS;i++)NAZ.push("Finał – dzień "+(i+1));
   var n=k.reduce(function(a,x){return a+o[x].length},0);
   $("cinfo").textContent=opis+" · turniejów: "+n+" (1. etap: "+NS1+" dni, finał: "+NFS+" dni)";
-  $("b-pobierz").disabled=!n;$("stat").textContent=n?"Teraz pobierz dane turniejów.":"Konfiguracja nie ma żadnych linków do turniejów.";
+  $("b-pobierz").disabled=!n;$("stat").textContent=n?"Pobieranie danych…":"Konfiguracja nie ma żadnych linków do turniejów.";
   RAW={};stop();$("ster").style.display="none";$("mecze").style.display="none";
 }
-$("z-panel").onclick=function(){
-  try{var o=JSON.parse(localStorage.getItem("lnd-sym-cfg")||"null");
-    if(!o||!o.cfg){$("cinfo").textContent="Brak ustawień z panelu. Otwórz symulator przyciskiem „Symuluj” w panelu (ta sama przeglądarka).";return}
-    wczytajCfg(o.cfg,"z panelu ("+new Date(o.t).toLocaleTimeString("pl-PL")+")")}catch(e){$("cinfo").textContent="Nie można odczytać ustawień z panelu."}
-};
-$("z-repo").onclick=function(){
-  fetch("qschool.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(c){wczytajCfg(c,"z qschool.json")}).catch(function(e){$("cinfo").textContent="Nie wczytano qschool.json: "+e.message})
-};
-$("z-plik").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{wczytajCfg(JSON.parse(r.result),"z pliku "+f.name)}catch(e){$("cinfo").textContent="Błędny JSON: "+e.message}};r.readAsText(f)};
+function wczytajRepo(){
+  return fetch("qschool.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(c){wczytajCfg(c,"z qschool.json")}).catch(function(e){$("stat").textContent="Nie wczytano qschool.json: "+e.message})
+}
 
 /* ---------- dane ---------- */
 function zbierz(){
@@ -122,9 +112,9 @@ var SYM={
   ent:function(kod){var s={},o=[];(RAW[kod]||[]).forEach(function(m){[nz(m,"h"),nz(m,"a")].forEach(function(n){if(n&&!s[n]){s[n]=1;o.push({n:n})}})});return o},
   cfg:function(){
     var c=Object.assign({},CFG||{});
-    var gr=$("o-gr").checked&&Array.isArray(c.gracze)?c.gracze.slice():[],have={};
+    var gr=Array.isArray(c.gracze)?c.gracze.slice():[],have={};
     gr.forEach(function(x){have[nk(x.n)]=1;if(x.a)have[nk(x.a)]=1});
-    if($("o-pl").checked)["EU","UK"].forEach(function(z){Object.keys(PL[z]).forEach(function(n){var im=n.split(",").reverse().join(" ").replace(/\s+/g," ").trim();if(!have[nk(im)]){have[nk(im)]=1;gr.push({n:im,z:z})}})});
+    ["EU","UK"].forEach(function(z){Object.keys(PL[z]).forEach(function(n){var im=n.split(",").reverse().join(" ").replace(/\s+/g," ").trim();if(!have[nk(im)]){have[nk(im)]=1;gr.push({n:im,z:z})}})});
     c.gracze=gr;c.linki=KODY;c.tytul=(c.tytul||"PDC Q-School – Polacy")+" (symulacja)";
     return c;
   }
@@ -182,8 +172,5 @@ $("b-play").onclick=function(){
   tim=setInterval(function(){ if(t>=N){stop();return} ustaw(t+(+$("tempo").value)) },700);
 };
 $("kl").onchange=function(){odsw()};
-function odswCfg(){var w=$("ram").contentWindow;try{w.LND_API.zast(SYM.cfg())}catch(e){}}
-$("o-gr").onchange=odswCfg;$("o-pl").onchange=odswCfg;
-/* start: panel (jeśli świeże ustawienia), inaczej qschool.json */
-(function(){try{var o=JSON.parse(localStorage.getItem("lnd-sym-cfg")||"null");if(o&&o.cfg&&Date.now()-o.t<6*3600e3){$("z-panel").click();return}}catch(e){}$("z-repo").click()})();
+wczytajRepo().then(function(){if(CFG&&!$("b-pobierz").disabled)zbierz()});
 </script></body></html>
