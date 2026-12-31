@@ -24,18 +24,24 @@ label{color:var(--m);font-size:13px}
 #mecze h3{margin:0 0 6px;font-size:13px;color:var(--y)}#mecze h4{margin:8px 0 3px;font-size:12px;color:var(--m);text-transform:uppercase}
 .mc{display:flex;gap:8px;padding:3px 0;border-bottom:1px solid #16213b;font-size:12.5px}.mc .rn{width:38px;color:var(--m)}.mc .nm{flex:1}.mc .sc{font-weight:700;white-space:nowrap}
 .mc.pl{background:#1a2a14}.mc.lv .sc{color:#ff6b81}.mc.lv .rn:after{content:" ●";color:#ff6b81}
+label.plik{background:#1a2a4d;border:1px solid #2c3f6b;border-radius:5px;padding:7px 12px;cursor:pointer;color:var(--t)}
 .dni{display:flex;gap:6px;flex-wrap:wrap}
 .dni button{padding:5px 9px;font-size:12.5px}
 </style></head><body><div class="wrap">
 <h1>Symulator Q-School – odtwarzanie turnieju 2026</h1>
 
 <div class="karta">
-  <div class="row"><button id="b-pobierz" class="g">Pobierz dane 2026</button><span id="stat">Najpierw pobierz dane (14 turniejów, przez Twojego Workera).</span></div>
-  <p class="mm" style="margin:8px 0 0">Dane są odtwarzane tak, jakby turniej trwał: suwak przesuwa czas przez 3 dni 1. etapu i 4 dni finału. Mecze pojawiają się po kolei (od najwcześniejszej rundy), a kilka kolejnych jest „w grze”. Niczego nie zapisuje na GitHub ani na stronie.</p>
+  <div class="row"><b style="color:var(--y)">1. Konfiguracja</b>
+    <button id="z-panel">Z panelu (niepublikowana)</button><button id="z-repo">Z qschool.json (opublikowana)</button>
+    <label class="plik">Z pliku JSON… <input type="file" id="z-plik" accept=".json,application/json" style="display:none"></label>
+    <span id="cinfo" class="mm"></span></div>
+  <div class="row" style="margin-top:10px"><label><input type="checkbox" id="o-gr" checked> graczy z konfiguracji</label><label><input type="checkbox" id="o-pl" checked> dodaj Polaków z flagą PL z danych</label></div>
+  <div class="row" style="margin-top:10px"><b style="color:var(--y)">2. Dane</b><button id="b-pobierz" class="g" disabled>Pobierz dane turniejów z konfiguracji</button><span id="stat">Najpierw wczytaj konfigurację.</span></div>
+  <p class="mm" style="margin:8px 0 0">Turnieje, strefy, liczba dni, karty, awans, pewniaki, wycofani itd. są brane z konfiguracji (w panelu przycisk „Symuluj” wysyła tu bieżący formularz bez publikowania). Dane meczów idą przez Twojego Workera. Suwak odtwarza turniej po kolei, niczego nie zapisuje na GitHub ani na stronie.</p>
 </div>
 
 <div class="karta" id="ster" style="display:none">
-  <div class="row"><span id="czas">–</span><input type="range" id="sl" min="0" max="7" step="0.005" value="0"></div>
+  <div class="row"><span id="czas">–</span><input type="range" id="sl" min="0" max="1" step="0.005" value="0"></div>
   <div class="row" style="margin-top:10px">
     <button id="b-pocz">⏮ Początek</button><button id="b-wst">◀ Dzień wstecz</button><button id="b-play">▶ Odtwarzaj</button><button id="b-nast">Dzień dalej ▶</button><button id="b-kon">Koniec ⏭</button>
     <label>Tempo <select id="tempo"><option value="0.004">wolno</option><option value="0.01" selected>średnio</option><option value="0.03">szybko</option></select></label>
@@ -44,32 +50,46 @@ label{color:var(--m);font-size:13px}
   <div class="dni" id="dni" style="margin-top:10px"></div>
 </div>
 
-<div class="karta" id="konf" style="display:none">
-  <div class="row">
-    <label>Awans z rankingu 1. etapu, miejsc: EU <input type="number" id="ar-EU" min="0" value="0"> UK <input type="number" id="ar-UK" min="0" value="0"></label>
-    <label>Karty z finału: EU <input type="number" id="ka-EU" min="0" value="8"> UK <input type="number" id="ka-UK" min="0" value="5"></label>
-    <label>Awans od <select id="awod"><option value="L16">L16</option><option value="QF">QF</option></select></label>
-    <label>Punkty finału od <select id="od"><option value="128">L128</option><option value="64">L64</option></select></label>
-  </div>
-  <p class="mm" style="margin:10px 0 4px">Dodatkowa konfiguracja (JSON, np. <code>{"pewni":[{"n":"Imię Nazwisko","z":"EU"}],"rezerwa":[],"pewneKarty":[],"wycofani":[{"n":"…","z":"EU","e":"s1"}]}</code>). Polacy są dodawani automatycznie na podstawie flagi PL w danych.</p>
-  <textarea id="extra" spellcheck="false">{}</textarea>
-  <div class="row" style="margin-top:8px"><button id="b-zast">Zastosuj konfigurację</button><span id="cs" class="mm"></span><span class="mm" id="plst"></span></div>
-</div>
-
 <div class="uk"><iframe id="ram" title="Widżet"></iframe>
 <aside class="karta" id="mecze" style="display:none"></aside></div>
 </div>
 <script>
 var PROXY="https://fragrant-bush-37b9.dnl32ddll.workers.dev/?event=";
-var KODY={EU1:["pdceuqs26s1e1","pdceuqs26s1e2","pdceuqs26s1e3"],EUF:["pdceuqs26fse1","pdceuqs26fse2","pdceuqs26fse3","pdceuqs26fse4"],UK1:["pdcukqs26s1e1","pdcukqs26s1e2","pdcukqs26s1e3"],UKF:["pdcukqs26fse1","pdcukqs26fse2","pdcukqs26fse3","pdcukqs26fse4"]};
-var SLOT={}; /* kod → numer kroku na osi czasu (0–6) */
-KODY.EU1.concat(KODY.UK1).forEach(function(k){SLOT[k]=+k.slice(-1)-1});
-KODY.EUF.concat(KODY.UKF).forEach(function(k){SLOT[k]=3+(+k.slice(-1))-1});
-var RAW={},ZAD=null,t=0,tim=null,PL={EU:{},UK:{}},EX={};
+var CFG=null,KODY={EU1:[],EUF:[],UK1:[],UKF:[]},SLOT={},ZON={},N=0,NAZ=[],NS1=0,NFS=0;
+var RAW={},t=0,tim=null,PL={EU:{},UK:{}};
 var $=function(i){return document.getElementById(i)};
 function lista(x){return !x?[]:Array.isArray(x)?x:(x.data||[])}
 function tNum(r){var m=/(\d+)/.exec(r||"");return m?+m[1]:0}
 function uporz(a){return a.slice().sort(function(x,y){return tNum(y.r)-tNum(x.r)||(+x.ro||0)-(+y.ro||0)||(+x.i||0)-(+y.i||0)})}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function nk(n){var x=String(n||"").toLowerCase().replace(/ł/g,"l").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," ").trim().split(/\s+/).sort();return x.join(" ")}
+
+/* ---------- konfiguracja ---------- */
+function wczytajCfg(c,opis){
+  if(!c||typeof c!=="object"||!c.linki){$("cinfo").textContent="To nie wygląda na konfigurację Q-School (brak „linki”).";return}
+  var L=c.linki||{},k=["EU1","EUF","UK1","UKF"],o={};
+  k.forEach(function(x){var a=L[x];o[x]=(Array.isArray(a)?a:String(a||"").split(/[\s,;]+/)).map(function(v){var m=/\/event\/([^\/?#\s]+)/i.exec(v);return String(m?m[1]:v).trim().toLowerCase()}).filter(Boolean)});
+  CFG=c;KODY=o;SLOT={};ZON={};
+  NS1=Math.max(o.EU1.length,o.UK1.length);NFS=Math.max(o.EUF.length,o.UKF.length);N=NS1+NFS;
+  o.EU1.forEach(function(x,i){SLOT[x]=i;ZON[x]="EU"});o.UK1.forEach(function(x,i){SLOT[x]=i;ZON[x]="UK"});
+  o.EUF.forEach(function(x,i){SLOT[x]=NS1+i;ZON[x]="EU"});o.UKF.forEach(function(x,i){SLOT[x]=NS1+i;ZON[x]="UK"});
+  NAZ=[];for(var i=0;i<NS1;i++)NAZ.push("1. etap – dzień "+(i+1));for(i=0;i<NFS;i++)NAZ.push("Finał – dzień "+(i+1));
+  var n=k.reduce(function(a,x){return a+o[x].length},0);
+  $("cinfo").textContent=opis+" · turniejów: "+n+" (1. etap: "+NS1+" dni, finał: "+NFS+" dni)";
+  $("b-pobierz").disabled=!n;$("stat").textContent=n?"Teraz pobierz dane turniejów.":"Konfiguracja nie ma żadnych linków do turniejów.";
+  RAW={};stop();$("ster").style.display="none";$("mecze").style.display="none";
+}
+$("z-panel").onclick=function(){
+  try{var o=JSON.parse(localStorage.getItem("lnd-sym-cfg")||"null");
+    if(!o||!o.cfg){$("cinfo").textContent="Brak ustawień z panelu. Otwórz symulator przyciskiem „Symuluj” w panelu (ta sama przeglądarka).";return}
+    wczytajCfg(o.cfg,"z panelu ("+new Date(o.t).toLocaleTimeString("pl-PL")+")")}catch(e){$("cinfo").textContent="Nie można odczytać ustawień z panelu."}
+};
+$("z-repo").onclick=function(){
+  fetch("qschool.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(c){wczytajCfg(c,"z qschool.json")}).catch(function(e){$("cinfo").textContent="Nie wczytano qschool.json: "+e.message})
+};
+$("z-plik").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{wczytajCfg(JSON.parse(r.result),"z pliku "+f.name)}catch(e){$("cinfo").textContent="Błędny JSON: "+e.message}};r.readAsText(f)};
+
+/* ---------- dane ---------- */
 function zbierz(){
   var wszystko=[].concat(KODY.EU1,KODY.EUF,KODY.UK1,KODY.UKF),ok=0,bl=[];
   $("b-pobierz").disabled=true;$("stat").textContent="Pobieranie… 0/"+wszystko.length;
@@ -87,10 +107,10 @@ function zbierz(){
 }
 function budujPL(){
   PL={EU:{},UK:{}};
-  Object.keys(RAW).forEach(function(k){var z=/^pdcuk/.test(k)?"UK":"EU";RAW[k].forEach(function(m){
+  Object.keys(RAW).forEach(function(k){var z=ZON[k];RAW[k].forEach(function(m){
     [["hc","hic"],["ac","aic"]].forEach(function(p){if(m[p[0]]&&String(m[p[1]]||"").toUpperCase()==="PL")PL[z][m[p[0]]]=1})})});
-  $("plst").textContent="Polacy w danych: EU "+Object.keys(PL.EU).length+", UK "+Object.keys(PL.UK).length;
 }
+function nz(m,a){return m[a+"cf"]||m[a+"c"]||"?"}
 var SYM={
   dane:function(kod){
     var A=RAW[kod]||[],sl=SLOT[kod],fr=Math.max(0,Math.min(1,t-sl));
@@ -101,52 +121,49 @@ var SYM={
   },
   ent:function(kod){var s={},o=[];(RAW[kod]||[]).forEach(function(m){[nz(m,"h"),nz(m,"a")].forEach(function(n){if(n&&!s[n]){s[n]=1;o.push({n:n})}})});return o},
   cfg:function(){
-    var gr=[];["EU","UK"].forEach(function(z){Object.keys(PL[z]).forEach(function(n){gr.push({n:n.replace(/,/g,""),z:z})})});
-    var c={linki:KODY,rundy:{EU:["auto","auto","auto"],UK:["auto","auto","auto"]},
-      karty:{EU:+$("ka-EU").value||0,UK:+$("ka-UK").value||0},odFinal:+$("od").value,awansOd:$("awod").value,
-      awansRank:{EU:+$("ar-EU").value||0,UK:+$("ar-UK").value||0},gracze:gr,tytul:"PDC Q-School – Polacy (symulacja)"};
-    return Object.assign(c,EX);
+    var c=Object.assign({},CFG||{});
+    var gr=$("o-gr").checked&&Array.isArray(c.gracze)?c.gracze.slice():[],have={};
+    gr.forEach(function(x){have[nk(x.n)]=1;if(x.a)have[nk(x.a)]=1});
+    if($("o-pl").checked)["EU","UK"].forEach(function(z){Object.keys(PL[z]).forEach(function(n){var im=n.split(",").reverse().join(" ").replace(/\s+/g," ").trim();if(!have[nk(im)]){have[nk(im)]=1;gr.push({n:im,z:z})}})});
+    c.gracze=gr;c.linki=KODY;c.tytul=(c.tytul||"PDC Q-School – Polacy")+" (symulacja)";
+    return c;
   }
 };
 function ramka(){
   fetch("index.html?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(h){
-    var hak="<script>window.LND_DATY={s1:[\"dz. 1\",\"dz. 2\",\"dz. 3\"],fs:[\"dz. 1\",\"dz. 2\",\"dz. 3\",\"dz. 4\"]};window.LND_DANE=function(k){return parent.SYM.dane(k)};window.LND_ENT=function(k){return parent.SYM.ent(k)};window.LND_CFGOBJ=function(){return parent.SYM.cfg()};<\/script>";
+    var d1=[],d2=[],i;for(i=1;i<=NS1;i++)d1.push("dz. "+i);for(i=1;i<=NFS;i++)d2.push("dz. "+i);
+    var hak="<script>window.LND_DATY="+JSON.stringify({s1:d1,fs:d2})+";window.LND_DANE=function(k){return parent.SYM.dane(k)};window.LND_ENT=function(k){return parent.SYM.ent(k)};window.LND_CFGOBJ=function(){return parent.SYM.cfg()};<\/script>";
     h=h.replace(/<head[^>]*>/i,function(m){return m+hak});
-    var f=$("ram");f.onload=function(){
-      try{f.contentWindow.LND_API.zast(SYM.cfg())}catch(e){$("stat").textContent="Błąd ramki: "+e.message}
-    };
+    var f=$("ram");f.onload=function(){try{f.contentWindow.LND_API.zast(SYM.cfg())}catch(e){$("stat").textContent="Błąd ramki: "+e.message}};
     f.srcdoc=h;
   });
 }
 window.addEventListener("message",function(e){if(e.data&&e.data.lnd==="wys"&&e.data.h)$("ram").style.height=Math.max(300,e.data.h+10)+"px"});
-var NAZ=["1. etap – dzień 1","1. etap – dzień 2","1. etap – dzień 3","Finał – dzień 1","Finał – dzień 2","Finał – dzień 3","Finał – dzień 4"];
 function odsw(){
   var w=$("ram").contentWindow;if(!w||!w.LND_API)return;
   clearTimeout(odsw.tm);odsw.tm=setTimeout(function(){ if(w.LND_API.zajety()){odsw();return} w.LND_API.wczytaj() },90);
 }
-function nz(m,a){return m[a+"cf"]||m[a+"c"]||"?"}
 function wierszM(m,live){var h=nz(m,"h"),a=nz(m,"a"),pl=String(m.hic||"").toUpperCase()==="PL"||String(m.aic||"").toUpperCase()==="PL";
   return '<div class="mc'+(live?' lv':'')+(pl?' pl':'')+'"><span class="rn">'+(m.r||"")+'</span><span class="nm">'+esc(h)+' – '+esc(a)+'</span><span class="sc">'+(m.hs==null?"":m.hs+":"+m.as)+'</span></div>'}
-function esc(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
 function panelMeczy(d){
-  var h="";[["EU","pdceuqs26"],["UK","pdcukqs26"]].forEach(function(S){
-    var kod=Object.keys(SLOT).filter(function(k){return SLOT[k]===d&&k.indexOf(S[1])===0})[0];if(!kod)return;
-    var o=SYM.dane(kod),Z=o.matches_completed,L=o.matches_live,N=RAW[kod].length;
+  var h="";["EU","UK"].forEach(function(S){
+    var kod=Object.keys(SLOT).filter(function(k){return SLOT[k]===d&&ZON[k]===S})[0];if(!kod)return;
+    var o=SYM.dane(kod),Z=o.matches_completed,L=o.matches_live,Nn=RAW[kod].length;
     var rd={};Z.forEach(function(m){rd[m.r]=(rd[m.r]||0)+1});
-    h+='<div><h3>'+S[0]+' · '+kod+' · rozegrane '+Z.length+'/'+N+(L.length?', w grze '+L.length:'')+'</h3>'
+    h+='<div><h3>'+S+' · '+kod+' · rozegrane '+Z.length+'/'+Nn+(L.length?', w grze '+L.length:'')+'</h3>'
       +'<h4>W grze teraz</h4>'+(L.length?L.map(function(m){return wierszM(m,1)}).join(""):'<div class="mm">brak</div>')
       +'<h4>Ostatnio zakończone (do 12)</h4>'+(Z.length?Z.slice(-12).reverse().map(function(m){return wierszM(m)}).join(""):'<div class="mm">jeszcze nic</div>')
       +'<div class="mm" style="margin-top:6px">Wg rund: '+(Object.keys(rd).map(function(k){return k+": "+rd[k]}).join(" · ")||"–")+'</div></div>'});
   var el=$("mecze");el.style.display="";el.innerHTML='<div class="mm" style="margin-bottom:8px">Mecze z Polakami są podświetlone. Pokazany jest bieżący dzień z suwaka.</div><div class="kol">'+h+'</div>'}
 function ustaw(v){
-  t=Math.max(0,Math.min(7,v));$("sl").value=t;
-  var d=Math.min(6,Math.floor(t)),fr=Math.round((t-d)*100);if(t>=7){d=6;fr=100}
+  t=Math.max(0,Math.min(N,v));$("sl").value=t;
+  var d=Math.min(N-1,Math.floor(t)),fr=Math.round((t-d)*100);if(t>=N){d=N-1;fr=100}
   $("czas").textContent=NAZ[d]+" · "+fr+"%";panelMeczy(d);
   [].forEach.call(document.querySelectorAll("#dni button"),function(b,i){b.style.borderColor=i===d?"#e0143c":""});
   odsw();
 }
 function start(){
-  $("ster").style.display="";$("konf").style.display="";
+  $("sl").max=N;$("ster").style.display="";
   $("dni").innerHTML=NAZ.map(function(n,i){return '<button data-d="'+i+'">'+n+'</button>'}).join("");
   [].forEach.call(document.querySelectorAll("#dni button"),function(b){b.onclick=function(){stop();ustaw(+b.dataset.d+0.001)}});
   ramka();setTimeout(function(){ustaw(0)},400);
@@ -155,20 +172,18 @@ function stop(){if(tim){clearInterval(tim);tim=null}$("b-play").textContent="▶
 $("b-pobierz").onclick=zbierz;
 $("sl").oninput=function(){stop();ustaw(+this.value)};
 $("b-pocz").onclick=function(){stop();ustaw(0)};
-$("b-kon").onclick=function(){stop();ustaw(7)};
+$("b-kon").onclick=function(){stop();ustaw(N)};
 $("b-wst").onclick=function(){stop();ustaw(Math.ceil(t-1e-9)-1+0.001)};
 $("b-nast").onclick=function(){stop();ustaw(Math.floor(t)+1+0.001)};
 $("b-play").onclick=function(){
   if(tim){stop();return}
-  if(t>=7)ustaw(0);
+  if(t>=N)ustaw(0);
   $("b-play").textContent="⏸ Pauza";
-  tim=setInterval(function(){ if(t>=7){stop();return} ustaw(t+(+$("tempo").value)) },700);
+  tim=setInterval(function(){ if(t>=N){stop();return} ustaw(t+(+$("tempo").value)) },700);
 };
 $("kl").onchange=function(){odsw()};
-function zastosujKonf(){
-  try{EX=JSON.parse($("extra").value||"{}");$("cs").textContent=""}catch(e){$("cs").textContent="Błędny JSON: "+e.message;return}
-  var w=$("ram").contentWindow;try{w.LND_API.zast(SYM.cfg())}catch(e){}
-}
-$("b-zast").onclick=zastosujKonf;
-["ar-EU","ar-UK","ka-EU","ka-UK","awod","od"].forEach(function(i){$(i).onchange=zastosujKonf});
+function odswCfg(){var w=$("ram").contentWindow;try{w.LND_API.zast(SYM.cfg())}catch(e){}}
+$("o-gr").onchange=odswCfg;$("o-pl").onchange=odswCfg;
+/* start: panel (jeśli świeże ustawienia), inaczej qschool.json */
+(function(){try{var o=JSON.parse(localStorage.getItem("lnd-sym-cfg")||"null");if(o&&o.cfg&&Date.now()-o.t<6*3600e3){$("z-panel").click();return}}catch(e){}$("z-repo").click()})();
 </script></body></html>
