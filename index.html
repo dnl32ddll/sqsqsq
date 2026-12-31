@@ -249,7 +249,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp
 // daty dni turniejowych (zmień tutaj, jeśli harmonogram się zmieni)
 // pozycja w rankingu pokazuje się dopiero po zamknięciu tej rundy (Last 128)
 var POZ_OD=128;
-var DATY={s1:["04.01","05.01","06.01"],fs:["07.01","08.01","09.01","10.01"]};
+var DATY=window.LND_DATY||{s1:["04.01","05.01","06.01"],fs:["07.01","08.01","09.01","10.01"]};
 function etDnia(f,d){var x=DATY[f]&&DATY[f][d-1];return x?x.replace(/^0/,'<span class="z0">0</span>'):("Dzień "+(d||"?"))}
 function awansHTML(){
   var AW={};
@@ -474,9 +474,9 @@ function rysuj(){
 }
 function postWys(){try{var b=document.body,cs=getComputedStyle(b),h=Math.ceil(b.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0));parent.postMessage({lnd:"wys",h:h},"*")}catch(e){}}
 function pobierz(kod){
-  return fetch(PROXY+encodeURIComponent(kod),{cache:"no-store"}).then(function(r){
+  return (window.LND_DANE?Promise.resolve(window.LND_DANE(kod)):fetch(PROXY+encodeURIComponent(kod),{cache:"no-store"}).then(function(r){
     if(!r.ok) throw new Error("HTTP "+r.status);return r.json();
-  }).then(function(j){
+  })).then(function(j){
     var m=mecze(j), a=m.zak.concat(m.live);
     return {kod:kod,zak:m.zak,live:m.live,el:(a[0]&&a[0].el)||""};
   });
@@ -521,6 +521,7 @@ function zastosujCfg(c){
   if(zm){ if(pob){setTimeout(function(){zastosujCfg(c)},500);cfgJs="";return} wczytaj() }
 }
 function pobierzCfg(){
+  if(window.LND_CFGOBJ) return Promise.resolve(window.LND_CFGOBJ()); /* hak dla symulatora */
   return fetch((window.LND_CFG||"qschool.json")+"?t="+Date.now(),{cache:"no-store"})
     .then(function(r){return r.ok?r.json():{}}).catch(function(){return null});
 }
@@ -537,6 +538,7 @@ if(!stan.ev.length&&!pob)rysuj();
 window.addEventListener("message",function(e){if(e.data&&e.data.lnd==="pytaj")postWys()});
 if(window.ResizeObserver)new ResizeObserver(postWys).observe(document.body);
 window.__qs={przelicz:przelicz,stan:stan,kody:kody,zwyc:zwyc};
+window.LND_API={wczytaj:function(){wczytaj()},zast:function(c){cfgJs="";zastosujCfg(c)},zajety:function(){return pob}};
 })();
 </script>
 </body>
