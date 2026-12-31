@@ -41,7 +41,6 @@ label.plik{background:#1a2a4d;border:1px solid #2c3f6b;border-radius:5px;padding
   <div class="row" style="margin-top:10px">
     <button id="b-pocz">⏮ Początek</button><button id="b-wst">◀ Dzień wstecz</button><button id="b-play">▶ Odtwarzaj</button><button id="b-nast">Dzień dalej ▶</button><button id="b-kon">Koniec ⏭</button>
     <label>Tempo <select id="tempo"><option value="0.004">wolno</option><option value="0.01" selected>średnio</option><option value="0.03">szybko</option></select></label>
-    <label>Mecze w grze <input type="number" id="kl" min="0" max="16" value="6"></label>
   </div>
   <div class="dni" id="dni" style="margin-top:10px"></div>
 </div>
@@ -105,8 +104,6 @@ var SYM={
   dane:function(kod){
     var A=RAW[kod]||[],sl=SLOT[kod],fr=Math.max(0,Math.min(1,t-sl));
     var n=Math.round(fr*A.length),zak=A.slice(0,n),live=[];
-    var K=Math.max(0,+$("kl").value||0);
-    if(fr>0&&fr<1&&K)live=A.slice(n,n+K).map(function(m){var c=Object.assign({},m);c.hs=Math.floor((+m.hs||0)/2);c.as=Math.floor((+m.as||0)/2);c.ms=c.hs+"-"+c.as;return c});
     return {matches_completed:zak,matches_live:live};
   },
   ent:function(kod){var s={},o=[];(RAW[kod]||[]).forEach(function(m){[nz(m,"h"),nz(m,"a")].forEach(function(n){if(n&&!s[n]){s[n]=1;o.push({n:n})}})});return o},
@@ -138,11 +135,10 @@ function wierszM(m,live){var h=nz(m,"h"),a=nz(m,"a"),pl=String(m.hic||"").toUppe
 function panelMeczy(d){
   var h="";["EU","UK"].forEach(function(S){
     var kod=Object.keys(SLOT).filter(function(k){return SLOT[k]===d&&ZON[k]===S})[0];if(!kod)return;
-    var o=SYM.dane(kod),Z=o.matches_completed,L=o.matches_live,Nn=RAW[kod].length;
+    var o=SYM.dane(kod),Z=o.matches_completed,Nn=RAW[kod].length;
     var rd={};Z.forEach(function(m){rd[m.r]=(rd[m.r]||0)+1});
-    h+='<div><h3>'+S+' · '+kod+' · rozegrane '+Z.length+'/'+Nn+(L.length?', w grze '+L.length:'')+'</h3>'
-      +'<h4>W grze teraz</h4>'+(L.length?L.map(function(m){return wierszM(m,1)}).join(""):'<div class="mm">brak</div>')
-      +'<h4>Ostatnio zakończone (do 12)</h4>'+(Z.length?Z.slice(-12).reverse().map(function(m){return wierszM(m)}).join(""):'<div class="mm">jeszcze nic</div>')
+    h+='<div><h3>'+S+' · '+kod+' · rozegrane '+Z.length+'/'+Nn+'</h3>'
+            +'<h4>Ostatnio zakończone (do 12)</h4>'+(Z.length?Z.slice(-12).reverse().map(function(m){return wierszM(m)}).join(""):'<div class="mm">jeszcze nic</div>')
       +'<div class="mm" style="margin-top:6px">Wg rund: '+(Object.keys(rd).map(function(k){return k+": "+rd[k]}).join(" · ")||"–")+'</div></div>'});
   var el=$("mecze");el.style.display="";el.innerHTML='<div class="mm" style="margin-bottom:8px">Mecze z Polakami są podświetlone. Pokazany jest bieżący dzień z suwaka.</div><div class="kol">'+h+'</div>'}
 function ustaw(v){
@@ -171,6 +167,5 @@ $("b-play").onclick=function(){
   $("b-play").textContent="⏸ Pauza";
   tim=setInterval(function(){ if(t>=N){stop();return} ustaw(t+(+$("tempo").value)) },700);
 };
-$("kl").onchange=function(){odsw()};
 wczytajRepo().then(function(){if(CFG&&!$("b-pobierz").disabled)zbierz()});
 </script></body></html>
