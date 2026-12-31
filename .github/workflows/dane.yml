@@ -1,7 +1,5 @@
 name: dane
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   push:
     paths: ["qschool.json"]
   workflow_dispatch:
