@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Symulator Q-School – odtwarzanie turnieju</title>
+<style>
+:root{--k:#0f1830;--l:#22304f;--t:#dbe5f7;--m:#8ea3c7;--y:#e3b23c;--r:#e0143c}
+*{box-sizing:border-box}body{margin:0;background:#070d1c;color:var(--t);font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:0 0 12px;color:var(--y)}
+.karta{background:var(--k);border:1px solid var(--l);border-radius:6px;padding:12px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{background:#1a2a4d;color:var(--t);border:1px solid #2c3f6b;border-radius:5px;padding:7px 12px;font:inherit;cursor:pointer}
+button.g{background:var(--r);border-color:var(--r);color:#fff;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{background:#091226;color:var(--t);border:1px solid #2c3f6b;border-radius:5px;padding:6px 8px;font:inherit}
+input[type=number]{width:70px}
+input[type=range]{flex:1;min-width:260px;accent-color:var(--r)}
+textarea{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Consolas,monospace}
+.mm{color:var(--m);font-size:12.5px}
+#stat{font-size:13px;color:var(--m)}
+#czas{font-weight:700;color:var(--y);min-width:230px}
+#ram{width:100%;border:1px solid var(--l);border-radius:6px;background:#070d1c;min-height:300px}
+label{color:var(--m);font-size:13px}
+.dni{display:flex;gap:6px;flex-wrap:wrap}
+.dni button{padding:5px 9px;font-size:12.5px}
+</style></head><body><div class="wrap">
+<h1>Symulator Q-School – odtwarzanie turnieju 2026</h1>
+
+<div class="karta">
+  <div class="row"><button id="b-pobierz" class="g">Pobierz dane 2026</button><span id="stat">Najpierw pobierz dane (14 turniejów, przez Twojego Workera).</span></div>
+  <p class="mm" style="margin:8px 0 0">Dane są odtwarzane tak, jakby turniej trwał: suwak przesuwa czas przez 4 dni 1. etapu i 3 dni finału. Mecze pojawiają się po kolei (od najwcześniejszej rundy), a kilka kolejnych jest „w grze”. Niczego nie zapisuje na GitHub ani na stronie.</p>
+</div>
+
+<div class="karta" id="ster" style="display:none">
+  <div class="row"><span id="czas">–</span><input type="range" id="sl" min="0" max="7" step="0.005" value="0"></div>
+  <div class="row" style="margin-top:10px">
+    <button id="b-pocz">⏮ Początek</button><button id="b-wst">◀ Dzień wstecz</button><button id="b-play">▶ Odtwarzaj</button><button id="b-nast">Dzień dalej ▶</button><button id="b-kon">Koniec ⏭</button>
+    <label>Tempo <select id="tempo"><option value="0.004">wolno</option><option value="0.01" selected>średnio</option><option value="0.03">szybko</option></select></label>
+    <label>Mecze w grze <input type="number" id="kl" min="0" max="16" value="6"></label>
+  </div>
+  <div class="dni" id="dni" style="margin-top:10px"></div>
+</div>
+
+<div class="karta" id="konf" style="display:none">
+  <div class="row">
+    <label>Awans z rankingu 1. etapu, miejsc: EU <input type="number" id="ar-EU" min="0" value="0"> UK <input type="number" id="ar-UK" min="0" value="0"></label>
+    <label>Karty z finału: EU <input type="number" id="ka-EU" min="0" value="8"> UK <input type="number" id="ka-UK" min="0" value="5"></label>
+    <label>Awans od <select id="awod"><option value="L16">L16</option><option value="QF">QF</option></select></label>
+    <label>Punkty finału od <select id="od"><option value="128">L128</option><option value="64">L64</option></select></label>
+  </div>
+  <p class="mm" style="margin:10px 0 4px">Dodatkowa konfiguracja (JSON, np. <code>{"pewni":[{"n":"Imię Nazwisko","z":"EU"}],"rezerwa":[],"pewneKarty":[],"wycofani":[{"n":"…","z":"EU","e":"s1"}]}</code>). Polacy są dodawani automatycznie na podstawie flagi PL w danych.</p>
+  <textarea id="extra" spellcheck="false">{}</textarea>
+  <div class="row" style="margin-top:8px"><button id="b-zast">Zastosuj konfigurację</button><span id="cs" class="mm"></span><span class="mm" id="plst"></span></div>
+</div>
+
+<iframe id="ram" title="Widżet"></iframe>
+</div>
+<script>
+var PROXY="https://fragrant-bush-37b9.dnl32ddll.workers.dev/?event=";
+var KODY={EU1:["pdceuqs26s1e1","pdceuqs26s1e2","pdceuqs26s1e3","pdceuqs26s1e4"],EUF:["pdceuqs26fse1","pdceuqs26fse2","pdceuqs26fse3"],UK1:["pdcukqs26s1e1","pdcukqs26s1e2","pdcukqs26s1e3","pdcukqs26s1e4"],UKF:["pdcukqs26fse1","pdcukqs26fse2","pdcukqs26fse3"]};
+var SLOT={}; /* kod → numer kroku na osi czasu (0–6) */
+KODY.EU1.concat(KODY.UK1).forEach(function(k){SLOT[k]=+k.slice(-1)-1});
+KODY.EUF.concat(KODY.UKF).forEach(function(k){SLOT[k]=4+(+k.slice(-1))-1});
+var RAW={},ZAD=null,t=0,tim=null,PL={EU:{},UK:{}},EX={};
+var $=function(i){return document.getElementById(i)};
+function lista(x){return !x?[]:Array.isArray(x)?x:(x.data||[])}
+function tNum(r){var m=/(\d+)/.exec(r||"");return m?+m[1]:0}
+function uporz(a){return a.slice().sort(function(x,y){return tNum(y.r)-tNum(x.r)||(+x.ro||0)-(+y.ro||0)||(+x.i||0)-(+y.i||0)})}
+function zbierz(){
+  var wszystko=[].concat(KODY.EU1,KODY.EUF,KODY.UK1,KODY.UKF),ok=0,bl=[];
+  $("b-pobierz").disabled=true;$("stat").textContent="Pobieranie… 0/"+wszystko.length;
+  return Promise.all(wszystko.map(function(k){
+    return fetch(PROXY+encodeURIComponent(k),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){
+      var s=(j&&j.states)||j||{},z=lista(s.matches_completed).concat(lista(s.matches_live));
+      RAW[k]=uporz(z);ok++;$("stat").textContent="Pobieranie… "+ok+"/"+wszystko.length;
+    }).catch(function(e){bl.push(k+": "+e.message);RAW[k]=[]});
+  })).then(function(){
+    $("b-pobierz").disabled=false;
+    var n=0;wszystko.forEach(function(k){n+=RAW[k].length});
+    $("stat").innerHTML="Pobrano "+(wszystko.length-bl.length)+"/"+wszystko.length+" turniejów, razem "+n+" meczów."+(bl.length?" <span style=\"color:#ff8a8a\">Błędy: "+bl.join("; ")+"</span>":"");
+    if(n){budujPL();start()}
+  });
+}
+function budujPL(){
+  PL={EU:{},UK:{}};
+  Object.keys(RAW).forEach(function(k){var z=/^pdcuk/.test(k)?"UK":"EU";RAW[k].forEach(function(m){
+    [["hc","hic"],["ac","aic"]].forEach(function(p){if(m[p[0]]&&String(m[p[1]]||"").toUpperCase()==="PL")PL[z][m[p[0]]]=1})})});
+  $("plst").textContent="Polacy w danych: EU "+Object.keys(PL.EU).length+", UK "+Object.keys(PL.UK).length;
+}
+var SYM={
+  dane:function(kod){
+    var A=RAW[kod]||[],sl=SLOT[kod],fr=Math.max(0,Math.min(1,t-sl));
+    var n=Math.round(fr*A.length),zak=A.slice(0,n),live=[];
+    var K=Math.max(0,+$("kl").value||0);
+    if(fr>0&&fr<1&&K)live=A.slice(n,n+K).map(function(m){var c=Object.assign({},m);c.hs=Math.floor((+m.hs||0)/2);c.as=Math.floor((+m.as||0)/2);c.ms=c.hs+"-"+c.as;return c});
+    return {matches_completed:zak,matches_live:live};
+  },
+  cfg:function(){
+    var gr=[];["EU","UK"].forEach(function(z){Object.keys(PL[z]).forEach(function(n){gr.push({n:n.replace(/,/g,""),z:z})})});
+    var c={linki:KODY,rundy:{EU:["auto","auto","auto"],UK:["auto","auto","auto"]},
+      karty:{EU:+$("ka-EU").value||0,UK:+$("ka-UK").value||0},odFinal:+$("od").value,awansOd:$("awod").value,
+      awansRank:{EU:+$("ar-EU").value||0,UK:+$("ar-UK").value||0},gracze:gr,tytul:"PDC Q-School – Polacy (symulacja)"};
+    return Object.assign(c,EX);
+  }
+};
+function ramka(){
+  fetch("index.html?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(h){
+    var hak="<script>window.LND_DATY={s1:[\"dz. 1\",\"dz. 2\",\"dz. 3\",\"dz. 4\"],fs:[\"dz. 1\",\"dz. 2\",\"dz. 3\"]};window.LND_DANE=function(k){return parent.SYM.dane(k)};window.LND_CFGOBJ=function(){return parent.SYM.cfg()};<\/script>";
+    h=h.replace(/<head[^>]*>/i,function(m){return m+hak});
+    var f=$("ram");f.onload=function(){
+      try{f.contentWindow.LND_API.zast(SYM.cfg())}catch(e){$("stat").textContent="Błąd ramki: "+e.message}
+    };
+    f.srcdoc=h;
+  });
+}
+window.addEventListener("message",function(e){if(e.data&&e.data.lnd==="wys"&&e.data.h)$("ram").style.height=Math.max(300,e.data.h+10)+"px"});
+var NAZ=["1. etap – dzień 1","1. etap – dzień 2","1. etap – dzień 3","1. etap – dzień 4","Finał – dzień 1","Finał – dzień 2","Finał – dzień 3"];
+function odsw(){
+  var w=$("ram").contentWindow;if(!w||!w.LND_API)return;
+  clearTimeout(odsw.tm);odsw.tm=setTimeout(function(){ if(w.LND_API.zajety()){odsw();return} w.LND_API.wczytaj() },90);
+}
+function ustaw(v){
+  t=Math.max(0,Math.min(7,v));$("sl").value=t;
+  var d=Math.min(6,Math.floor(t)),fr=Math.round((t-d)*100);if(t>=7){d=6;fr=100}
+  $("czas").textContent=NAZ[d]+" · "+fr+"%";
+  [].forEach.call(document.querySelectorAll("#dni button"),function(b,i){b.style.borderColor=i===d?"#e0143c":""});
+  odsw();
+}
+function start(){
+  $("ster").style.display="";$("konf").style.display="";
+  $("dni").innerHTML=NAZ.map(function(n,i){return '<button data-d="'+i+'">'+n+'</button>'}).join("");
+  [].forEach.call(document.querySelectorAll("#dni button"),function(b){b.onclick=function(){stop();ustaw(+b.dataset.d+0.001)}});
+  ramka();setTimeout(function(){ustaw(0)},400);
+}
+function stop(){if(tim){clearInterval(tim);tim=null}$("b-play").textContent="▶ Odtwarzaj"}
+$("b-pobierz").onclick=zbierz;
+$("sl").oninput=function(){stop();ustaw(+this.value)};
+$("b-pocz").onclick=function(){stop();ustaw(0)};
+$("b-kon").onclick=function(){stop();ustaw(7)};
+$("b-wst").onclick=function(){stop();ustaw(Math.ceil(t-1e-9)-1+0.001)};
+$("b-nast").onclick=function(){stop();ustaw(Math.floor(t)+1+0.001)};
+$("b-play").onclick=function(){
+  if(tim){stop();return}
+  if(t>=7)ustaw(0);
+  $("b-play").textContent="⏸ Pauza";
+  tim=setInterval(function(){ if(t>=7){stop();return} ustaw(t+(+$("tempo").value)) },700);
+};
+$("kl").onchange=function(){odsw()};
+function zastosujKonf(){
+  try{EX=JSON.parse($("extra").value||"{}");$("cs").textContent=""}catch(e){$("cs").textContent="Błędny JSON: "+e.message;return}
+  var w=$("ram").contentWindow;try{w.LND_API.zast(SYM.cfg())}catch(e){}
+}
+$("b-zast").onclick=zastosujKonf;
+["ar-EU","ar-UK","ka-EU","ka-UK","awod","od"].forEach(function(i){$(i).onchange=zastosujKonf});
+</script></body></html>
