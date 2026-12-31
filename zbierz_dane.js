@@ -44,7 +44,11 @@ function uczestnicy(html) {
   ZAD.forEach(([k, z, et]) => (Array.isArray((cfg.linki || {})[k]) ? cfg.linki[k] : String((cfg.linki || {})[k] || "").split(/[\s,;]+/)).map(kodZ).filter(Boolean).forEach(c => { if (!widz[c]) { widz[c] = 1; kody.push({ kod: c, z, et }); } }));
 
   const ev = {}, ent = {}, kraje = new Set();
+  // turniej „zamrożony” tylko wtedy, gdy zaznaczono go ręcznie w panelu (cfg.zakonczone); inaczej jest pobierany przy każdym przebiegu
+  const reczne = new Set((Array.isArray(cfg.zakonczone) ? cfg.zakonczone : []).map(kodZ).filter(Boolean));
+  const zamrozony = kod => reczne.has(kod) && !!(stare.ev && stare.ev[kod]);
   await Promise.all(kody.map(async ({ kod }) => {
+    if (zamrozony(kod)) { ev[kod] = stare.ev[kod]; return; }
     try {
       const j = await pobierz("https://tv.dartconnect.com/event/" + encodeURIComponent(kod) + "/state/matches", "json");
       const s = (j && j.states) || j || {};
@@ -63,7 +67,7 @@ function uczestnicy(html) {
     const el = (x.zak[0] || x.live[0] || {}).el, d = dzien(el, kod), kk = z + "|" + et;
     if (!P[kk] || d > P[kk].d) P[kk] = { d, kod };
   });
-  const aktywne = Object.values(P).map(p => p.kod).filter(kod => ev[kod].live.length > 0 || !ev[kod].zak.some(m => tNum(m.r) === 2));
+  const aktywne = Object.values(P).map(p => p.kod).filter(kod => !reczne.has(kod) && (ev[kod].live.length > 0 || !ev[kod].zak.some(m => tNum(m.r) === 2)));
   await Promise.all(aktywne.map(async kod => {
     try {
       const L = uczestnicy(await pobierz("https://tv.dartconnect.com/event/" + encodeURIComponent(kod) + "/entries", "text"));
@@ -96,5 +100,6 @@ function uczestnicy(html) {
   const hash = crypto.createHash("sha1").update(tresc).digest("hex");
   if (stare.h === hash && fs.existsSync(path.join(ROOT, "dane.json"))) { console.log("bez zmian"); return; }
   fs.writeFileSync(path.join(ROOT, "dane.json"), JSON.stringify({ t: new Date().toISOString(), h: hash, ev, ent }));
+  console.log("zamrożone turnieje: " + kody.filter(k => zamrozony(k.kod)).length + ", pobierane: " + kody.filter(k => !zamrozony(k.kod)).length);
   console.log("zapisano: turniejów " + Object.keys(ev).length + ", list uczestników " + Object.keys(ent).length);
 })().catch(e => { console.error(e); process.exit(1); });
