@@ -72,6 +72,7 @@ td.lg{white-space:nowrap;font-size:12px;color:#c3d0e6}.bl{color:var(--m);font-si
 <body>
 <h1 id="tyt">PDC Q-School – Polacy</h1>
 <div class="err" id="err"></div>
+<div class="mm" id="dst" style="font-size:11px;margin:2px 0 6px;opacity:.7"></div>
 <div class="tabs" id="tabs"></div>
 <div id="leg"></div>
 <div id="wyn"><div class="p">Ładowanie…</div></div>
@@ -328,7 +329,7 @@ function kartyHTML(F){
 var ZN={EU:"Strefa europejska (EU)",UK:"Strefa brytyjska (UK)"};
 var FLG={ZE:"gb-eng",ZS:"gb-sct",WL:"gb-wls",ZU:"gb-nir",GB:"gb"};
 function flaga(c){c=String(c||"").toUpperCase();var k=FLG[c]||(/^[A-Z]{2}$/.test(c)?c.toLowerCase():"");
-  return k?'<img class="fl" src="https://flagcdn.com/w20/'+k+'.png" alt="" loading="lazy" onerror="this.style.display=\'none\'">':''}
+  return k?'<img class="fl" src="flagi/'+k+'.png" alt="" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'https://flagcdn.com/w20/'+k+'.png\'}else this.style.display=\'none\'">':''}
 function av(v){var f=v.toFixed(2).replace(".",",");return '<span class="a2">'+f+'</span><span class="a1">'+v.toFixed(1).replace(".",",")+'</span>'}
 function nm(n){n=String(n||"");var i=n.indexOf(" ");if(i<1)return esc(n);return '<span class="fn">'+esc(n.slice(0,i+1))+'</span>'+esc(n.slice(i+1))}
 var LF=null, ZRC={};
@@ -474,10 +475,26 @@ function rysuj(){
     parent.postMessage({lnd:"dni",s1:Object.keys(S1).map(function(k){return S1[k]}),fs:Object.keys(S2).map(function(k){return S2[k]}),lista:DL,ostrz:DW,obce:Object.keys(OB).map(function(k){return OB[k]})},location.origin) }catch(e){ try{parent.postMessage({lnd:"dni",err:String(e&&e.message||e)},location.origin)}catch(e2){} }
 }
 function postWys(){try{var b=document.body,cs=getComputedStyle(b),h=Math.ceil(b.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0));parent.postMessage({lnd:"wys",h:h},"*")}catch(e){}}
+/* Dane meczów: na stronie publicznej z pliku dane.json (zbieranego co kilka minut przez GitHub Actions), a w podglądzie panelu i awaryjnie (gdy pliku nie ma) z Workera */
+var DJ=null,DJP=null,DJT="";
+function daneJ(){
+  if(DJP) return DJP;
+  DJP=fetch("dane.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){DJ=j;DJT=(j&&j.t)||"";dst(j);return j}).catch(function(){DJ=null;return null});
+  return DJP;
+}
+function dst(j){var el=$("dst");if(!el)return;try{var d=new Date(j.t);el.textContent=isNaN(d)?"":"Dane zaktualizowane: "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}catch(e){}}
+function zWorkera(kod){return fetch(PROXY+encodeURIComponent(kod),{cache:"no-store"}).then(function(r){if(!r.ok) throw new Error("HTTP "+r.status);return r.json()})}
+function zrodlo(kod){
+  if(window.LND_DANE) return Promise.resolve(window.LND_DANE(kod));
+  if(PODGLAD) return zWorkera(kod);
+  return daneJ().then(function(j){
+    if(!j) return zWorkera(kod);
+    var x=j.ev&&j.ev[kod]; if(!x) throw new Error("brak w danych (czekam na kolejne odświeżenie)");
+    return {matches_completed:x.zak||[],matches_live:x.live||[]};
+  });
+}
 function pobierz(kod){
-  return (window.LND_DANE?Promise.resolve(window.LND_DANE(kod)):fetch(PROXY+encodeURIComponent(kod),{cache:"no-store"}).then(function(r){
-    if(!r.ok) throw new Error("HTTP "+r.status);return r.json();
-  })).then(function(j){
+  return zrodlo(kod).then(function(j){
     var m=mecze(j), a=m.zak.concat(m.live);
     return {kod:kod,zak:m.zak,live:m.live,el:(a[0]&&a[0].el)||""};
   });
@@ -495,7 +512,7 @@ function ladujEnt(){
   if(!el.length) return;
   Promise.all(el.map(function(k){
     ENT[k]=Object.assign({},ENT[k]||{},{t:Date.now(),busy:1});
-    return (window.LND_ENT?Promise.resolve(window.LND_ENT(k)):fetch(entUrl()+encodeURIComponent(k),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}))
+    return (window.LND_ENT?Promise.resolve(window.LND_ENT(k)):PODGLAD?fetch(entUrl()+encodeURIComponent(k),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}):daneJ().then(function(j){return j?((j.ent||{})[k]||null):fetch(entUrl()+encodeURIComponent(k),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})}))
       .then(function(j){ var L=Array.isArray(j)?j:null; if(!L||!L.length) throw 0; ENT[k]={ok:1,t:Date.now(),list:L.map(function(x){return String(x.n||"")}).filter(Boolean)} })
       .catch(function(){ ENT[k]={ok:0,t:Date.now()} }) })).then(function(){ rysuj() });
 }
@@ -524,7 +541,7 @@ function zadania(){var zad=[],widz={};ZAD.forEach(function(P){(cfg.linki[P[0]]||
 function wczytaj(){
   if(pob) return; var zad=zadania();
   if(!zad.length){$("err").textContent="";stan.ev=[];rysuj();return}
-  pob=true;ost=Date.now();$("err").textContent="";
+  pob=true;ost=Date.now();$("err").textContent="";DJP=null;
   var bl=[];
   Promise.all(zad.map(function(x){return pobierz(x.kod).then(function(r){r.strefa=x.strefa;r.etap=x.etap;return r}).catch(function(e){bl.push(x.kod+": "+e.message);return null})})).then(function(r){
     stan.ev=r.filter(Boolean); stan.blad=bl;
@@ -551,6 +568,8 @@ if(PODGLAD){
 }else{
   pobierzCfg().then(function(c){zastosujCfg(c||{})});
   setInterval(function(){if(!document.hidden)pobierzCfg().then(function(c){if(c)zastosujCfg(c)})},120000);
+  setInterval(function(){ if(document.hidden||pob) return;
+    fetch("dane.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(j){ if(j&&j.t&&j.t!==DJT) wczytaj() }).catch(function(){}) },120000);
 }
 if(!stan.ev.length&&!pob)rysuj();
 window.addEventListener("message",function(e){if(e.data&&e.data.lnd==="pytaj")postWys()});
