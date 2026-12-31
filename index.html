@@ -488,7 +488,7 @@ function zrodlo(kod){
   if(window.LND_DANE) return Promise.resolve(window.LND_DANE(kod));
   if(PODGLAD) return zWorkera(kod);
   return daneJ().then(function(j){
-    if(!j) return zWorkera(kod);
+    if(!j) throw new Error("brak pliku z danymi (spróbuję ponownie)");
     var x=j.ev&&j.ev[kod]; if(!x) throw new Error("brak w danych (czekam na kolejne odświeżenie)");
     return {matches_completed:x.zak||[],matches_live:x.live||[]};
   });
@@ -512,7 +512,7 @@ function ladujEnt(){
   if(!el.length) return;
   Promise.all(el.map(function(k){
     ENT[k]=Object.assign({},ENT[k]||{},{t:Date.now(),busy:1});
-    return (window.LND_ENT?Promise.resolve(window.LND_ENT(k)):PODGLAD?fetch(entUrl()+encodeURIComponent(k),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}):daneJ().then(function(j){return j?((j.ent||{})[k]||null):fetch(entUrl()+encodeURIComponent(k),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})}))
+    return (window.LND_ENT?Promise.resolve(window.LND_ENT(k)):PODGLAD?fetch(entUrl()+encodeURIComponent(k),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}):daneJ().then(function(j){return j?((j.ent||{})[k]||null):null}))
       .then(function(j){ var L=Array.isArray(j)?j:null; if(!L||!L.length) throw 0; ENT[k]={ok:1,t:Date.now(),list:L.map(function(x){return String(x.n||"")}).filter(Boolean)} })
       .catch(function(){ ENT[k]={ok:0,t:Date.now()} }) })).then(function(){ rysuj() });
 }
@@ -569,7 +569,7 @@ if(PODGLAD){
   pobierzCfg().then(function(c){zastosujCfg(c||{})});
   setInterval(function(){if(!document.hidden)pobierzCfg().then(function(c){if(c)zastosujCfg(c)})},120000);
   setInterval(function(){ if(document.hidden||pob) return;
-    fetch("dane.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(j){ if(j&&j.t&&j.t!==DJT) wczytaj() }).catch(function(){}) },120000);
+    fetch("dane.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(j){ if(j&&j.t&&(j.t!==DJT||stan.blad.length)) wczytaj() }).catch(function(){}) },120000);
 }
 if(!stan.ev.length&&!pob)rysuj();
 window.addEventListener("message",function(e){if(e.data&&e.data.lnd==="pytaj")postWys()});
