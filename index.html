@@ -210,7 +210,9 @@ function przelicz(){
     });
   });
   var RANK={},QN={},LV={},WQ={};
-  stan.ev.forEach(function(e){ var f=e.etap||faza(e.el,e.kod), kk=e.strefa+"|"+f; e.live.forEach(function(m){ [m.hc,m.ac].forEach(function(n){ if(n)(LV[kk]=LV[kk]||{})[CN(n)]=1 }) }) });
+  stan.ev.forEach(function(e){ if(!e.live.length) return; var f=e.etap||faza(e.el,e.kod), kk=e.strefa+"|"+f, EL=ENT[e.kod]; if(!EL||!EL.ok) return;
+    var lost={}; e.zak.forEach(function(m){ var h=+m.hs,a=+m.as; if(h>a&&m.ac) lost[CN(m.ac)]=1; else if(a>h&&m.hc) lost[CN(m.hc)]=1 });
+    var V=LV[kk]=LV[kk]||{}; EL.list.forEach(function(n){ var c=CN(n); if(!lost[c]) V[c]=1 }); e.live.forEach(function(m){ [m.hc,m.ac].forEach(function(n){ if(n) V[CN(n)]=1 }) }) });
   Object.keys(R).forEach(function(k){
     QN[k]=Object.keys(R[k]).filter(function(n){return R[k][n].q}).length;
     WQ[k]=Object.keys(R[k]).filter(function(n){return R[k][n].q&&wyc(n,k.split("|")[1])}).length;
@@ -371,7 +373,7 @@ function rankingHTML(F){
   S.forEach(function(o,ix){ var d=o.lw-o.ll, nx=S[ix+1], zk=SR.zk[o.nm]||0, cut=zk===1&&(!nx||SR.zk[nx.nm]!==1), wy=!!SR.w[o.nm];
     h+='<tr class="'+(o._pl?"rkp":"")+(pewny(f,z,o.nm,o.nm)?" okz":"")+(cut?" kcut":"")+(zk?" k"+zk:"")+(wy?" wyc":"")+'"><td class="c" title="'+(zk===1?"Miejsce premiowane kartą":zk===2?"Może jeszcze wejść na miejsce z kartą":"")+'"><b>'+o.poz+'</b></td><td class="n">'+flaga(o._pl?"PL":o.c)+esc(o._pl?pokazNazw(o.nm):nazw(o.nm))+(((F.LV||{})[k]||{})[o.nm]?'<span class="pt" title="Gra teraz">●</span>':'')+(o.avg>0?' <i class="rka">('+av(o.avg)+')</i>':'')+'</td><td class="c"><b>'+o.pkt+'</b></td><td class="c lg">'+o.lw+'–'+o.ll+' <span class="bl">('+(d>0?"+":"")+d+')</span></td></tr>'});
   h+='</tbody></table></div>';
-  h+='<div class="rkn rkf"><span class="pt">●</span> – gra teraz. Średnia w nawiasie jest przybliżona (liczona ze średnich z meczów, ważonych liczbą legów) i może się nieznacznie różnić od średniej wyliczanej przez DartConnect.</div>';
+  h+='<div class="rkn rkf">'+(Object.keys(F.LV[k]||{}).length?'<span class="pt">●</span> – nadal w grze w trwającym dniu. ':'')+'Średnia w nawiasie jest przybliżona (liczona ze średnich z meczów, ważonych liczbą legów) i może się nieznacznie różnić od średniej wyliczanej przez DartConnect.</div>';
   if(tel){ var rest=V.length-S.length, bt='';
     if(rest>0) bt+='<button class="rk1" data-rn="'+k+'" data-akc="wiecej">Pokaż kolejne '+Math.min(50,rest)+'</button>';
     if(S.length>20) bt+='<button class="rk2" data-rn="'+k+'" data-akc="top">Tylko TOP 20</button>';
@@ -425,7 +427,7 @@ function tabela(X,z,f,pusta){
   var h='<table><thead><tr><th>Zawodnik</th>'+dni.map(function(x){return '<th class="c dg">'+etDnia(f,x.d)+'</th>'}).join("")+'<th class="c">Pkt</th><th class="c">Legi</th><th class="c" title="Miejsce w rankingu etapu w tej strefie (bez zawodników, którzy już awansowali)">Poz.</th></tr></thead><tbody>';
   X.lista.forEach(function(g){
     var kk=f+"|"+z+"|"+g.key, otw=!!stan.open[kk];
-    h+='<tr class="pl" data-k="'+encodeURIComponent(kk)+'"><td class="n"><span class="car">'+(otw?"▾":"▸")+'</span>'+(wyc(g.imie,f)?'<s class="wyc" title="Wycofał się">'+esc(g.imie)+'</s>':(g.q||pewny(f,z,g.key,g.imie))?'<span class="zl" title="'+(f==="fs"?"Pewna karta":"Pewny awans")+'">'+esc(g.imie)+'</span>':(f==="s1"&&wSet(REZ,g.imie))?'<span class="zr" title="Awans z listy rezerwowej">'+esc(g.imie)+'</span>':esc(g.imie))+(Object.keys(g.w).some(function(k){return g.w[k].k==="l"||g.w[k].k==="s"})?'<span class="pt" title="W grze">●</span>':'')+'</td>'+dni.map(function(dd){
+    h+='<tr class="pl" data-k="'+encodeURIComponent(kk)+'"><td class="n"><span class="car">'+(otw?"▾":"▸")+'</span>'+(wyc(g.imie,f)?'<s class="wyc" title="Wycofał się">'+esc(g.imie)+'</s>':(g.q||pewny(f,z,g.key,g.imie))?'<span class="zl" title="'+(f==="fs"?"Pewna karta":"Pewny awans")+'">'+esc(g.imie)+'</span>':(f==="s1"&&wSet(REZ,g.imie))?'<span class="zr" title="Awans z listy rezerwowej">'+esc(g.imie)+'</span>':esc(g.imie))+'</td>'+dni.map(function(dd){
       var k=dd.k, x=k&&g.w[k.kod]; /* dane z DartConnecta zawsze mają pierwszeństwo przed ręcznymi oznaczeniami */
       if(x) return '<td class="c"><span class="b '+x.k+'" title="'+esc(x.d||"")+'">'+esc(x.t)+'</span></td>';
       if(k&&k.done) return '<td class="c"><span class="b x">–</span></td>';
@@ -481,6 +483,17 @@ function pobierz(kod){
     return {kod:kod,zak:m.zak,live:m.live,el:(a[0]&&a[0].el)||""};
   });
 }
+var ENT={};
+function entUrl(){return PROXY.replace(/event=$/,"entries=")}
+function ladujEnt(){
+  var el=[];stan.ev.forEach(function(e){ if(e.live.length&&el.indexOf(e.kod)<0){ var c=ENT[e.kod]; if(!c||(!c.ok&&Date.now()-c.t>120000)||(c.ok&&Date.now()-c.t>600000)) el.push(e.kod) } });
+  if(!el.length) return;
+  Promise.all(el.map(function(k){
+    ENT[k]=Object.assign({},ENT[k]||{},{t:Date.now(),busy:1});
+    return (window.LND_ENT?Promise.resolve(window.LND_ENT(k)):fetch(entUrl()+encodeURIComponent(k),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}))
+      .then(function(j){ var L=Array.isArray(j)?j:null; if(!L||!L.length) throw 0; ENT[k]={ok:1,t:Date.now(),list:L.map(function(x){return String(x.n||"")}).filter(Boolean)} })
+      .catch(function(){ ENT[k]={ok:0,t:Date.now()} }) })).then(function(){ rysuj() });
+}
 var cfg=null,cfgJs="",ost=0;
 function normCfg(c){
   c=c||{};var L=c.linki||{},o={linki:{},rundy:{},karty:{}};
@@ -511,7 +524,7 @@ function wczytaj(){
   Promise.all(zad.map(function(x){return pobierz(x.kod).then(function(r){r.strefa=x.strefa;r.etap=x.etap;return r}).catch(function(e){bl.push(x.kod+": "+e.message);return null})})).then(function(r){
     stan.ev=r.filter(Boolean); stan.blad=bl;
     if(bl.length) $("err").textContent="Nie pobrano: "+bl.join("; ");
-    rysuj();
+    rysuj(); ladujEnt();
   }).then(function(){pob=false});
 }
 function zastosujCfg(c){
