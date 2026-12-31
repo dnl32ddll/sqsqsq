@@ -87,7 +87,6 @@ body.zablokowany>*:not(#brama):not(script){display:none}
 <header>
   <h1>Panel Q-School</h1>
   <button id="b-baza" class="bialy" title="Mapa nazwisk z DartConnecta na polskie znaki i lista graczy pokazywanych w widżecie">Baza polskich graczy <span id="baza-badge" class="badge" style="display:none"></span></button>
-  <button id="b-sym" class="bialy" title="Otwiera symulator z bieżącymi ustawieniami z tego formularza (bez publikowania na stronie)">Symuluj</button>
   <button id="b-publikuj" class="glowny" title="Zapisuje ustawienia w pliku na GitHubie – widżet na stronie przełączy się na nie">Aktualizuj stronę</button>
 </header>
 <div id="status"></div>
@@ -490,10 +489,6 @@ function zapisz(cfg,komunikat){
    .catch(function(e){status(e.message||"Nie udało się opublikować.","err")})
    .then(function(){$("#b-publikuj").disabled=false});
 }
-$("#b-sym").onclick=function(){
-  try{localStorage.setItem("lnd-sym-cfg",JSON.stringify({t:Date.now(),cfg:czytajCfg()}))}catch(e){status("Nie można zapisać ustawień dla symulatora (pamięć przeglądarki zablokowana).","err");return}
-  window.open("symulator.html","lnd-symulator");
-};
 $("#b-publikuj").onclick=function(){zapisz(czytajCfg(),"Opublikowano ustawienia.")};
 
 /* ---------- start ---------- */
