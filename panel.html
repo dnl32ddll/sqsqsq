@@ -35,6 +35,7 @@ summary{cursor:pointer;font-weight:600;color:var(--m)}
 .dwa b{font-weight:600;display:block;margin-bottom:2px}
 .dwa label{display:block;margin-top:6px}
 .mm{color:var(--m);font-size:12px}
+.uc-l{max-height:300px;overflow:auto;border:1px solid #22304f;border-radius:5px;background:#091226;margin-top:6px}.uc-w{display:flex;align-items:center;gap:6px;padding:1px 8px;font-size:12px;line-height:1.5;border-bottom:1px solid #121c33}.uc-w:last-child{border-bottom:0}.uc-w img{width:16px;height:12px;object-fit:cover;border-radius:2px;flex:none}.uc-w .ucc{width:24px;color:#8ea3c7;font-size:10px;text-transform:uppercase;flex:none}.uc-w .ucn{flex:1}.uc-w.pl{background:#13261a}
 .pw-h{margin:16px 0 8px;padding-top:16px;border-top:1px dashed #2a3a5a;font-size:13px;color:#cfd8ea;font-weight:700}.pw-h:first-of-type{margin-top:0;padding-top:0;border-top:0}.pw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}@media(min-width:1250px){.pw{grid-template-columns:minmax(0,1fr) 270px}}.pw-r{display:flex;flex-direction:column;gap:14px}@media(min-width:1750px){.app{max-width:1860px}.pw{grid-template-columns:minmax(0,1fr) 270px 270px}.pw-r{display:contents}}.wd-col{display:flex;flex-direction:column;gap:14px}.wd-f{display:flex;gap:6px;margin-bottom:6px}.wd-f input{flex:1;min-width:0}.wd-w{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 0;border-bottom:1px solid var(--l);font-size:13px}.wd-w button{padding:0 8px;border-radius:10px;line-height:1.5}.wd-w .mm{font-size:11px}.wd-w img{width:14px;height:10px;object-fit:cover;margin-right:6px;vertical-align:-1px}.dn-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.dn-tabs button{padding:3px 9px;font-size:12px}.dn-tabs button.on{background:var(--a,#e6b422);color:#111;border-color:transparent}.dn-tabs .sep{width:100%;font-size:11px;color:var(--m);margin-top:2px}.dn-z{font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 4px}.dn-c{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 2px 4px 2px;border-bottom:1px solid var(--l);font-size:13px}.dn-c button{padding:0 8px;border-radius:10px;line-height:1.5}.dn-bd{font-size:12px;color:#f0c040;background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.35);border-radius:6px;padding:7px 9px;margin-bottom:8px}.dn-c.bd{color:#f0c040}.dn-bd button{margin-left:6px;padding:1px 9px;font-size:11.5px}.dn-c.off{opacity:.55;text-decoration:line-through}
 .rz{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
 select{appearance:none;-webkit-appearance:none;cursor:pointer;padding:6px 26px 6px 10px;background:#040912 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238ea4c4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center;border-radius:6px}
@@ -155,6 +156,12 @@ body.zablokowany>*:not(#brama):not(script){display:none}
     <div class="dn-tabs" id="dn-tabs"></div>
     <div id="dn-spis"></div>
     <p class="opis" style="margin:8px 0 0">Lista Polaków, którzy według bieżących danych powinni grać tego dnia. ✕ oznacza, że ktoś nie gra: w widżecie od razu dostanie „–” (pozostali mają pustą komórkę, dopóki nie pojawią się dane); ↺ przywraca. Po zakończeniu turnieju oznaczenia nie mają znaczenia. Widżet zawsze pokazuje dane takie, jakie pobrał, a rozbieżności zgłasza w ostrzeżeniach powyżej.</p>
+  </div>
+  <div class="karta uc-k">
+    <h2>Uczestnicy turnieju</h2>
+    <div class="dn-tabs" id="uc-tabs"></div>
+    <div id="uc-info" class="mm"></div>
+    <div id="uc-lista" class="uc-l"></div>
   </div>
   <div class="wd-col">
   <div class="karta wd-k">
@@ -523,6 +530,32 @@ function odblokuj(){document.title="Panel";document.body.classList.remove("zablo
     else{$("#brama-h").value="";$("#brama-h").focus()}
   });
 })();
+
+/* ---------- uczestnicy turnieju (tylko podgląd, bez wpływu na resztę) ---------- */
+var UCK=null, UCC={}, UCSEQ=0;
+function ucTurnieje(){var o=[];[["EU","1","Strefa EU · 1. etap"],["EU","F","Strefa EU · finał"],["UK","1","Strefa UK · 1. etap"],["UK","F","Strefa UK · finał"]].forEach(function(g){
+  kody($("#l-"+g[0]+g[1]).value).forEach(function(k,i){o.push({kod:k,et:g[2],d:i+1})})});return o}
+function ucDekoduj(t){return String(t).replace(/&#x([0-9a-f]+);/gi,function(m,h){return String.fromCharCode(parseInt(h,16))}).replace(/&#(\d+);/g,function(m,d){return String.fromCharCode(+d)}).replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'")}
+function rysujUc(){
+  var T=ucTurnieje(),h="",ost="";
+  T.forEach(function(t){if(t.et!==ost){h+='<span class="sep">'+t.et+'</span>';ost=t.et}h+='<button data-k="'+esc(t.kod)+'" class="'+(t.kod===UCK?"on":"")+'">dz. '+t.d+'</button>'});
+  $("#uc-tabs").innerHTML=h||'<div class="mm">Wpisz najpierw linki turniejów.</div>';
+  $("#uc-tabs").querySelectorAll("button").forEach(function(b){b.onclick=function(){UCK=b.dataset.k;rysujUc();pobierzUc(UCK)}});
+  var L=UCK&&UCC[UCK];
+  if(L&&L.err){$("#uc-info").textContent=L.err;$("#uc-lista").innerHTML="";return}
+  if(!UCK){$("#uc-info").textContent="Wybierz turniej, żeby zobaczyć listę zgłoszonych.";$("#uc-lista").innerHTML="";return}
+  if(!L){$("#uc-info").textContent="Ładowanie…";$("#uc-lista").innerHTML="";return}
+  $("#uc-info").textContent=UCK+" · "+L.length+" zawodników, w tym PL: "+L.filter(function(x){return x.c==="pl"}).length;
+  $("#uc-lista").innerHTML=L.map(function(x){return '<div class="uc-w'+(x.c==="pl"?" pl":"")+'">'+(x.c?'<img src="https://cdn.dartconnect.com/flags/'+esc(x.c)+'.svg" alt="">':'<span style="width:16px"></span>')+'<span class="ucc">'+esc(x.c||"")+'</span><span class="ucn">'+esc(x.n)+'</span></div>'}).join("")}
+function pobierzUc(kod){
+  if(UCC[kod]&&!UCC[kod].err) return;
+  var url=(U.proxy||"").replace(/event=$/,"entries=")+encodeURIComponent(kod),my=++UCSEQ;delete UCC[kod];rysujUc();
+  fetch(url,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){
+    var L=Array.isArray(j)?j:(j&&j.entries);if(!Array.isArray(L))throw new Error("Worker nie zwrócił listy (czy ma obsługę ?entries=?)");
+    UCC[kod]=L.map(function(x){return {n:ucDekoduj(x.n||""),c:String(x.c||"").toLowerCase()}})
+  }).catch(function(e){UCC[kod]={err:"Nie udało się pobrać listy: "+e.message,length:0}}).then(function(){if(UCK===kod)rysujUc()})}
+document.querySelectorAll("#l-EU1,#l-EUF,#l-UK1,#l-UKF").forEach(function(e){e.addEventListener("input",function(){rysujUc()})});
+rysujUc();
 </script>
 </body>
 </html>
