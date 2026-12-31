@@ -60,14 +60,17 @@ function uczestnicy(html) {
     }
   }));
 
-  // trwający dzień: w każdej strefie i etapie najpóźniejszy turniej z meczami, o ile nie rozegrano w nim finału (T2) albo gdy są mecze w grze
+  // trwający dzień: w każdej strefie i etapie najpóźniejszy turniej z meczami, o ile nie rozegrano w nim ostatniej rundy dnia albo gdy są mecze w grze
   const P = {};
   kody.forEach(({ kod, z, et }) => {
     const x = ev[kod]; if (!x || (!x.zak.length && !x.live.length)) return;
     const el = (x.zak[0] || x.live[0] || {}).el, d = dzien(el, kod), kk = z + "|" + et;
     if (!P[kk] || d > P[kk].d) P[kk] = { d, kod };
   });
-  const aktywne = Object.values(P).map(p => p.kod).filter(kod => !reczne.has(kod) && (ev[kod].live.length > 0 || !ev[kod].zak.some(m => tNum(m.r) === 2)));
+  // koniec dnia = rozegrana ostatnia runda: 1. etap – runda awansu (L32, albo L16 przy awansie od QF), finał – runda karty (T4, albo T2 przy karcie za zwycięstwo)
+  const rundaKonca = et => et === "s1" ? (cfg.awansOd === "QF" ? 16 : 32) : (cfg.kartaOd === "zwyciestwo" ? 2 : 4);
+  const etapDla = Object.fromEntries(kody.map(k => [k.kod, k.et]));
+  const aktywne = Object.values(P).map(p => p.kod).filter(kod => { if (reczne.has(kod)) return false; if (ev[kod].live.length > 0) return true; const R = rundaKonca(etapDla[kod]); return ev[kod].zak.filter(m => tNum(m.r) === R).length < R / 2; });
   await Promise.all(aktywne.map(async kod => {
     try {
       const L = uczestnicy(await pobierz("https://tv.dartconnect.com/event/" + encodeURIComponent(kod) + "/entries", "text"));
