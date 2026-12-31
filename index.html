@@ -99,7 +99,9 @@ function kody(txt){
 function lista(x){return !x?[]:Array.isArray(x)?x:(x.data||[])}
 function mecze(j){
   var s=(j&&j.states)||j||{};
-  return {zak:lista(s.matches_completed),live:lista(s.matches_live)};
+  /* w meczach na żywo hc/ac to samo nazwisko ("Sutton"), a pełne "Sutton, John" jest w hcf/acf - ujednolicamy do pełnej formy jak w zakończonych */
+  var lv=lista(s.matches_live).map(function(m){ if(m&&(m.hcf||m.acf)){ m=Object.assign({},m); if(m.hcf)m.hc=m.hcf; if(m.acf)m.ac=m.acf } return m });
+  return {zak:lista(s.matches_completed),live:lv};
 }
 function nazw(s){ // "Nazwisko, Imię" -> "Imię Nazwisko"
   s=String(s||"").trim(); var i=s.indexOf(",");
