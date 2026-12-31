@@ -99,6 +99,7 @@ var SYM={
     if(fr>0&&fr<1&&K)live=A.slice(n,n+K).map(function(m){var c=Object.assign({},m);c.hs=Math.floor((+m.hs||0)/2);c.as=Math.floor((+m.as||0)/2);c.ms=c.hs+"-"+c.as;return c});
     return {matches_completed:zak,matches_live:live};
   },
+  ent:function(kod){var s={},o=[];(RAW[kod]||[]).forEach(function(m){[nz(m,"h"),nz(m,"a")].forEach(function(n){if(n&&!s[n]){s[n]=1;o.push({n:n})}})});return o},
   cfg:function(){
     var gr=[];["EU","UK"].forEach(function(z){Object.keys(PL[z]).forEach(function(n){gr.push({n:n.replace(/,/g,""),z:z})})});
     var c={linki:KODY,rundy:{EU:["auto","auto","auto"],UK:["auto","auto","auto"]},
@@ -109,7 +110,7 @@ var SYM={
 };
 function ramka(){
   fetch("index.html?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(h){
-    var hak="<script>window.LND_DATY={s1:[\"dz. 1\",\"dz. 2\",\"dz. 3\"],fs:[\"dz. 1\",\"dz. 2\",\"dz. 3\",\"dz. 4\"]};window.LND_DANE=function(k){return parent.SYM.dane(k)};window.LND_CFGOBJ=function(){return parent.SYM.cfg()};<\/script>";
+    var hak="<script>window.LND_DATY={s1:[\"dz. 1\",\"dz. 2\",\"dz. 3\"],fs:[\"dz. 1\",\"dz. 2\",\"dz. 3\",\"dz. 4\"]};window.LND_DANE=function(k){return parent.SYM.dane(k)};window.LND_ENT=function(k){return parent.SYM.ent(k)};window.LND_CFGOBJ=function(){return parent.SYM.cfg()};<\/script>";
     h=h.replace(/<head[^>]*>/i,function(m){return m+hak});
     var f=$("ram");f.onload=function(){
       try{f.contentWindow.LND_API.zast(SYM.cfg())}catch(e){$("stat").textContent="Błąd ramki: "+e.message}
