@@ -72,7 +72,7 @@ td.lg{white-space:nowrap;font-size:12px;color:#c3d0e6}.bl{color:var(--m);font-si
 <body>
 <h1 id="tyt">PDC Q-School – Polacy</h1>
 <div class="err" id="err"></div>
-<div class="mm" id="dst" style="font-size:11px;margin:2px 0 6px;opacity:.7"></div>
+<div class="mm" style="font-size:11px;margin:2px 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="dst" style="opacity:.7"></span><button id="odsw" type="button" style="font-size:11px;padding:2px 10px;cursor:pointer">↻ Odśwież</button></div>
 <div class="tabs" id="tabs"></div>
 <div id="leg"></div>
 <div id="wyn"><div class="p">Ładowanie…</div></div>
@@ -559,6 +559,11 @@ function wczytaj(){
     rysuj(); ladujEnt();
   }).then(function(){pob=false});
 }
+(function(){var b=$("odsw");if(!b)return;var tm=0;
+  b.onclick=function(){ if(pob||Date.now()-tm<8000)return; tm=Date.now();
+    var t=b.textContent;b.textContent="Odświeżam…";b.disabled=true;
+    wczytaj(); var k=setInterval(function(){ if(!pob){clearInterval(k);b.textContent=t;setTimeout(function(){b.disabled=false},3000)} },300) };
+})();
 function zastosujCfg(c){
   var n=normCfg(c),js=JSON.stringify(n),zm=js!==cfgJs;
   cfg=n;cfgJs=js;budujPLM();
