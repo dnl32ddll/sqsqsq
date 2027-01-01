@@ -559,10 +559,11 @@ function wczytaj(){
     rysuj(); ladujEnt();
   }).then(function(){pob=false});
 }
-(function(){var b=$("odsw");if(!b)return;var tm=0;
-  b.onclick=function(){ if(pob||Date.now()-tm<8000)return; tm=Date.now();
-    var t=b.textContent;b.textContent="Odświeżam…";b.disabled=true;
-    wczytaj(); var k=setInterval(function(){ if(!pob){clearInterval(k);b.textContent=t;setTimeout(function(){b.disabled=false},3000)} },300) };
+(function(){var b=$("odsw");if(!b)return;var t0=b.textContent,tm=0;
+  b.onclick=function(){ if(pob)return; var st=Date.now();
+    b.textContent="Odświeżam…";b.style.opacity=".6";
+    wczytaj(); var k=setInterval(function(){ if(pob||Date.now()-st<800)return; clearInterval(k);
+      b.textContent="✓ Odświeżono";b.style.opacity="";clearTimeout(tm);tm=setTimeout(function(){b.textContent=t0},1800) },150) };
 })();
 function zastosujCfg(c){
   var n=normCfg(c),js=JSON.stringify(n),zm=js!==cfgJs;
