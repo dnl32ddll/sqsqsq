@@ -559,11 +559,12 @@ function wczytaj(){
     rysuj(); ladujEnt();
   }).then(function(){pob=false});
 }
-(function(){var b=$("odsw");if(!b)return;var t0=b.textContent,tm=0;
-  b.onclick=function(){ if(pob)return; var st=Date.now();
-    b.textContent="Odświeżam…";b.style.opacity=".6";
-    wczytaj(); var k=setInterval(function(){ if(pob||Date.now()-st<800)return; clearInterval(k);
-      b.textContent="✓ Odświeżono";b.style.opacity="";clearTimeout(tm);tm=setTimeout(function(){b.textContent=t0},1800) },150) };
+(function(){var b=$("odsw");if(!b)return;var t0=b.textContent,CD=30;
+  function licznik(){ var koniec=Date.now()+CD*1000; b.disabled=true;
+    (function tik(){ var p=Math.ceil((koniec-Date.now())/1000); if(p<=0){b.disabled=false;b.style.opacity="";b.textContent=t0;return} b.textContent="↻ Odśwież za "+p+" s"; setTimeout(tik,250) })() }
+  b.onclick=function(){ if(pob||b.disabled)return; var st=Date.now();
+    b.textContent="Odświeżam…";b.disabled=true;
+    wczytaj(); var k=setInterval(function(){ if(pob||Date.now()-st<800)return; clearInterval(k); licznik() },150) };
 })();
 function zastosujCfg(c){
   var n=normCfg(c),js=JSON.stringify(n),zm=js!==cfgJs;
